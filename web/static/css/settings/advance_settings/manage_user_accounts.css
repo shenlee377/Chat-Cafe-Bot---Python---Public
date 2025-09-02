@@ -1,0 +1,22 @@
+ .advanced-container {max-width:1200px;margin:0 auto;padding:20px;}
+ .advanced-container h1 {font-size:28px;margin:0 0 6px;}
+ .advanced-container .subtitle {color:#b9bbbe;margin:0 0 18px;font-size:14px;}
+ .panel {background:#1f1f1f;border:1px solid #2d2d2d;border-radius:10px;padding:14px 16px;margin-bottom:24px;}
+ .panel-header {display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px;flex-wrap:wrap;}
+ .panel-header h3 {margin:0;font-size:18px;}
+ .controls label {font-size:12px;color:#bbb;margin-right:10px;}
+ .controls input {background:#2a2a2a;border:1px solid #3a3a3a;color:#eee;border-radius:6px;padding:4px 6px;font-size:12px;width:70px;}
+ .controls button {font-size:12px;padding:5px 10px;}
+ table {width:100%;border-collapse:collapse;font-size:13px;}
+ thead th {text-align:left;padding:8px;background:#262626;color:#ccc;font-weight:600;}
+ tbody td {padding:6px 8px;border-top:1px solid #2a2a2a;vertical-align:top;}
+ tbody tr:hover {background:#242424;}
+ .flag {display:inline-block;padding:2px 6px;font-size:10px;border-radius:12px;margin:0 4px 4px 0;background:#333;color:#ddd;letter-spacing:.5px;font-weight:600;}
+ .flag.admin {background:#4a6b2f;color:#e6ffe1;}
+ .flag.banned {background:#7d1f1f;color:#ffe6e6;}
+ .flag.deleted {background:#555;color:#eee;text-decoration:line-through;}
+ .actions button {margin:2px 4px 2px 0;font-size:11px;padding:4px 8px;}
+ .log {background:#141414;border:1px solid #2a2a2a;border-radius:8px;padding:10px;font-size:12px;color:#aaa;max-height:160px;overflow:auto;}
+ .pager-info {font-size:12px;color:#888;margin-top:8px;}
+ .danger {background:#8b2a2a !important;border-color:#a33838 !important;}
+ .warn {background:#7a5d1b !important;border-color:#a37a27 !important;}

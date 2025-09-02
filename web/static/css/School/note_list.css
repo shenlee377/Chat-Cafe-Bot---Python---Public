@@ -1,0 +1,567 @@
+/* Enhanced Note List Styling for Public and My Notes Pages */
+
+/* ========== Global Note List Styles ========== */
+.notes-container {
+    background: linear-gradient(135deg, #1a1e23 0%, #2c3136 100%);
+    min-height: 100vh;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* Enhanced Card Header */
+.notes-page-header {
+    background: linear-gradient(135deg, #5865F2 0%, #7289DA 100%);
+    border-radius: 20px 20px 0 0;
+    border: none;
+    color: white;
+    padding: 2rem;
+    margin-bottom: 0;
+}
+
+.notes-page-header h3 {
+    font-weight: 600;
+    margin: 0;
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.notes-page-header .header-icon {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.5rem;
+    border-radius: 12px;
+    font-size: 1.2rem;
+}
+
+/* Enhanced Main Card Body */
+.notes-card-body {
+    background: linear-gradient(145deg, #2f3136 0%, #36393f 100%);
+    border-radius: 0 0 20px 20px;
+    border: none;
+    padding: 2rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* ========== Advanced Filter Section ========== */
+.filter-section {
+    background: linear-gradient(135deg, #40444b 0%, #36393f 100%);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.filter-section h5 {
+    color: #ffffff;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filter-section h5::before {
+    content: '🔍';
+    font-size: 1.2rem;
+}
+
+.form-select, .form-control {
+    background-color: #23272a !important;
+    border: 2px solid #40444b;
+    border-radius: 12px;
+    color: #dcddde !important;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-select:focus, .form-control:focus {
+    background-color: #2f3136 !important;
+    border-color: #5865F2;
+    box-shadow: 0 0 0 0.2rem rgba(88, 101, 242, 0.25);
+    color: #ffffff !important;
+}
+
+.form-select option {
+    background-color: #2f3136;
+    color: #dcddde;
+}
+
+/* Enhanced Filter Buttons */
+.filter-buttons .btn {
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.filter-buttons .btn-primary {
+    background: linear-gradient(135deg, #5865F2, #7289DA);
+    color: white;
+}
+
+.filter-buttons .btn-primary:hover {
+    background: linear-gradient(135deg, #4752C4, #5B6BC6);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(88, 101, 242, 0.4);
+}
+
+.filter-buttons .btn-outline-secondary {
+    background: transparent;
+    border: 2px solid #72767d;
+    color: #72767d;
+}
+
+.filter-buttons .btn-outline-secondary:hover {
+    background-color: #72767d;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* ========== Enhanced Note Cards ========== */
+.note-card {
+    background: linear-gradient(145deg, #2f3136 0%, #36393f 100%);
+    border: 2px solid transparent;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    height: 100%;
+    position: relative;
+}
+
+.note-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+    border-color: #5865F2;
+}
+
+.note-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #5865F2, #7289DA, #00d4aa);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.note-card:hover::before {
+    opacity: 1;
+}
+
+/* Note Type Indicators */
+.note-type-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    z-index: 2;
+}
+
+.note-type-badge.markdown {
+    background: linear-gradient(135deg, #00d4aa, #01a085);
+    color: white;
+}
+
+.note-type-badge.html {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+}
+
+.note-type-badge.tinymce {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    color: white;
+}
+
+/* Public/Private Status */
+.note-status-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    z-index: 2;
+}
+
+.note-status-badge.public {
+    background: linear-gradient(135deg, #00d4aa, #01a085);
+    color: white;
+}
+
+.note-status-badge.private {
+    background: linear-gradient(135deg, #72767d, #5c6bc0);
+    color: white;
+}
+
+/* Card Content */
+.note-card .card-body {
+    padding: 2rem;
+    background: transparent;
+    position: relative;
+    padding-top: 3.5rem; /* Space for badges */
+}
+
+.note-card .card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+}
+
+.note-card .card-title a {
+    color: #ffffff;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.note-card:hover .card-title a {
+    color: #5865F2;
+}
+
+.note-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.85rem;
+    color: #b3b6b8;
+}
+
+.note-metadata .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    background: rgba(64, 68, 75, 0.6);
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+}
+
+.note-card:hover .note-metadata .meta-item {
+    background: rgba(88, 101, 242, 0.2);
+}
+
+.note-metadata .meta-item i {
+    opacity: 0.8;
+}
+
+/* Content Preview */
+.note-content-preview {
+    background: rgba(35, 39, 42, 0.6);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #dcddde;
+    max-height: 120px;
+    overflow: hidden;
+    position: relative;
+    border-left: 4px solid #5865F2;
+}
+
+.note-content-preview::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    background: linear-gradient(transparent, rgba(35, 39, 42, 0.9));
+}
+
+/* Action Buttons */
+.note-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(114, 118, 125, 0.2);
+}
+
+.note-actions .btn {
+    border-radius: 10px;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.note-actions .btn-outline-primary {
+    background: transparent;
+    border: 2px solid #5865F2;
+    color: #5865F2;
+}
+
+.note-actions .btn-outline-primary:hover {
+    background: #5865F2;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3);
+}
+
+.note-actions .btn-group .btn {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+/* Quick Action Buttons (My Notes) */
+.quick-actions {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.quick-actions .btn {
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+}
+
+.quick-actions .btn:hover {
+    transform: scale(1.1);
+}
+
+/* ========== Statistics Section ========== */
+.notes-stats {
+    background: linear-gradient(135deg, #40444b 0%, #36393f 100%);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.notes-stats .alert {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    margin: 0;
+    padding: 0;
+    font-weight: 500;
+}
+
+.notes-stats .alert i {
+    color: #5865F2;
+    margin-right: 0.5rem;
+}
+
+/* ========== Empty State ========== */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, #36393f 0%, #2f3136 100%);
+    border-radius: 20px;
+    margin: 2rem 0;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #72767d;
+    margin-bottom: 2rem;
+    opacity: 0.6;
+}
+
+.empty-state .lead {
+    color: #b3b6b8;
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+}
+
+.empty-state .btn {
+    border-radius: 12px;
+    padding: 0.8rem 2rem;
+    font-weight: 600;
+}
+
+/* ========== Enhanced Pagination ========== */
+.pagination {
+    margin-top: 3rem;
+    justify-content: center;
+}
+
+.pagination .page-link {
+    background-color: #2f3136;
+    border: 2px solid #40444b;
+    color: #dcddde;
+    border-radius: 12px !important;
+    margin: 0 0.2rem;
+    padding: 0.6rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.pagination .page-link:hover {
+    background-color: #5865F2;
+    border-color: #5865F2;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #5865F2;
+    border-color: #5865F2;
+    color: white;
+    box-shadow: 0 4px 12px rgba(88, 101, 242, 0.3);
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: #23272a;
+    border-color: #36393f;
+    color: #72767d;
+}
+
+/* ========== Responsive Design ========== */
+@media (max-width: 768px) {
+    .notes-page-header {
+        padding: 1.5rem;
+        border-radius: 16px 16px 0 0;
+    }
+    
+    .notes-page-header h3 {
+        font-size: 1.4rem;
+    }
+    
+    .notes-card-body {
+        padding: 1.5rem;
+        border-radius: 0 0 16px 16px;
+    }
+    
+    .filter-section {
+        padding: 1.5rem;
+    }
+    
+    .note-card .card-body {
+        padding: 1.5rem;
+        padding-top: 3rem;
+    }
+    
+    .note-metadata {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .note-metadata .meta-item {
+        font-size: 0.8rem;
+    }
+    
+    .note-actions {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+    
+    .quick-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 576px) {
+    .notes-container {
+        padding-top: 1rem;
+    }
+    
+    .filter-section .row {
+        gap: 1rem;
+    }
+    
+    .filter-section .col-md-3,
+    .filter-section .col-md-4 {
+        margin-bottom: 1rem;
+    }
+    
+    .note-type-badge,
+    .note-status-badge {
+        position: static;
+        display: inline-block;
+        margin-bottom: 0.5rem;
+    }
+    
+    .note-card .card-body {
+        padding-top: 1.5rem;
+    }
+}
+
+/* ========== Accessibility Enhancements ========== */
+@media (prefers-reduced-motion: reduce) {
+    .note-card,
+    .filter-buttons .btn,
+    .note-actions .btn {
+        transition: none;
+    }
+    
+    .note-card:hover {
+        transform: none;
+    }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+    .note-card {
+        border: 3px solid #ffffff;
+    }
+    
+    .form-select,
+    .form-control {
+        border: 3px solid #ffffff;
+    }
+}
+
+/* ========== Loading States ========== */
+.note-card.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.note-card.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid #5865F2;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========== Print Styles ========== */
+@media print {
+    .notes-container {
+        background: white;
+        color: black;
+    }
+    
+    .note-card {
+        background: white;
+        border: 2px solid #ccc;
+        box-shadow: none;
+        break-inside: avoid;
+        margin-bottom: 1rem;
+    }
+    
+    .filter-section,
+    .pagination,
+    .note-actions {
+        display: none;
+    }
+}

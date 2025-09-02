@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-page="error">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1.0">
+	<meta name="robots" content="noindex,nofollow">
+	<title>{{ code or 500 }} 錯誤 - 系統通知</title>
+	{% if auto_refresh %}<meta http-equiv="refresh" content="{{ auto_refresh }}">{% endif %}
+	{# 外部樣式 #}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/error.css') }}">
+	<link rel="preload" href="{{ url_for('static', filename='css/error.css') }}" as="style">
+	{# 提供簡單的 noscript 降級 #}
+	<noscript><style>.trace-toggle{display:none}</style></noscript>
+</head>
+<body>
+	<main class="card" role="alert" aria-live="assertive" aria-atomic="true">
+		<div class="logo" aria-label="應用名稱">Chat Cafe Bot</div>
+		<div class="code-badge" aria-label="HTTP 狀態碼">HTTP {{ code or 500 }}</div>
+		<h1>{{ title or ('發生錯誤' if code != 404 else '頁面不存在') }}</h1>
+		<p class="lead" id="error-desc">{{ message or default_message or ('您請求的資源不存在，可能已被移除、重新命名或暫時不可用。' if code == 404 else '伺服器處理您的請求時遇到異常。') }}</p>
+
+		{% if suggestion %}<p class="lead suggestion">建議：{{ suggestion }}</p>{% endif %}
+
+		{% if show_trace and traceback %}
+			<button class="trace-toggle" id="traceToggle" type="button" aria-expanded="false" aria-controls="trace">顯示詳細錯誤堆疊</button>
+			<div id="trace" class="trace" hidden tabindex="0" aria-label="錯誤堆疊">{{ traceback }}</div>
+		{% endif %}
+
+		<nav class="actions" aria-label="操作選項">
+			<a href="/" class="btn btn-primary" data-action="home">返回首頁</a>
+			<a href="/auth/login" class="btn btn-outline" data-action="login">登入</a>
+			<button class="btn btn-outline" data-action="reload" type="button">重新整理</button>
+		</nav>
+
+		<section class="meta" aria-label="錯誤資訊">
+			<div><strong>錯誤代碼</strong><br><span data-field="code">{{ code or 500 }}</span></div>
+			<div><strong>請求路徑</strong><br><span data-field="path">{{ request_path or request.path if request else '?' }}</span></div>
+			<div><strong>時間</strong><br><span data-field="time">{{ timestamp or (now or '') }}</span></div>
+			{% if ref_id %}<div><strong>追蹤 ID</strong><br><span data-field="ref-id">{{ ref_id }}</span></div>{% endif %}
+		</section>
+
+		<p class="hint">若您持續看到此頁面，請將 <strong>錯誤代碼</strong> 與 <strong>追蹤 ID</strong>（若有）提供給管理員，以便我們協助排查。</p>
+	</main>
+
+	<script src="{{ url_for('static', filename='js/error.js') }}" defer></script>
+</body>
+</html>

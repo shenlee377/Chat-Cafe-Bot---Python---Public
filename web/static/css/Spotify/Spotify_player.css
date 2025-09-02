@@ -1,0 +1,839 @@
+.xp-body-grid{display:flex;flex-direction:column;gap:1rem;min-height:0}
+.sp-mini-player, .sp-expanded { --sp-mini-h: 64px; }
+
+.sp-mini-player{position:sticky;bottom:0;left:0;right:0;background:#0f0f0f;border-top:1px solid #222;color:#fff;z-index:102;box-shadow:0 -4px 20px rgba(0,0,0,.35)}
+.sp-mini-player{padding-bottom:env(safe-area-inset-bottom, 0)}
+.sp-expanded{padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0))}
+
+/* 讓主內容不被迷你播放器蓋住：支援一般 body 與有 .main-content 包裹的情境 */
+body.has-mini-player{padding-bottom:calc(var(--sp-mini-h) + env(safe-area-inset-bottom, 0))}
+body.has-mini-player .main-content{padding-bottom:calc(var(--sp-mini-h) + env(safe-area-inset-bottom, 0))}
+.sp-mini-player .sp-mini-body{display:grid;grid-template-columns:auto 1fr auto auto;gap:.8rem;align-items:center;padding:.6rem .9rem;min-height:var(--sp-mini-h)}
+.sp-mini-player .mp-art img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#0d0d0d}
+.sp-mini-player .mp-meta{min-width:0;overflow:hidden;flex-shrink:1}
+.sp-mini-player .mp-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sp-mini-player .mp-artist{font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sp-mini-player .mp-lyrics-line{
+  max-width:60vw;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition: all 0.3s ease;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 400;
+}
+
+.sp-mini-player .mp-lyrics-line:not(:empty) {
+  animation: lyricsGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes lyricsGlow {
+  0% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+/* Enhanced mini player lyrics for mobile */
+@media (max-width: 479px) {
+  .sp-mini-player .mp-lyrics-line {
+    font-size: 0.75rem;
+    max-width: 50vw;
+  }
+}
+.sp-mini-player .btn-transport{background:#1f1f1f;border:1px solid #2b2b2b;color:#fff;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.sp-mini-player .btn-transport.btn-play{background:#1db954;border-color:#1db954;color:#000}
+
+/* Expanded */
+.sp-expanded{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.75);padding:env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);overflow:auto;animation:xpOverlayIn .22s ease-out}
+.sp-expanded{isolation:isolate}
+.sp-expanded .xp-modal{background:linear-gradient(180deg,#0e0f12 0%, #0b0c0e 100%);box-shadow:0 12px 40px rgba(0,0,0,.5);border-radius:16px;margin:1rem auto;max-width:980px;width:calc(100% - 24px);padding:1rem 1rem 1.2rem;box-sizing:border-box}
+.sp-expanded .xp-head{position:relative;z-index:5;background:transparent}
+.sp-expanded .xp-hero{margin-top:.5rem}
+.sp-expanded .cover{width:min(100%, 68vh, 520px);height:auto;aspect-ratio:1/1;border-radius:16px;object-fit:cover;background:#0d0d0d;box-shadow:0 10px 40px rgba(0,0,0,.35);animation:xpCoverIn .36s ease-out both}
+.sp-expanded .xp-title{font-size:1.35rem}
+.sp-expanded .xp-artist{font-size:1rem}
+.sp-expanded .xp-transport .btn-transport{font-size:1.05rem}
+.sp-expanded .xp-progress .progress{height:6px;background:#1b1b1b}
+.sp-expanded .xp-progress .progress .progress-bar{background:#1db954}
+.sp-expanded .xp-progress{max-width:720px;margin-left:auto;margin-right:auto;position:relative}
+/* Visible draggable handle on progress bar */
+#xp-progress-wrap{position:relative;overflow:visible}
+#xp-progress{position:relative;z-index:1}
+#xp-progress-handle{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#1db954;box-shadow:0 0 0 3px rgba(29,185,84,.25);pointer-events:none;transition:transform .12s ease, box-shadow .12s ease;opacity:.95;z-index:2}
+#xp-progress-wrap.is-scrubbing #xp-progress-handle{transform:translate(-50%,-50%) scale(1.15);box-shadow:0 0 0 6px rgba(29,185,84,.18)}
+/* scrub time tooltip */
+.xp-progress-tip{position:absolute;top:-30px;left:0;transform:translateX(-50%);padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.75);color:#fff;font-size:.75rem;pointer-events:none;transition:opacity .12s ease, top .12s ease;opacity:0}
+.xp-progress-tip.show{opacity:1}
+/* 指標與觸控友善 */
+.sp-expanded #xp-progress-wrap{cursor:pointer; touch-action: none;}
+.sp-expanded .btn-transport{background:#1f1f1f;border:1px solid #2b2b2b;color:#fff;width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease, background .18s}
+.sp-expanded .btn-transport:hover{transform:scale(1.05)}
+.sp-expanded .btn-transport.btn-play{background:#1db954;border-color:#1db954;color:#000}
+.sp-expanded .lyrics-container{
+  max-height:38vh;
+  -webkit-overflow-scrolling:touch;
+  /* Enhanced styling for expanded player */
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 12px;
+  padding: 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  /* Better scroll behavior */
+  overscroll-behavior: contain;
+  scroll-padding: 20px 0;
+}
+
+/* Enhanced expanded player lyrics controls */
+#xp-lyrics-section .btn-group .btn {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+#xp-lyrics-section .btn-group .btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+#xp-lyrics-section .btn-group .btn.active,
+#xp-lyrics-section .btn-group .btn[aria-pressed="true"] {
+  background: #1db954;
+  border-color: #1db954;
+  color: #000;
+}
+
+/* Mobile expanded player optimizations */
+@media (max-width: 991px) {
+  .sp-expanded .lyrics-container {
+    max-height: 45vh;
+    padding: 12px 8px;
+  }
+  
+  #xp-lyrics-section .btn-group {
+    gap: 4px;
+  }
+  
+  #xp-lyrics-section .btn-group .btn {
+    min-width: 32px;
+    min-height: 32px;
+    font-size: 0.85em;
+  }
+}
+/* Expanded body grid: desktop two columns */
+.xp-body-grid{display:flex;flex-direction:column;gap:1rem}
+.xp-col-left,.xp-col-right{min-width:0}
+@media (min-width: 992px){
+  .xp-body-grid{display:grid;grid-template-columns:minmax(320px, 44%) 1fr;gap:1.25rem;align-items:stretch;min-height:0}
+  .xp-col-right{display:flex;flex-direction:column;min-height:0}
+  .xp-col-right #xp-lyrics{max-height:none;flex:1 1 auto;min-height:0;overflow:auto}
+  /* 桌面版隱藏 tabs（右側歌詞常駐），保留行動使用 */
+  .sp-expanded .xp-tabs{display:none}
+  /* 桌面版強制顯示歌詞、隱藏裝置，以避免行動分頁狀態遺留導致空白 */
+  #xp-lyrics-section{display:flex !important}
+  #xp-devices-section{display:none !important}
+  /* 左欄對齊：封面/標題/控制靠左 */
+  .xp-col-left .xp-hero{text-align:left}
+  .xp-col-left .xp-meta{text-align:left}
+  .xp-col-left .xp-transport{justify-content:flex-start}
+  .xp-col-left .xp-volume{justify-content:flex-start !important}
+  .xp-col-left .xp-progress{margin-top:1rem}
+}
+
+/* 行動裝置範圍與觸控優化 */
+@media (pointer:coarse){
+  .sp-expanded .form-range{height:34px}
+}
+
+/* Tabs */
+.sp-expanded .xp-tabs .nav-link{color:#ddd;background:#161616;border:1px solid #2a2a2a;margin-right:.5rem}
+.sp-expanded .xp-tabs .nav-link.active{background:#1db954;border-color:#1db954;color:#000}
+.sp-expanded .xp-tabs .nav-link{transition:background-color .18s, color .18s, border-color .18s}
+.sp-expanded .xp-tabs .nav-link:focus-visible{outline:2px solid #65ffa0; outline-offset:2px}
+.sp-expanded .btn-transport:focus-visible{outline:2px solid #65ffa0; outline-offset:3px}
+
+/* Devices list */
+#xp-devices-list .border-bottom{border-color:#2a2a2a !important}
+
+/* ====== ENHANCED RESPONSIVE PLAYER DESIGN ====== */
+
+/* Mini player base styles with PWA safe areas */
+.sp-mini-player, .sp-expanded { --sp-mini-h: 64px; }
+
+.sp-mini-player{
+	position:sticky;
+	bottom:0;
+	left:0;
+	right:0;
+	background:#0f0f0f;
+	border-top:1px solid #222;
+	color:#fff;
+	z-index:102;
+	box-shadow:0 -4px 20px rgba(0,0,0,.35);
+	padding-bottom:env(safe-area-inset-bottom, 0);
+	padding-left:env(safe-area-inset-left, 0);
+	padding-right:env(safe-area-inset-right, 0);
+}
+
+.sp-expanded{
+	padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0));
+	padding-top:env(safe-area-inset-top, 0);
+	padding-left:env(safe-area-inset-left, 0);
+	padding-right:env(safe-area-inset-right, 0);
+}
+
+/* Touch-friendly mini player controls */
+.sp-mini-player .btn-transport{
+	background:#1f1f1f;
+	border:1px solid #2b2b2b;
+	color:#fff;
+	width:44px;
+	height:44px;
+	border-radius:50%;
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	touch-action:manipulation;
+	-webkit-tap-highlight-color:transparent;
+}
+
+.sp-mini-player .btn-transport.btn-play{
+	background:#1db954;
+	border-color:#1db954;
+	color:#000;
+}
+
+/* Mobile Portrait Mini Player (320px - 479px) */
+@media (max-width: 479px) {
+	.sp-mini-player { --sp-mini-h: 56px; }
+	
+	.sp-mini-player .sp-mini-body {
+		grid-template-columns: auto 1fr auto;
+		gap: 0.4rem;
+		padding: 0.4rem 0.6rem;
+		min-height: var(--sp-mini-h);
+	}
+	
+	.sp-mini-player .mp-art img {
+		width: 36px;
+		height: 36px;
+		border-radius: 6px;
+	}
+	
+	.sp-mini-player .mp-meta {
+		min-width: 0;
+		overflow: hidden;
+		flex: 1;
+	}
+	
+	.sp-mini-player .mp-title {
+		font-weight: 600;
+		font-size: 0.8rem;
+		line-height: 1.2;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 100%;
+	}
+	
+	.sp-mini-player .mp-artist {
+		font-size: 0.7rem;
+		opacity: 0.8;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 100%;
+	}
+	
+	.sp-mini-player .btn-transport {
+		width: 36px;
+		height: 36px;
+		font-size: 0.8rem;
+		flex-shrink: 0;
+	}
+	
+	.sp-mini-player .mp-controls {
+		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+	}
+	
+	.sp-mini-player .mp-lyrics-line {
+		display: none;
+	}
+	
+	.sp-mini-player .mp-more {
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+	}
+	
+	.sp-mini-player .mp-more .btn {
+		width: 32px;
+		height: 32px;
+		font-size: 0.75rem;
+	}
+}
+
+/* Mobile Landscape / Large Mobile (480px - 767px) */
+@media (min-width: 480px) and (max-width: 767px) {
+	.sp-mini-player { --sp-mini-h: 60px; }
+	
+	.sp-mini-player .sp-mini-body {
+		grid-template-columns: auto 1fr auto auto;
+		gap: 0.6rem;
+		padding: 0.5rem 0.8rem;
+	}
+	
+	.sp-mini-player .mp-art img {
+		width: 40px;
+		height: 40px;
+	}
+	
+	.sp-mini-player .mp-title {
+		font-size: 0.85rem;
+	}
+	
+	.sp-mini-player .mp-artist {
+		font-size: 0.75rem;
+	}
+	
+	.sp-mini-player .btn-transport {
+		width: 40px;
+		height: 40px;
+	}
+	
+	.sp-mini-player .mp-lyrics-line {
+		max-width: 40vw;
+		font-size: 0.75rem;
+	}
+}
+
+/* Tablet and Desktop Mini Player */
+@media (min-width: 768px) {
+	.sp-mini-player { --sp-mini-h: 64px; }
+	
+	.sp-mini-player .sp-mini-body {
+		grid-template-columns: auto 1fr auto auto;
+		gap: 0.8rem;
+		padding: 0.6rem 0.9rem;
+	}
+	
+	.sp-mini-player .mp-lyrics-line {
+		max-width: 50vw;
+	}
+}
+
+/* ====== EXPANDED PLAYER RESPONSIVE ENHANCEMENTS ====== */
+
+.sp-expanded{
+	position:fixed;
+	inset:0;
+	z-index:99999;
+	background:rgba(0,0,0,.75);
+	overflow:auto;
+	animation:xpOverlayIn .22s ease-out;
+	isolation:isolate;
+	-webkit-overflow-scrolling:touch;
+}
+
+.sp-expanded .xp-modal{
+	background:linear-gradient(180deg,#0e0f12 0%, #0b0c0e 100%);
+	box-shadow:0 12px 40px rgba(0,0,0,.5);
+	border-radius:16px;
+	margin:1rem auto;
+	max-width:980px;
+	width:calc(100% - 24px);
+	padding:1rem 1rem 1.2rem;
+	box-sizing:border-box;
+}
+
+/* Mobile Portrait Expanded Player (320px - 479px) */
+@media (max-width: 479px) {
+	.sp-expanded .xp-modal {
+		margin: 0.5rem auto;
+		width: calc(100% - 12px);
+		border-radius: 12px;
+		padding: 0.8rem 0.8rem 1rem;
+	}
+	
+	.sp-expanded .cover {
+		width: min(100%, 280px);
+		max-height: 40vh;
+		border-radius: 12px;
+	}
+	
+	.sp-expanded .xp-title {
+		font-size: 1.1rem;
+		line-height: 1.3;
+	}
+	
+	.sp-expanded .xp-artist {
+		font-size: 0.85rem;
+	}
+	
+	.sp-expanded .btn-transport {
+		width: 36px;
+		height: 36px;
+		font-size: 0.9rem;
+	}
+	
+	.sp-expanded .xp-transport .btn-transport.btn-play {
+		width: 44px;
+		height: 44px;
+		font-size: 1.1rem;
+	}
+	
+	.sp-expanded .xp-progress .progress {
+		height: 4px;
+	}
+}
+
+/* Mobile Landscape Expanded Player */
+@media (min-width: 480px) and (max-width: 767px) {
+	.sp-expanded .xp-modal {
+		margin: 0.8rem auto;
+		width: calc(100% - 16px);
+		padding: 0.9rem 0.9rem 1.1rem;
+	}
+	
+	.sp-expanded .cover {
+		width: min(100%, 320px);
+		max-height: 45vh;
+	}
+	
+	.sp-expanded .xp-title {
+		font-size: 1.2rem;
+	}
+	
+	.sp-expanded .xp-artist {
+		font-size: 0.9rem;
+	}
+	
+	.sp-expanded .btn-transport {
+		width: 40px;
+		height: 40px;
+	}
+	
+	.sp-expanded .xp-transport .btn-transport.btn-play {
+		width: 48px;
+		height: 48px;
+	}
+}
+
+/* Tablet Portrait Expanded Player */
+@media (min-width: 768px) and (max-width: 991px) {
+	.sp-expanded .cover {
+		width: min(100%, 400px);
+		max-height: 50vh;
+	}
+	
+	.sp-expanded .xp-title {
+		font-size: 1.3rem;
+	}
+	
+	.sp-expanded .xp-artist {
+		font-size: 0.95rem;
+	}
+}
+
+/* Landscape orientation optimizations for expanded player */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+	.sp-expanded .xp-modal {
+		max-height: calc(100vh - 2rem);
+		overflow-y: auto;
+	}
+	
+	.sp-expanded .cover {
+		max-height: 30vh;
+		width: auto;
+	}
+	
+	.sp-expanded .xp-body-grid {
+		flex-direction: row;
+		gap: 1rem;
+		align-items: flex-start;
+	}
+	
+	.sp-expanded .xp-col-left {
+		flex: 0 0 auto;
+		max-width: 40%;
+	}
+	
+	.sp-expanded .xp-col-right {
+		flex: 1 1 auto;
+		min-height: 200px;
+	}
+}
+
+/* ====== TOUCH AND GESTURE ENHANCEMENTS ====== */
+
+/* Enhanced touch targets */
+.sp-expanded .btn-transport {
+	min-height: 44px;
+	min-width: 44px;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.sp-expanded .form-range {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 44px; /* Large touch target */
+	background: transparent;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+.sp-expanded .form-range::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 20px;
+	width: 20px;
+	border-radius: 50%;
+	background: #1db954;
+	cursor: pointer;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.sp-expanded .form-range::-moz-range-thumb {
+	height: 20px;
+	width: 20px;
+	border-radius: 50%;
+	background: #1db954;
+	cursor: pointer;
+	border: none;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Progress bar touch enhancements */
+.sp-expanded #xp-progress-wrap {
+	cursor: pointer;
+	touch-action: none;
+	padding: 10px 0; /* Larger touch area */
+	margin: -10px 0;
+}
+/* Volume range track/thumb visibility in dark theme */
+.sp-expanded .form-range{background:transparent}
+.sp-expanded .form-range::-webkit-slider-runnable-track{height:6px;background:#1b1b1b;border-radius:4px}
+.sp-expanded .form-range::-moz-range-track{height:6px;background:#1b1b1b;border-radius:4px}
+.sp-expanded .form-range::-webkit-slider-thumb{background:#1db954;border:0}
+.sp-expanded .form-range::-moz-range-thumb{background:#1db954;border:0}
+
+/* ====== ACCESSIBILITY ENHANCEMENTS ====== */
+
+.sp-expanded .btn-transport:focus-visible {
+	outline: 2px solid #65ffa0;
+	outline-offset: 3px;
+}
+
+.sp-expanded .form-range:focus-visible {
+	outline: 2px solid #65ffa0;
+	outline-offset: 2px;
+}
+
+/* ====== PERFORMANCE OPTIMIZATIONS ====== */
+
+.sp-expanded .lyrics-container {
+	transform: translateZ(0); /* Hardware acceleration */
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior: contain;
+}
+
+/* Optimized animations for mobile */
+@media (max-width: 767px) {
+	.sp-expanded .cover {
+		animation-duration: 0.2s; /* Faster animations on mobile */
+	}
+	
+	.sp-expanded {
+		animation-duration: 0.15s;
+	}
+}
+
+/* Legacy responsive rules */
+@media (max-width: 575.98px){
+  .sp-mini-player .sp-mini-body{grid-template-columns:auto 1fr auto auto;gap:.6rem}
+  .sp-mini-player .mp-meta{min-width:0;overflow:hidden}
+  .sp-mini-player .mp-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .sp-mini-player .mp-artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .sp-mini-player .mp-lyrics-line{display:none}
+}
+
+/* 優先尊重使用者減少動效的偏好 */
+@media (prefers-reduced-motion: reduce){
+  .sp-expanded .lyrics-container{scroll-behavior:auto}
+  .sp-expanded{animation:none}
+  .sp-expanded .cover{animation:none}
+  .sp-expanded .btn-transport{transition:none}
+}
+
+/* 視覺進場動畫 */
+@keyframes xpOverlayIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes xpCoverIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+
+/* 桌面版：整頁無滾動布局（overlay 不捲動，歌詞/裝置區域內捲） */
+@media (min-width: 992px){
+  .sp-expanded{overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .sp-expanded .xp-modal{margin:4vh auto;max-height:calc(100vh - 8vh);display:flex;flex-direction:column;overflow:hidden}
+  .sp-expanded .xp-body{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  /* 適度縮小封面，避免超出 viewport 與容器寬度 */
+  .sp-expanded .cover{max-height:40vh;max-width:100%;width:auto;aspect-ratio:1/1}
+  .sp-expanded .xp-progress{margin-top:.75rem}
+  .sp-expanded .xp-transport{margin-top:.75rem}
+  .sp-expanded .xp-tabs{margin-top:.75rem}
+  /* Lyrics / Devices 區塊填滿剩餘高度，內部自行滾動 */
+  #xp-lyrics-section,#xp-devices-section{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #xp-lyrics,#xp-devices-list{flex:1 1 auto;min-height:0;overflow:auto}
+}
+
+/* ====== ADDITIONAL RESPONSIVE ENHANCEMENTS ====== */
+
+/* Better PWA and mobile app bar handling */
+@supports (top: env(titlebar-area-height)) {
+	.sp-mini-player {
+		bottom: env(keyboard-inset-height, 0px);
+	}
+}
+
+/* Enhanced support for iPhone notch and dynamic island */
+@supports (padding: max(0px)) {
+	.sp-expanded {
+		padding-top: max(env(safe-area-inset-top, 0), 1rem);
+		padding-bottom: max(env(safe-area-inset-bottom, 0), 1rem);
+		padding-left: max(env(safe-area-inset-left, 0), 0.5rem);
+		padding-right: max(env(safe-area-inset-right, 0), 0.5rem);
+	}
+	
+	.sp-mini-player {
+		padding-bottom: max(env(safe-area-inset-bottom, 0), 0.5rem);
+		padding-left: max(env(safe-area-inset-left, 0), 0px);
+		padding-right: max(env(safe-area-inset-right, 0), 0px);
+	}
+}
+
+/* Improved touch scrolling performance */
+.sp-expanded .lyrics-container,
+.sp-expanded .xp-modal,
+#xp-lyrics,
+#xp-devices-list {
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior: contain;
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sp-expanded .lyrics-container,
+	.sp-expanded .xp-modal,
+	#xp-lyrics,
+	#xp-devices-list {
+		scroll-behavior: auto;
+	}
+}
+
+/* Better support for very wide mobile screens */
+@media (min-width: 414px) and (max-width: 896px) {
+	.sp-mini-player .sp-mini-body {
+		grid-template-columns: auto minmax(0, 1fr) auto auto;
+		padding: 0.6rem 1rem;
+	}
+	
+	.sp-mini-player .mp-meta {
+		min-width: 0; /* Allow text truncation */
+		max-width: none;
+		overflow: hidden;
+	}
+	
+	.sp-mini-player .mp-title,
+	.sp-mini-player .mp-artist {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-width: 100%;
+	}
+}
+
+/* Better desktop and large screen handling */
+@media (min-width: 1400px) {
+	.sp-expanded .xp-modal {
+		max-width: 1200px;
+	}
+	
+	.sp-expanded .cover {
+		max-width: 480px;
+		max-height: 480px;
+	}
+	
+	.xp-body-grid {
+		gap: 2rem;
+	}
+}
+
+/* Enhanced ultra-wide monitor support */
+@media (min-width: 2560px) {
+	.sp-expanded .xp-modal {
+		max-width: 1400px;
+	}
+	
+	.sp-expanded .cover {
+		max-width: 520px;
+		max-height: 520px;
+	}
+}
+
+/* ====== SWIPE GESTURE ENHANCEMENTS ====== */
+
+/* Mini player swipe preparation */
+.sp-mini-player {
+	transform: translateY(0);
+	transition: transform 0.2s ease-out;
+	will-change: transform;
+}
+
+.sp-mini-player.sp-swiping {
+	transition: none;
+}
+
+.sp-mini-player.sp-swipe-up {
+	transform: translateY(-10px);
+	box-shadow: 0 -8px 32px rgba(0,0,0,.5);
+}
+
+/* Swipe indicator */
+.sp-swipe-indicator {
+	position: absolute;
+	top: -3px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 40px;
+	height: 4px;
+	background: rgba(255,255,255,0.3);
+	border-radius: 2px;
+	opacity: 0;
+	transition: opacity 0.2s ease;
+}
+
+.sp-mini-player:hover .sp-swipe-indicator,
+.sp-mini-player.sp-swiping .sp-swipe-indicator {
+	opacity: 1;
+}
+
+/* Enhanced expanded player entrance */
+.sp-expanded.sp-from-swipe {
+	animation: xpSwipeIn 0.3s ease-out;
+}
+
+@keyframes xpSwipeIn {
+	from {
+		opacity: 0;
+		transform: translateY(100px) scale(0.95);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+/* Better handling for split-screen and windowed mode */
+@media (min-width: 320px) and (max-width: 600px) and (max-height: 400px) {
+	.sp-mini-player .sp-mini-body {
+		grid-template-columns: auto 1fr auto;
+	}
+	
+	.sp-mini-player .mp-controls {
+		display: none;
+	}
+	
+	.sp-mini-player .mp-more {
+		grid-column: 3;
+	}
+}
+
+/* Improved contrast and visibility */
+@media (prefers-contrast: high) {
+	.sp-mini-player {
+		border-top: 2px solid #ffffff;
+		background: #000000;
+	}
+	
+	.sp-expanded .xp-modal {
+		background: #000000;
+		border: 2px solid #ffffff;
+	}
+	
+	.sp-expanded .btn-transport {
+		border-width: 2px;
+	}
+	
+	.sp-expanded .progress {
+		border: 1px solid #ffffff;
+	}
+}
+
+/* Better support for reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+	.sp-expanded {
+		background: rgba(0,0,0,0.95);
+		backdrop-filter: none;
+	}
+}
+
+/* Enhanced loading and skeleton states */
+.sp-skeleton {
+	background: linear-gradient(90deg, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%);
+	background-size: 200% 100%;
+	animation: skeleton-loading 1.5s infinite;
+	border-radius: 4px;
+}
+
+@keyframes skeleton-loading {
+	0% {
+		background-position: 200% 0;
+	}
+	100% {
+		background-position: -200% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sp-skeleton {
+		animation: none;
+		background: #2a2a2a;
+	}
+}
+
+/* Enhanced error states */
+.sp-error-state {
+	padding: 1rem;
+	text-align: center;
+	color: #ff6b6b;
+	background: rgba(255, 107, 107, 0.1);
+	border: 1px dashed #ff6b6b;
+	border-radius: 8px;
+	font-size: 0.9rem;
+}
+
+/* Better empty state handling */
+.sp-empty-state {
+	padding: 2rem 1rem;
+	text-align: center;
+	color: var(--sp-txt-dim);
+	font-style: italic;
+}
+
+.sp-empty-state i {
+	font-size: 2rem;
+	margin-bottom: 0.5rem;
+	opacity: 0.5;
+}
+
+/* Performance optimization for low-end devices */
+@media (max-device-width: 767px) and (-webkit-max-device-pixel-ratio: 1) {
+	.sp-expanded .cover {
+		image-rendering: optimizeSpeed;
+	}
+	
+	.sp-mini-player .mp-art img {
+		image-rendering: optimizeSpeed;
+	}
+}

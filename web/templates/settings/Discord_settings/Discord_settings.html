@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}管理Discord綁定{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/Discord_settings/Discord_settings.css') }}">
+{% endblock %}
+{% block content %}
+<div class="discord-bind-container">
+	<div class="header">
+		<h1><i class="fab fa-discord"></i> 管理Discord綁定</h1>
+		<p class="sub">檢視目前綁定狀態，重新授權或解除綁定。</p>
+	</div>
+
+	<div class="card">
+		<div class="row">
+			<div class="col avatar-col">
+				<img id="dc-avatar" class="avatar" src="{{ session.get('avatar_url') or url_for('static', filename='img/discord-logo.png') }}" alt="Discord Avatar">
+			</div>
+			<div class="col info-col">
+				<div class="line"><span class="label">綁定狀態：</span><span id="dc-status" class="value">讀取中…</span></div>
+				<div class="line" id="dc-user-line" style="display:none"><span class="label">Discord：</span><span id="dc-user" class="value">-</span></div>
+				<div class="line" id="dc-id-line" style="display:none"><span class="label">Discord ID：</span><span id="dc-id" class="value">-</span></div>
+			</div>
+		</div>
+		<div class="actions">
+			<button id="dc-relink" class="btn btn-success"><i class="fas fa-sync-alt"></i> 重新授權</button>
+			<button id="dc-unlink" class="btn btn-danger" style="display:none"><i class="fas fa-unlink"></i> 解除綁定</button>
+			<a href="/settings" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> 返回設定</a>
+		</div>
+		<div id="dc-note" class="note">若遇到資料不同步，可嘗試重新授權或先解除再綁定。</div>
+	</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings/Discord_settings/Discord_settings.js') }}"></script>
+{% endblock %}

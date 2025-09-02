@@ -1,0 +1,9 @@
+/* Spotify 連結頁面簡易樣式 */
+.spotify-link-page h2 { font-weight:600; }
+.spotify-link-page .status-box { padding:8px 12px; border:1px solid #2d3238; border-radius:6px; background:#1f252b; }
+.spotify-link-page .buttons .btn { min-width:120px; }
+.spotify-link-page code { background:#222; padding:2px 4px; border-radius:4px; }
+.player-panel { border:1px solid #2d3238; background:#20262c; padding:16px 18px; border-radius:8px; }
+.player-panel h4 { font-size:1.05rem; font-weight:600; }
+.player-panel button.btn-sm { font-size:.75rem; }
+.player-panel #player-state { line-height:1.4; }

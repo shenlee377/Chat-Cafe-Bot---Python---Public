@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}PayPal 贊助{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/paypal.css') }}">
+{% endblock %}
+{% block content %}
+<section class="paypal-wrapper">
+  <!-- PayPal Logo 改為引用外部 SVG 檔 -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+    <img src="{{ url_for('static', filename='img/PayPal_logo.svg') }}" alt="PayPal" style="height:42px;">
+    <h1 style="font-size:20px;margin:0;">贊助 Chat Cafe Bot</h1>
+  </div>
+
+  <!-- 修正 form action URL -->
+  <form id="paypalForm" method="post" action="{{ url_for('paypal.paypal_create') }}" onsubmit="return handleSubmit(event);">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;">
+      {% for v in [100,200,500,1000] %}
+      <button type="button" class="preset" onclick="setAmount('{{ v }}')">&#36;{{ v }}</button>
+      {% endfor %}
+    </div>
+    <label for="amount">自訂金額</label>
+    <div style="display:flex;gap:8px;align-items:center;margin:8px 0 16px;">
+      <span>$</span>
+      <input id="amount" name="amount" type="number" min="1" step="1" placeholder="輸入金額" style="flex:1;padding:10px;border-radius:8px;border:1px solid #333;background:#0f0f0f;color:#fff;">
+    </div>
+    
+    <!-- 新增台灣用戶付款提醒 -->
+    <div style="background:#2a2a0f;border:1px solid #666633;border-radius:8px;padding:12px;margin:16px 0;font-size:14px;line-height:1.4;">
+      <div style="color:#ffcc00;font-weight:bold;margin-bottom:6px;">⚠️ 台灣用戶付款提醒</div>
+      <div style="color:#ddd;">
+        • 台灣地區無法使用 PayPal 以台幣 (TWD) 進行付款<br>
+        • 付款時將自動轉換為美元 (USD) 或其他支援幣別<br>
+        • 匯率計算以 PayPal 官方提供的即時匯率為準
+      </div>
+    </div>
+    
+    <button id="submitBtn" type="submit" style="padding:12px 16px;border:none;border-radius:8px;background:#0070ba;color:#fff;cursor:pointer">前往 PayPal</button>
+    <div style="margin-top:8px;font-size:12px;color:#999;">
+      如果頁面沒有自動跳轉，請點擊 <button type="submit" form="paypalForm" style="display:inline;padding:2px 6px;font-size:11px;border:1px solid #666;border-radius:3px;background:#333;color:#ddd;cursor:pointer;">這裡</button> 手動提交
+    </div>
+    {% if error_msg %}
+    <div id="serverError" style="margin-top:12px;padding:10px;background:#2a0e0e;border:1px solid #665;border-radius:8px;color:#ff6b6b;">
+      ❌ {{ error_msg }}
+    </div>
+    {% endif %}
+    <div id="msg" style="margin-top:12px;font-size:14px;color:#f88;display:none;"></div>
+  </form>
+ </section>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/paypal.js') }}"></script>
+{% endblock %}
+{% endblock %}

@@ -2,180 +2,303 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- 加入 viewport-fit=cover 以啟用 iOS PWA safe-area inset 變數 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{% block title %}Discord Bot 管理系統{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        /* 共用的導航欄樣式 */
-        header {
-            background-color: #333;
-            color: #fff;
-            padding: 10px 0;
-            position: relative;
-            width: 100%;
-        }
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-        }
-        .nav-links {
-            display: flex;
-            list-style: none;
-            flex-wrap: wrap;
-            margin: 0;
-            padding: 0;
-        }
-        .nav-links li {
-            margin: 0 10px;
-        }
-        .nav-links a {
-            color: #fff;
-            text-decoration: none;
-            display: block;
-            padding: 10px;
-        }
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            cursor: pointer;
-        }
-        .hamburger span {
-            width: 25px;
-            height: 3px;
-            background-color: #fff;
-            margin: 5px 0;
-        }
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                width: 100%;
-                position: absolute;
-                top: 60px;
-                left: 0;
-                background-color: #333;
-            }
-            .nav-links.active {
-                display: flex;
-            }
-            .nav-links li {
-                text-align: center;
-                margin: 10px 0;
-            }
-            .hamburger {
-                display: flex;
-            }
-        }
-        
-        /* 下拉選單樣式 */
-        .dropdown {
-            position: relative;
-        }
-
-        .dropdown-toggle {
-            cursor: pointer;
-        }
-
-        .dropdown-menu {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background-color: #333;
-            min-width: 160px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
-            z-index: 1000;
-            padding: 0;
-        }
-
-        .dropdown:hover .dropdown-menu {
-            display: block;
-        }
-
-        .dropdown-menu li {
-            margin: 0;
-            display: block;
-        }
-
-        .dropdown-menu a {
-            padding: 12px 16px;
-            display: block;
-            color: white;
-            text-decoration: none;
-        }
-
-        .dropdown-menu a:hover {
-            background-color: #555;
-        }
-
-        @media (max-width: 768px) {
-            .dropdown-menu {
-                position: static;
-                width: 100%;
-                box-shadow: none;
-                display: none;
-            }
-
-            .dropdown.active .dropdown-menu {
-                display: block;
-            }
-        }
-        .user-profile {
-            display: flex;
-            align-items: center;
-        }
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            margin-right: 10px;
-        }
-        .logout-btn, .login-btn {
-            color: #fff;
-            text-decoration: none;
-            margin-left: 10px;
-        }
-    </style>
+    <!-- Favicon / Site Icons -->
+    {# Add version query to break stale caches on mobile launchers #}
+    {% set ICON_VER = 'v2' %}
+    {% set CSS_VER = 'v2025-08-26.1' %}
+    {% set JS_VER = 'v2025-08-28.3' %}
+    
+    <!-- Standard favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    
+    <!-- Apple Touch Icons for all iOS devices including iPad -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-icon" sizes="167x167" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-icon" sizes="120x120" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-icon" sizes="76x76" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-icon" sizes="60x60" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-icon" sizes="57x57" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    
+    <!-- Theme colors -->
+    <meta name="theme-color" content="#2f3136">
+    <meta name="msapplication-TileColor" content="#2f3136">
+    <meta name="msapplication-TileImage" content="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    
+    <!-- PWA manifest -->
+    <link rel="manifest" href="/manifest.webmanifest?v=3">
+    
+    <!-- Enhanced Apple PWA support for iPad and iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="咖啡廳服務生網站">
+    
+    <!-- Apple Startup Images for different device sizes -->
+    <!-- iPad Pro 12.9" -->
+    <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <!-- iPad Pro 11" -->  
+    <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <!-- iPad Air/Mini -->
+    <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <!-- iPhone -->
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" href="{{ url_for('static', filename='img/main_visual.png') }}?{{ ICON_VER }}">
+    
+    <!-- Android/Chrome PWA support -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="咖啡廳服務生">
+    
+    <!-- Windows PWA support -->
+    <meta name="msapplication-starturl" content="/">
+    <meta name="msapplication-config" content="none">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome (primary) -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" id="fa-primary">
+    <!-- Early head init (fallbacks + PWA/env detection) -->
+    <script src="{{ url_for('static', filename='js/head-init.js') }}?{{ JS_VER }}" defer></script>
+    
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?{{ CSS_VER }}">
+    
     {% block styles %}{% endblock %}
 </head>
-<body>
-    {% include 'nav.html' %}
-    <!--
-    <nav class="admin-navbar">
-        <div class="user-status">
-            {% if session.user_id %}
-                <span>{{ session.username }}</span>
-                <img src="{{ session.avatar_url }}" alt="User Avatar" class="user-avatar">
-                <a href="{{ url_for('logout') }}" class="logout-btn">登出</a>
-            {% else %}
-                <a href="{{ url_for('login') }}" class="login-btn">登入</a>
-            {% endif %}
+<body class="has-fixed-nav">
+    <a href="#mainContent" class="visually-hidden-focusable skip-link">跳至主內容</a>
+    <!-- Navigation -->
+    <nav class="site-nav fixed-top shadow-sm" aria-label="主導覽列">
+        <div class="nav-inner container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='img/main_visual.png') }}" alt="咖啡廳機器人 Logo" class="site-logo" width="38" height="38" decoding="async" fetchpriority="high">
+                <span class="brand-text ms-1">「咖啡廳的服務生！」網站</span>
+            </a>
+            <div class="nav-primary d-none d-lg-flex" role="menubar" aria-label="主選單">
+                <ul class="nav-list list-unstyled m-0 d-flex align-items-center" data-nav-root>
+                    <li class="nav-item" role="none">
+                        <a role="menuitem" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">
+                            <i class="fas fa-home me-1"></i>首頁
+                        </a>
+                    </li>
+                    {% if session.user_id %}
+                    <li class="nav-item" role="none">
+                        <a role="menuitem" class="nav-link {% if request.endpoint == 'admin_voiceroom.voice_rooms_page' %}active{% endif %}" href="{{ url_for('admin_voiceroom.voice_rooms_page') }}">
+                            <i class="fas fa-microphone-alt me-1"></i>語音房間
+                        </a>
+                    </li>
+                    <li class="nav-item nav-has-children" data-nav-group="services" role="none">
+                        <button type="button" class="nav-link nav-toggle-btn {% if (request.endpoint and (request.endpoint.startswith('school_note.') or request.endpoint.startswith('server_insight.'))) or request.endpoint == 'spotify_auth.spotify_panel' %}active{% endif %}" aria-haspopup="true" aria-expanded="false" aria-controls="navPanel-services">
+                            <i class="fas fa-rocket me-1"></i>機器人服務<i class="fas fa-angle-down ms-1 angle"></i>
+                        </button>
+                        <div id="navPanel-services" class="nav-dropdown" role="menu" aria-label="機器人服務次選單">
+                            <div class="dropdown-section small text-muted fw-semibold mb-2"><i class="fas fa-book-open me-1 opacity-75"></i>學習筆記</div>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'school_note.public_notes' %}active{% endif %}" href="{{ url_for('school_note.public_notes') }}"><i class="fas fa-globe me-2"></i>公開筆記</a>
+                            {% if session.user_id %}
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'school_note.my_notes' %}active{% endif %}" href="{{ url_for('school_note.my_notes') }}"><i class="fas fa-book-reader me-2"></i>我的筆記</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'school_note.create_note' %}active{% endif %}" href="{{ url_for('school_note.create_note') }}"><i class="fas fa-plus me-2"></i>建立新筆記</a>
+                            {% endif %}
+                            <hr class="dropdown-sep">
+                            <div class="dropdown-section small text-muted fw-semibold mb-2"><i class="fab fa-spotify me-1 text-success opacity-75"></i>Spotify</div>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'spotify_auth.spotify_panel' %}active{% endif %}" href="{{ url_for('spotify_auth.spotify_panel') }}"><i class="fab fa-spotify me-2 text-success"></i>我的 Spotify</a>
+                            <hr class="dropdown-sep">
+                            <div class="dropdown-section small text-muted fw-semibold mb-2"><i class="fas fa-database me-1 text-info opacity-75"></i>伺服器數據</div>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'server_insight.insight_index' %}active{% endif %}" href="{{ url_for('server_insight.insight_index') }}"><i class="fas fa-chart-line me-2 text-info"></i>成長概覽</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'server_insight.insight_audience' %}active{% endif %}" href="{{ url_for('server_insight.insight_audience') }}"><i class="fas fa-users me-2 text-info"></i>族群</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'server_insight.insight_engagement' %}active{% endif %}" href="{{ url_for('server_insight.insight_engagement') }}"><i class="fas fa-handshake me-2 text-info"></i>互動</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'server_insight.insight_announcements' %}active{% endif %}" href="{{ url_for('server_insight.insight_announcements') }}"><i class="fas fa-bullhorn me-2 text-info"></i>公告</a>
+                        </div>
+                    </li>
+                    <li class="nav-item nav-has-children" data-nav-group="admin" role="none">
+                        <button type="button" class="nav-link nav-toggle-btn" aria-haspopup="true" aria-expanded="false" aria-controls="navPanel-admin">
+                            <i class="fas fa-shield-alt me-1"></i>管理功能<i class="fas fa-angle-down ms-1 angle"></i>
+                        </button>
+                        <div id="navPanel-admin" class="nav-dropdown" role="menu" aria-label="管理功能次選單">
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'admin_members.admin_members' %}active{% endif %}" href="{{ url_for('admin_members.admin_members') }}"><i class="fas fa-users me-2"></i>用戶管理</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'admin_reports.admin_reports_page' %}active{% endif %}" href="{{ url_for('admin_reports.admin_reports_page') }}"><i class="fas fa-flag me-2"></i>檢舉處理</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'admin_roles.admin_roles' %}active{% endif %}" href="{{ url_for('admin_roles.admin_roles') }}"><i class="fas fa-user-tag me-2"></i>身分組管理</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'admin_channels_and_categories.admin_channels' %}active{% endif %}" href="{{ url_for('admin_channels_and_categories.admin_channels') }}"><i class="fas fa-hashtag me-2"></i>頻道管理</a>
+                            <a role="menuitem" class="dropdown-item {% if request.endpoint == 'bot_status.admin_bot_status' %}active{% endif %}" href="{{ url_for('bot_status.admin_bot_status') }}"><i class="fas fa-robot me-2"></i>機器人狀態</a>
+                        </div>
+                    </li>
+                    <li class="nav-item" role="none">
+                        <a role="menuitem" class="nav-link {% if request.endpoint == 'settings.settings_page' %}active{% endif %}" href="{{ url_for('settings.settings_page') }}"><i class="fas fa-cog me-1"></i>設定</a>
+                    </li>
+                    {% endif %}
+                    {# 桌面版溢出收納選單 (由 JS 動態填入，多於的 nav-item 會被放入此下拉) #}
+                    <li class="nav-item nav-has-children nav-overflow d-none" data-nav-group="overflow" role="none">
+                        <button type="button" class="nav-link nav-toggle-btn" aria-haspopup="true" aria-expanded="false" aria-controls="navPanel-overflow">
+                            <i class="fas fa-ellipsis-h me-1"></i>更多<i class="fas fa-angle-down ms-1 angle"></i>
+                        </button>
+                        <div id="navPanel-overflow" class="nav-dropdown" role="menu" aria-label="更多選單"></div>
+                    </li>
+                </ul>
+            </div>
+            <div class="nav-user d-none d-lg-flex ms-3">
+                <ul class="nav list-unstyled m-0 d-flex align-items-center" role="menubar" aria-label="使用者選單">
+                    {% if session.user_id %}
+                    <li class="nav-item nav-has-children" data-nav-group="user" role="none">
+                        <button type="button" class="nav-link nav-toggle-btn user-btn" aria-haspopup="true" aria-expanded="false" aria-controls="navPanel-user">
+                            {% if session.avatar and session.avatar_url %}
+                            <img src="{{ session.avatar_url }}" alt="{{ session.username }}" class="user-avatar">
+                            {% elif session.avatar and session.discord_id %}
+                            <img src="https://cdn.discordapp.com/avatars/{{ session.discord_id }}/{{ session.avatar }}.png" alt="{{ session.username }}" class="user-avatar">
+                            {% elif session.avatar and (session.user_id|string|length > 15 and session.user_id|string|isdigit) %}
+                            <img src="https://cdn.discordapp.com/avatars/{{ session.user_id }}/{{ session.avatar }}.png" alt="{{ session.username }}" class="user-avatar">
+                            {% else %}
+                            <i class="fas fa-user-circle me-1"></i>
+                            {% endif %}
+                            <span class="d-inline-flex align-items-center">{{ session.username }}<i class="fas fa-angle-down ms-1 angle"></i></span>
+                        </button>
+                        <div id="navPanel-user" class="nav-dropdown nav-dropdown-end" role="menu" aria-label="使用者帳號次選單">
+                            <a role="menuitem" class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-id-card me-2"></i>個人資料</a>
+                            <a role="menuitem" class="dropdown-item" href="/pay" target="_blank" rel="noopener"><i class="fas fa-coffee me-2"></i>支持我們</a>
+                            <hr class="dropdown-sep">
+                            <a role="menuitem" class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>登出</a>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="nav-item" role="none"><a role="menuitem" class="nav-link" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt me-1"></i>登入</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <button id="navHamburger" class="nav-hamburger d-lg-none" aria-label="開啟選單" aria-controls="mobileNavDrawer" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
         </div>
+        <!-- Mobile Drawer -->
+        <div id="mobileNavDrawer" class="nav-drawer" tabindex="-1" aria-hidden="true" aria-label="行動版主選單">
+            <div class="drawer-scroll">
+                <div class="drawer-section top-group">
+                    <div class="drawer-brand d-flex align-items-center mb-3">
+                        <img src="{{ url_for('static', filename='img/main_visual.png') }}" alt="Logo" class="site-logo" width="34" height="34">
+                        <span class="ms-2 fw-semibold">咖啡廳服務生</span>
+                    </div>
+                    <a class="drawer-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><i class="fas fa-home me-2"></i>首頁</a>
+                    {% if session.user_id %}
+                    <a class="drawer-link {% if request.endpoint == 'admin_voiceroom.voice_rooms_page' %}active{% endif %}" href="{{ url_for('admin_voiceroom.voice_rooms_page') }}"><i class="fas fa-microphone-alt me-2"></i>語音房間</a>
+                    <div class="drawer-group" data-drawer-group>
+                        <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="mSub-services"><i class="fas fa-rocket me-2"></i>機器人服務<i class="fas fa-angle-down angle ms-auto"></i></button>
+                        <div id="mSub-services" class="drawer-sub" hidden>
+                            <div class="sub-heading small text-muted fw-semibold"><i class="fas fa-book-open me-1 opacity-75"></i>學習筆記</div>
+                            <a class="drawer-sublink {% if request.endpoint == 'school_note.public_notes' %}active{% endif %}" href="{{ url_for('school_note.public_notes') }}"><i class="fas fa-globe me-2"></i>公開筆記</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'school_note.my_notes' %}active{% endif %}" href="{{ url_for('school_note.my_notes') }}"><i class="fas fa-book-reader me-2"></i>我的筆記</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'school_note.create_note' %}active{% endif %}" href="{{ url_for('school_note.create_note') }}"><i class="fas fa-plus me-2"></i>建立新筆記</a>
+                            <div class="sub-heading small text-muted fw-semibold mt-3"><i class="fab fa-spotify me-1 text-success opacity-75"></i>Spotify</div>
+                            <a class="drawer-sublink {% if request.endpoint == 'spotify_auth.spotify_panel' %}active{% endif %}" href="{{ url_for('spotify_auth.spotify_panel') }}"><i class="fab fa-spotify me-2 text-success"></i>我的 Spotify</a>
+                            <div class="sub-heading small text-muted fw-semibold mt-3"><i class="fas fa-database me-1 text-info opacity-75"></i>伺服器數據</div>
+                            <a class="drawer-sublink {% if request.endpoint == 'server_insight.insight_index' %}active{% endif %}" href="{{ url_for('server_insight.insight_index') }}"><i class="fas fa-chart-line me-2 text-info"></i>成長概覽</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'server_insight.insight_audience' %}active{% endif %}" href="{{ url_for('server_insight.insight_audience') }}"><i class="fas fa-users me-2 text-info"></i>族群</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'server_insight.insight_engagement' %}active{% endif %}" href="{{ url_for('server_insight.insight_engagement') }}"><i class="fas fa-handshake me-2 text-info"></i>互動</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'server_insight.insight_announcements' %}active{% endif %}" href="{{ url_for('server_insight.insight_announcements') }}"><i class="fas fa-bullhorn me-2 text-info"></i>公告</a>
+                        </div>
+                    </div>
+                    <div class="drawer-group" data-drawer-group>
+                        <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="mSub-admin"><i class="fas fa-shield-alt me-2"></i>管理功能<i class="fas fa-angle-down angle ms-auto"></i></button>
+                        <div id="mSub-admin" class="drawer-sub" hidden>
+                            <a class="drawer-sublink {% if request.endpoint == 'admin_members.admin_members' %}active{% endif %}" href="{{ url_for('admin_members.admin_members') }}"><i class="fas fa-users me-2"></i>用戶管理</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'admin_reports.admin_reports_page' %}active{% endif %}" href="{{ url_for('admin_reports.admin_reports_page') }}"><i class="fas fa-flag me-2"></i>檢舉處理</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'admin_roles.admin_roles' %}active{% endif %}" href="{{ url_for('admin_roles.admin_roles') }}"><i class="fas fa-user-tag me-2"></i>身分組管理</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'admin_channels_and_categories.admin_channels' %}active{% endif %}" href="{{ url_for('admin_channels_and_categories.admin_channels') }}"><i class="fas fa-hashtag me-2"></i>頻道管理</a>
+                            <a class="drawer-sublink {% if request.endpoint == 'bot_status.admin_bot_status' %}active{% endif %}" href="{{ url_for('bot_status.admin_bot_status') }}"><i class="fas fa-robot me-2"></i>機器人狀態</a>
+                        </div>
+                    </div>
+                    <a class="drawer-link {% if request.endpoint == 'settings.settings_page' %}active{% endif %}" href="{{ url_for('settings.settings_page') }}"><i class="fas fa-cog me-2"></i>設定</a>
+                    {% endif %}
+                </div>
+                <div class="drawer-section mt-4">
+                    {% if session.user_id %}
+                    <div class="user-mini d-flex align-items-center mb-3">
+                        {% if session.avatar and session.avatar_url %}
+                        <img src="{{ session.avatar_url }}" alt="{{ session.username }}" class="user-avatar me-2" width="36" height="36">
+                        {% elif session.avatar and session.discord_id %}
+                        <img src="https://cdn.discordapp.com/avatars/{{ session.discord_id }}/{{ session.avatar }}.png" alt="{{ session.username }}" class="user-avatar me-2" width="36" height="36">
+                        {% elif session.avatar and (session.user_id|string|length > 15 and session.user_id|string|isdigit) %}
+                        <img src="https://cdn.discordapp.com/avatars/{{ session.user_id }}/{{ session.avatar }}.png" alt="{{ session.username }}" class="user-avatar me-2" width="36" height="36">
+                        {% else %}
+                        <i class="fas fa-user-circle fa-2x me-2"></i>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small">{{ session.username }}</div>
+                            <div class="text-muted xsmall">已登入</div>
+                        </div>
+                    </div>
+                    <a class="drawer-link" href="{{ url_for('auth.profile') }}"><i class="fas fa-id-card me-2"></i>個人資料</a>
+                    <a class="drawer-link" href="/pay" target="_blank" rel="noopener"><i class="fas fa-coffee me-2"></i>支持我們</a>
+                    <a class="drawer-link text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>登出</a>
+                    {% else %}
+                    <a class="drawer-link" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt me-2"></i>登入</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="nav-backdrop" tabindex="-1" aria-hidden="true"></div>
     </nav>
-    -->
-    {% block content %}{% endblock %}
-    <script>
-        function toggleMenu() {
-            const navContainer = document.querySelector('.nav-container');
-            navContainer.classList.toggle('active');
-            
-            const hamburger = document.querySelector('.hamburger');
-            hamburger.classList.toggle('active');
-        }
 
-        // 添加移動端下拉選單切換
-        document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
-            toggle.addEventListener('click', (e) => {
-                if (window.innerWidth <= 768) {
-                    e.preventDefault();
-                    toggle.parentElement.classList.toggle('active');
-                }
-            });
-        });
-    </script>
+    {# 全域 Flash 訊息顯示區塊 #}
+    {% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+    <div class="container mt-3" id="flash-container" data-auto-dismiss="4500">
+        {% for category, message in messages %}
+        {% set bs_cat = 'danger' if category in ['error','danger'] else ('success' if category=='success' else ('warning' if category=='warning' else ('info' if category in ['info','notice'] else 'secondary'))) %}
+        <div class="alert alert-{{ bs_cat }} alert-dismissible fade show py-2" role="alert">
+            <div>{{ message|safe }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main id="mainContent" class="main-content py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">© 2025 【☕聊天の咖啡廳☕】Discord管理員| 保留所有權利</p>
+                    <p class="mb-0 mt-2">
+                        <a href="{{ url_for('policy.terms_of_service') }}" class="text-muted text-decoration-none me-3">服務條款</a>
+                        <a href="{{ url_for('policy.privacy_policy') }}" class="text-muted text-decoration-none">隱私權政策</a>
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">
+                        <i class="fab fa-discord me-1"></i>
+                        <a href="https://discord.gg/VzdeVzHfxB" class="text-muted text-decoration-none me-3" target="_blank" rel="noopener">加入 Discord</a>
+                        <i class="fab fa-github me-1"></i>
+                        <a href="https://github.com" class="text-muted text-decoration-none me-3" target="_blank" rel="noopener">GitHub</a>
+                        <i class="fas fa-envelope me-1"></i>
+                        <a href="mailto:manager@coffeeshoptw.com" class="text-muted text-decoration-none">manager@coffeeshoptw.com</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap & JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/base.js') }}?{{ JS_VER }}"></script>
+    
+    
+    <!-- 全域初始化腳本已移至 base.js -->
+    {# 允許子模板插入額外腳本（例如 members.js），否則成員管理頁面僅顯示載入指示器 #}
     {% block scripts %}{% endblock %}
+    
+    
 </body>
 </html>

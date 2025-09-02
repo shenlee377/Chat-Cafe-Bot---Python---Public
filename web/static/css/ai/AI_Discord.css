@@ -1,0 +1,30 @@
+:root { color-scheme: dark; }
+body { background:#0e0f12; color:#e6e6e6; font-family: system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+.ai-discord { max-width: 880px; margin: 24px auto; padding: 0 16px; }
+.card { background:#15171c; border:1px solid #2a2d34; border-radius:12px; overflow:hidden; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.card.err { padding:20px; text-align:center; color:#f39c9c; border-color:#4d2020; }
+.card-header { padding:16px 18px 8px 18px; border-bottom:1px solid #24262d; }
+.eyebrow { font-size:12px; color:#9aa4b2; letter-spacing:.08em; }
+.title { font-size:20px; margin:4px 0 6px 0; color:#f3f4f6; }
+.desc { margin:0; color:#c9d1d9; font-size:14px; }
+.meta { margin-top:8px; font-size:12px; color:#9aa4b2; display:flex; gap:14px; }
+.card-body { padding:14px 18px; }
+.toolbar { display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+.sec-title { font-size:16px; margin:10px 0 6px; color:#e9eef7; }
+.sec-sub { font-size:14px; margin:10px 0 6px; color:#cdd6e3; }
+.answer { background:#0b0c0f; border:1px solid #272a30; border-radius:8px; padding:12px; line-height:1.6; }
+.links { list-style: none; padding:0; margin:6px 0 0; }
+.links li { margin:4px 0; }
+.links a { color:#9ed0ff; text-decoration:none; }
+.links a:hover { text-decoration:underline; }
+.kv { list-style:none; padding:0; margin:6px 0; }
+.kv li { display:flex; justify-content:space-between; gap:10px; padding:8px 10px; background:#0f1116; border:1px solid #242833; border-radius:8px; margin:6px 0; }
+.kv li span { color:#aab4c3; }
+.kv li b { color:#e6ebf3; font-weight:600; }
+.page-title { margin:6px 0; }
+.excerpt { background:#0b0c0f; color:#d9e0ea; padding:12px; border-radius:8px; border:1px solid #272a30; overflow:auto; max-height:60vh; white-space:pre-wrap; }
+.json-block { background:#0b0c0f; color:#d9e0ea; padding:14px; border-radius:10px; border:1px solid #272a30; overflow:auto; max-height:60vh; }
+.card-footer { display:flex; justify-content:flex-end; padding:12px 18px 16px 18px; border-top:1px solid #24262d; }
+.btn { display:inline-block; background:#1e2633; color:#d9e0ea; border:1px solid #3a4557; border-radius:8px; padding:8px 12px; text-decoration:none; }
+.btn:hover { background:#263041; border-color:#4d5a72; }
+@media (max-width:600px){ .ai-discord{ margin:12px auto; } .title{ font-size:18px; } }

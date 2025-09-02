@@ -1,0 +1,67 @@
+/* reports.html 專用 CSS */
+.report-filters {display: flex;flex-wrap: wrap;gap: 15px;margin-bottom: 20px;background: #2f3136;padding: 20px;border-radius: 8px;}
+.filter-group {display: flex;flex-direction: column;gap: 5px;}
+.filter-group label {font-size: 0.9rem;color: #b9bbbe;}
+.filter-group select,.filter-group input {background: #40444b;color: #dcddde;border: none;padding: 8px 12px;border-radius: 4px;min-width: 150px;}
+.filter-actions {display: flex;align-items: flex-end;gap: 10px;}
+.filter-btn {background: #5865f2;color: white;border: none;padding: 8px 16px;border-radius: 4px;cursor: pointer;transition: background 0.2s;}
+.filter-btn:hover {background: #4752c4;}
+.reset-btn {background: #4f545c;}
+.reset-btn:hover {background: #72767d;}
+.reports-table {width: 100%;border-collapse: collapse;border-radius: 8px;overflow: hidden;margin-bottom: 20px;}
+.reports-table th {text-align: left;padding: 12px 15px;background: #202225;color: #fff;font-weight: 500;}
+.reports-table td {padding: 12px 15px;border-bottom: 1px solid #40444b;background: #2f3136;color: #dcddde;}
+.reports-table tr:last-child td {border-bottom: none;}
+.reports-table tr:hover td {background: #36393f;}
+.status-badge {display: inline-block;padding: 4px 8px;border-radius: 4px;font-size: 0.8rem;font-weight: 500;}
+.status-pending {background: #faa61a;color: #000;}
+.status-resolved {background: #43b581;color: #fff;}
+.status-dismissed {background: #f04747;color: #fff;}
+.report-actions {display: flex;gap: 5px;}
+.action-btn {background: none;border: none;color: #b9bbbe;padding: 5px;border-radius: 4px;cursor: pointer;transition: background 0.2s, color 0.2s;}
+.action-btn:hover {background: rgba(255,255,255,0.1);color: #fff;}
+.view-btn:hover {color: #5865f2;}
+.resolve-btn:hover {color: #43b581;}
+.dismiss-btn:hover {color: #f04747;}
+.delete-btn:hover {color: #f04747;}
+.pagination {display: flex;justify-content: center;gap: 5px;margin-top: 20px;}
+.page-item {display: inline-block;}
+.page-link {display: block;padding: 8px 12px;background: #2f3136;color: #dcddde;border-radius: 4px;text-decoration: none;transition: background 0.2s;}
+.page-link:hover {background: #36393f;}
+.page-item.active .page-link {background: #5865f2;color: white;}
+.report-detail-modal {display: none;position: fixed;top: 0;left: 0;width: 100%;height: 100%;background: rgba(0,0,0,0.7);z-index: 1000;align-items: center;justify-content: center;}
+.modal-content {background: #36393f;border-radius: 8px;max-width: 700px;width: 90%;max-height: 90vh;overflow-y: auto;position: relative;}
+.modal-header {padding: 20px;border-bottom: 1px solid #40444b;display: flex;justify-content: space-between;align-items: center;}
+.modal-title {color: #fff;margin: 0;font-size: 1.2rem;}
+.modal-close {background: none;border: none;color: #b9bbbe;font-size: 1.5rem;cursor: pointer;}
+.modal-close:hover {color: #fff;}
+.modal-body {padding: 20px;}
+.report-detail-item {margin-bottom: 15px;}
+.report-detail-label {color: #b9bbbe;font-size: 0.9rem;margin-bottom: 5px;}
+.report-detail-value {color: #fff;}
+.report-content {background: #2f3136;border-radius: 8px;padding: 15px;margin-bottom: 15px;white-space: pre-wrap;}
+.user-card {display: flex;align-items: center;gap: 10px;background: #2f3136;padding: 10px;border-radius: 8px;margin-bottom: 15px;}
+.user-avatar {width: 40px;height: 40px;border-radius: 50%;}
+.user-info {flex: 1;}
+.user-name {color: #fff;font-weight: 500;}
+.user-id {color: #b9bbbe;font-size: 0.8rem;}
+.modal-footer {padding: 15px 20px;border-top: 1px solid #40444b;display: flex;justify-content: flex-end;gap: 10px;}
+.modal-btn {padding: 8px 16px;border-radius: 4px;border: none;font-weight: 500;cursor: pointer;}
+.resolve-modal-btn {background: #43b581;color: white;}
+.resolve-modal-btn:hover {background: #3ca374;}
+.dismiss-modal-btn {background: #f04747;color: white;}
+.dismiss-modal-btn:hover {background: #d84040;}
+.delete-modal-btn {background: #faa61a;color: black;}
+.delete-modal-btn:hover {background: #e19517;}
+.cancel-modal-btn {background: #4f545c;color: white;}
+.cancel-modal-btn:hover {background: #72767d;}
+.report-counter {margin-bottom: 20px;color: #b9bbbe;}
+.highlight {color: #fff;}
+.reason-input {width: 100%;background: #40444b;color: #dcddde;border: none;padding: 10px;border-radius: 4px;margin-top: 10px;resize: vertical;min-height: 80px;}
+.evidences-list { list-style: none; padding-left: 0; margin: 0; }
+.evidences-list li { background:#2f3136; margin-bottom:6px; padding:6px 8px; border-radius:4px; display:flex; align-items:center; gap:8px; }
+.evidence-actions button { background:#4f545c; border:none; color:#fff; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.75rem; }
+.evidence-actions button:hover { background:#5865f2; }
+.upload-box { background:#202225; padding:10px 12px; border-radius:6px; margin-top:10px; }
+.upload-box input { margin-bottom:8px; }
+.small-note { font-size:0.7rem; color:#b9bbbe; }

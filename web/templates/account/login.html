@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}咖啡廳後台登入管理系統{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="/static/css/account/login.css">
+{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+    <h1><i class="fas fa-sign-in-alt"></i> 登入系統</h1>
+    <p>使用您的帳號登入管理後台。</p>
+</div>
+
+<div class="login-container">
+    <div class="login-header">
+        <h2>Discord Bot 管理系統</h2>
+        <p>請使用 Discord 帳號登入使用管理功能</p>
+    </div>
+    <!-- Passkey 快速登入區 (若瀏覽器支援 WebAuthn 則顯示) -->
+    <div id="passkey-login-area" style="margin-bottom:1rem;display:none;">
+        <button id="passkey-login-btn" type="button" class="discord-login" style="background:#0d6efd;display:flex;align-items:center;justify-content:center;gap:.5rem;">
+            <i class="fas fa-key"></i>
+            使用 通行密鑰 登入
+        </button>
+        <div id="passkey-login-status" class="small mt-2 text-muted" style="display:none"></div>
+    </div>
+    
+    {% if error %}
+    <div class="error-message">
+        {{ error }}
+    </div>
+    {% if '尚未綁定' in error or '未綁定' in error %}
+    <div class="mt-3 p-3 bg-dark border border-secondary rounded small text-start" id="discord-bind-help">
+        <div class="fw-bold mb-2 text-info"><i class="fas fa-link me-1"></i> 如何把 Discord 帳號綁定到系統帳號：</div>
+        <ol class="ps-3 mb-2">
+            <li>進入機器人所在的 Discord 伺服器。</li>
+            <li>在頻道輸入 <code>/create_account</code> 開啟表單，填寫：帳號、密碼、Email 並送出。
+                <div class="text-muted">若已經有帳號，可改用 <code>/login</code> 輸入「帳號或 email」+「密碼」直接綁定。</div>
+            </li>
+            <li>看到「帳號創建成功並已綁定 Discord」或登入成功訊息後，代表綁定完成。</li>
+            <li>回到本頁重新使用「使用 Discord 登入」。</li>
+            <li>若曾綁錯帳號，可在 Discord 中使用 <code>/unbind_discord</code> 解除後重新綁定。</li>
+        </ol>
+        <div class="mb-2">常用指令速查：</div>
+        <ul class="ps-3 mb-2">
+            <li><code>/create_account</code> 建立並綁定新帳號</li>
+            <li><code>/login</code> 綁定既有帳號</li>
+            <li><code>/change_password</code> 修改密碼</li>
+            <li><code>/unbind_discord</code> 解除綁定</li>
+            <li><code>/check_account</code> 檢查目前綁定狀態</li>
+        </ul>
+        <div class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i> 如果完全看不到指令，請確認：<br>1) 機器人在線且有 / 指令；2) 重新焦點輸入框等待 1~2 分鐘；3) 重新進入伺服器。</div>
+    </div>
+    {% endif %}
+    {% endif %}
+    
+    <a href="{{ discord_oauth_url or oauth_url }}" class="discord-login">
+        <i class="fab fa-discord"></i> 使用 Discord 登入
+    </a>
+    
+    <div class="form-divider">
+        <span>或使用帳號密碼登入</span>
+    </div>
+    
+    <form action="{{ url_for('auth.password_login') }}" method="post" class="password-login-form">
+        <div class="form-group">
+            <label for="identifier">帳號或電子郵件</label>
+            <input type="text" id="identifier" name="identifier" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">密碼</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+        
+        <div class="forgot-password">
+            <a href="/forgot_password">忘記密碼？</a>
+        </div>
+        
+        <button type="submit" class="btn-submit">登入</button>
+    </form>
+    
+    <div class="register-link">
+        <p>還沒有帳號？</p>
+        <a href="{{ url_for('auth.register') }}" class="btn-register">
+            <i class="fas fa-user-plus"></i> 註冊新帳號
+        </a>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/account/Passkey.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account/Passkey.css') }}">
+<script>
+// 初始化 通行密鑰 區域
+(function(){
+    const area = document.getElementById('passkey-login-area');
+    if(window.PublicKeyCredential){ area.style.display='block'; }
+})();
+</script>
+{% endblock %}

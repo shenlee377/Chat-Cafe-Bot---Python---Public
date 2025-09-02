@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}進階管理 - 使用者帳號{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/advance_settings/manage_user_accounts.css') }}">
+{% endblock %}
+{% block content %}
+<div class="advanced-container">
+  <h1><i class="fas fa-tools"></i> 進階管理</h1>
+  <p class="subtitle">管理使用者帳號：重置密碼、封禁、標記刪除（軟刪除）。</p>
+  <div class="panel" id="users-panel">
+    <div class="panel-header">
+      <h3><i class="fas fa-users"></i> 使用者列表</h3>
+      <div class="controls">
+        <label>搜尋 <input type="text" id="search" placeholder="帳號 / Email / Discord"></label>
+        <label>頁碼 <input type="number" id="page" min="1" value="1"></label>
+        <label>每頁 <input type="number" id="pageSize" min="1" max="100" value="20"></label>
+        <button id="loadUsersBtn" class="btn btn-sm btn-primary"><i class="fas fa-sync-alt"></i> 載入</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Email</th>
+            <th>Discord</th>
+            <th>Flags</th>
+            <th>Created</th>
+            <th style="width:220px">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="pager-info" id="pagerInfo"></div>
+  </div>
+  <div id="log" class="log" aria-live="polite"></div>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings/advance_settings/manage_user_accounts.js') }}"></script>
+{% endblock %}
+{% endblock %}

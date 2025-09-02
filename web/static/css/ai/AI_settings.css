@@ -1,0 +1,15 @@
+.ai-settings{max-width:980px;margin:24px auto;padding:0 12px}
+.ai-settings .card{border:1px solid #ddd;border-radius:8px;padding:16px;margin:16px 0;background:#fff}
+.ai-settings h2{margin:8px 0 16px}
+.ai-settings h3{margin:4px 0 12px}
+.ai-settings .row{display:flex;gap:12px;align-items:center;margin:8px 0}
+.ai-settings .row label{min-width:120px}
+.ai-settings .row input[type=text],
+.ai-settings .row input[type=number],
+.ai-settings .row textarea,
+.ai-settings .row select{flex:1;padding:8px;border:1px solid #bbb;border-radius:6px}
+.ai-settings .row.cols{gap:24px}
+.ai-settings .row.cols>div{flex:1}
+.ai-settings .btn{padding:8px 14px;border-radius:6px;border:1px solid #888;background:#f3f3f3;cursor:pointer}
+.ai-settings .btn.primary{background:#2d72d9;color:#fff;border-color:#2462b8}
+.ai-settings .hint{color:#0a7a0a;font-size:13px;margin-top:6px}

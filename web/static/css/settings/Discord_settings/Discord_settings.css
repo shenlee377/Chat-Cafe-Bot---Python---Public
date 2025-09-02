@@ -1,0 +1,17 @@
+.discord-bind-container { max-width: 860px; margin: 30px auto; padding: 0 16px; }
+.discord-bind-container .header h1 { margin: 0; font-size: 24px; }
+.discord-bind-container .header .sub { color: #b9bbbe; margin-top: 6px; }
+.discord-bind-container .card { background: #1f1f23; border: 1px solid #2f3136; border-radius: 10px; padding: 18px; margin-top: 16px; }
+.discord-bind-container .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.discord-bind-container .col { flex: 1; min-width: 220px; }
+.discord-bind-container .avatar { width: 88px; height: 88px; border-radius: 50%; border: 2px solid #2f3136; object-fit: cover; background: #2a2a2e; }
+.discord-bind-container .line { margin: 6px 0; }
+.discord-bind-container .label { color: #a8aaad; margin-right: 6px; }
+.discord-bind-container .value { color: #e6e6e6; font-weight: 600; }
+.discord-bind-container .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.discord-bind-container .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid transparent; background: #2f3136; color: #fff; cursor: pointer; }
+.discord-bind-container .btn-success { background: #2b8a3e; border-color: #2b8a3e; }
+.discord-bind-container .btn-danger { background: #c0392b; border-color: #c0392b; }
+.discord-bind-container .btn-secondary { background: #3b3f46; border-color: #3b3f46; }
+.discord-bind-container .btn:hover { filter: brightness(1.05); }
+.discord-bind-container .note { margin-top: 10px; color: #a8aaad; font-size: 14px; }

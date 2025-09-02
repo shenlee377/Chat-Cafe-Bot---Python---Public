@@ -1,0 +1,813 @@
+/* Enhanced Markdown Styles with Prism.js Integration */
+
+/* Import Prism themes */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-dark.min.css');
+
+.note-content {
+    line-height: 1.6;
+    color: #e0e0e0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* Enhanced Headers */
+.note-content h1,
+.note-content h2,
+.note-content h3,
+.note-content h4,
+.note-content h5,
+.note-content h6 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #fff;
+}
+
+.note-content h1 {
+    font-size: 2.25rem;
+    border-bottom: 2px solid #61dafb;
+    padding-bottom: 0.5rem;
+    position: relative;
+}
+
+.note-content h1::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, #61dafb, #4dabf7);
+}
+
+.note-content h2 {
+    font-size: 1.875rem;
+    border-bottom: 1px solid #444;
+    padding-bottom: 0.3rem;
+}
+
+.note-content h3 {
+    font-size: 1.5rem;
+    color: #61dafb;
+}
+
+.note-content h4 {
+    font-size: 1.25rem;
+    color: #f8f9fa;
+}
+
+.note-content h5 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #f8f9fa;
+}
+
+.note-content h6 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #adb5bd;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Header links */
+.note-content .headerlink {
+    color: #61dafb;
+    text-decoration: none;
+    opacity: 0;
+    margin-left: 0.5rem;
+    font-weight: normal;
+    transition: opacity 0.2s ease;
+}
+
+.note-content h1:hover .headerlink,
+.note-content h2:hover .headerlink,
+.note-content h3:hover .headerlink,
+.note-content h4:hover .headerlink,
+.note-content h5:hover .headerlink,
+.note-content h6:hover .headerlink {
+    opacity: 0.7;
+}
+
+.note-content .headerlink:hover {
+    opacity: 1;
+    text-decoration: none;
+}
+
+/* Paragraphs and text */
+.note-content p {
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+/* Enhanced Code Blocks with Prism.js Integration */
+.note-content pre[class*="language-"] {
+    position: relative;
+    margin: 1.5rem 0;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    background: #1e1e1e !important;
+    border: 1px solid #333;
+}
+
+.note-content pre[class*="language-"]::before {
+    content: attr(data-language);
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: linear-gradient(135deg, #61dafb, #4dabf7);
+    color: #000;
+    padding: 0.25rem 0.75rem;
+    border-bottom-left-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    z-index: 10;
+}
+
+.note-content pre[class*="language-"] code {
+    background: transparent !important;
+    color: #f8f8f2;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Roboto Mono', 'Source Code Pro', Consolas, 'Courier New', monospace;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    text-shadow: none;
+}
+
+/* Language-specific styling */
+.note-content pre[class*="language-python"]::before {
+    content: "Python";
+    background: linear-gradient(135deg, #ffd43b, #f9ca24);
+}
+
+.note-content pre[class*="language-javascript"]::before {
+    content: "JavaScript";
+    background: linear-gradient(135deg, #f7df1e, #f39c12);
+}
+
+.note-content pre[class*="language-typescript"]::before {
+    content: "TypeScript";
+    background: linear-gradient(135deg, #007acc, #0066cc);
+}
+
+.note-content pre[class*="language-java"]::before {
+    content: "Java";
+    background: linear-gradient(135deg, #ed8b00, #e67e22);
+}
+
+.note-content pre[class*="language-c"]::before {
+    content: "C";
+    background: linear-gradient(135deg, #00599c, #3498db);
+}
+
+.note-content pre[class*="language-cpp"]::before {
+    content: "C++";
+    background: linear-gradient(135deg, #00599c, #3498db);
+}
+
+.note-content pre[class*="language-csharp"]::before {
+    content: "C#";
+    background: linear-gradient(135deg, #68217a, #9b59b6);
+}
+
+.note-content pre[class*="language-go"]::before {
+    content: "Go";
+    background: linear-gradient(135deg, #00add8, #1abc9c);
+}
+
+.note-content pre[class*="language-rust"]::before {
+    content: "Rust";
+    background: linear-gradient(135deg, #ce422b, #e74c3c);
+}
+
+.note-content pre[class*="language-php"]::before {
+    content: "PHP";
+    background: linear-gradient(135deg, #777bb4, #8e44ad);
+}
+
+.note-content pre[class*="language-ruby"]::before {
+    content: "Ruby";
+    background: linear-gradient(135deg, #cc342d, #e74c3c);
+}
+
+.note-content pre[class*="language-swift"]::before {
+    content: "Swift";
+    background: linear-gradient(135deg, #fa7343, #f39c12);
+}
+
+.note-content pre[class*="language-kotlin"]::before {
+    content: "Kotlin";
+    background: linear-gradient(135deg, #7f52ff, #9b59b6);
+}
+
+.note-content pre[class*="language-html"]::before {
+    content: "HTML";
+    background: linear-gradient(135deg, #e34c26, #e67e22);
+}
+
+.note-content pre[class*="language-css"]::before {
+    content: "CSS";
+    background: linear-gradient(135deg, #1572b6, #3498db);
+}
+
+.note-content pre[class*="language-scss"]::before {
+    content: "SCSS";
+    background: linear-gradient(135deg, #cf649a, #e91e63);
+}
+
+.note-content pre[class*="language-sql"]::before {
+    content: "SQL";
+    background: linear-gradient(135deg, #336791, #34495e);
+}
+
+.note-content pre[class*="language-json"]::before {
+    content: "JSON";
+    background: linear-gradient(135deg, #292929, #2c3e50);
+}
+
+.note-content pre[class*="language-xml"]::before {
+    content: "XML";
+    background: linear-gradient(135deg, #f78c6c, #f39c12);
+}
+
+.note-content pre[class*="language-yaml"]::before,
+.note-content pre[class*="language-yml"]::before {
+    content: "YAML";
+    background: linear-gradient(135deg, #cb171e, #e74c3c);
+}
+
+.note-content pre[class*="language-bash"]::before,
+.note-content pre[class*="language-shell"]::before {
+    content: "Shell";
+    background: linear-gradient(135deg, #4eaa25, #27ae60);
+}
+
+.note-content pre[class*="language-docker"]::before {
+    content: "Docker";
+    background: linear-gradient(135deg, #0db7ed, #3498db);
+}
+
+.note-content pre[class*="language-markdown"]::before {
+    content: "Markdown";
+    background: linear-gradient(135deg, #083fa1, #3498db);
+}
+
+/* Copy button for code blocks */
+.note-content pre[class*="language-"] .copy-button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 0.375rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    transform: translateY(-5px);
+    z-index: 10;
+}
+
+.note-content pre[class*="language-"]:hover .copy-button {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.note-content pre[class*="language-"] .copy-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateY(-1px);
+}
+
+.note-content pre[class*="language-"] .copy-button:active {
+    transform: translateY(0);
+}
+
+.note-content pre[class*="language-"] .copy-button.copied {
+    background: rgba(39, 174, 96, 0.8);
+    border-color: rgba(39, 174, 96, 1);
+    color: #fff;
+}
+
+/* Line numbers (Prism line-numbers plugin) */
+.note-content pre.line-numbers {
+    padding-left: 3.5rem;
+    counter-reset: linenumber;
+}
+
+.note-content pre.line-numbers > code {
+    position: relative;
+    white-space: inherit;
+}
+
+.note-content .line-numbers .line-numbers-rows {
+    position: absolute;
+    pointer-events: none;
+    top: 0;
+    left: -3.5rem;
+    width: 3rem;
+    letter-spacing: -1px;
+    border-right: 1px solid #444;
+    user-select: none;
+    counter-reset: linenumber;
+}
+
+.note-content .line-numbers-rows > span {
+    display: block;
+    counter-increment: linenumber;
+}
+
+.note-content .line-numbers-rows > span:before {
+    content: counter(linenumber);
+    color: #666;
+    display: block;
+    padding-right: 0.8rem;
+    text-align: right;
+}
+
+/* Inline code */
+.note-content code:not([class*="language-"]) {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ff7b7b;
+    padding: 0.2em 0.5em;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Roboto Mono', 'Source Code Pro', Consolas, 'Courier New', monospace;
+    font-size: 0.875em;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Enhanced Lists */
+.note-content ul,
+.note-content ol {
+    padding-left: 2rem;
+    margin: 1.25rem 0;
+}
+
+.note-content li {
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+}
+
+.note-content ul li {
+    list-style-type: none;
+    position: relative;
+}
+
+.note-content ul li::before {
+    content: '•';
+    color: #61dafb;
+    font-weight: bold;
+    position: absolute;
+    left: -1rem;
+}
+
+.note-content ol li {
+    list-style: none;
+    counter-increment: item;
+    position: relative;
+}
+
+.note-content ol {
+    counter-reset: item;
+}
+
+.note-content ol li::before {
+    content: counter(item) '.';
+    color: #61dafb;
+    font-weight: bold;
+    position: absolute;
+    left: -2rem;
+    width: 1.5rem;
+    text-align: right;
+}
+
+/* Task Lists */
+.note-content .task-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.note-content .task-list-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    padding-left: 0;
+}
+
+.note-content .task-list-item::before {
+    display: none;
+}
+
+.note-content .task-list-item input[type="checkbox"] {
+    margin-right: 0.75rem;
+    margin-top: 0.2rem;
+    cursor: not-allowed;
+    accent-color: #61dafb;
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.note-content .task-list-item.completed {
+    opacity: 0.7;
+    text-decoration: line-through;
+}
+
+/* Enhanced Tables */
+.note-content table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    margin: 1.5rem 0;
+    background: #1a1a1a;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    border: 1px solid #333;
+}
+
+.note-content table th,
+.note-content table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #333;
+    transition: background-color 0.2s ease;
+}
+
+.note-content table th {
+    background: linear-gradient(135deg, #2a2a2a 0%, #1e1e1e 100%);
+    font-weight: 600;
+    color: #61dafb;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.875rem;
+}
+
+.note-content table tbody tr:hover {
+    background: rgba(97, 218, 251, 0.05);
+}
+
+.note-content table tbody tr:last-child th,
+.note-content table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Blockquotes */
+.note-content blockquote {
+    border-left: 4px solid #61dafb;
+    margin: 1.5rem 0;
+    padding: 1.25rem 1.5rem;
+    background: rgba(97, 218, 251, 0.05);
+    border-radius: 0 12px 12px 0;
+    position: relative;
+    font-style: italic;
+    color: #ccc;
+}
+
+.note-content blockquote::before {
+    content: '"';
+    position: absolute;
+    left: -12px;
+    top: -8px;
+    font-size: 4rem;
+    color: #61dafb;
+    opacity: 0.3;
+    font-family: Georgia, serif;
+}
+
+.note-content blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+/* Links */
+.note-content a {
+    color: #61dafb;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.note-content a:hover {
+    color: #4dabf7;
+    text-decoration: underline;
+}
+
+.note-content a:focus {
+    outline: 2px solid #61dafb;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Text formatting */
+.note-content strong {
+    font-weight: 700;
+    color: #fff;
+}
+
+.note-content em {
+    font-style: italic;
+    color: #f1c40f;
+}
+
+.note-content del {
+    text-decoration: line-through;
+    color: #e74c3c;
+    opacity: 0.8;
+}
+
+.note-content mark {
+    background: rgba(241, 196, 15, 0.3);
+    color: #f1c40f;
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+}
+
+/* Horizontal rules */
+.note-content hr {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #61dafb, transparent);
+    margin: 3rem 0;
+    position: relative;
+}
+
+.note-content hr::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 10px;
+    background: radial-gradient(ellipse, rgba(97, 218, 251, 0.3), transparent);
+}
+
+/* Images */
+.note-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 1.5rem 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    border: 1px solid #333;
+}
+
+.note-content img:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4);
+}
+
+/* Math equations (for MathJax integration) */
+.note-content .math {
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.note-content .math .MathJax {
+    color: #f8f9fa;
+}
+
+/* Mermaid diagrams */
+.note-content .mermaid {
+    text-align: center;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background: #1a1a1a;
+    border-radius: 12px;
+    border: 1px solid #333;
+}
+
+/* Table of Contents */
+.note-content .toc {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+}
+
+.note-content .toc ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.note-content .toc li {
+    margin-bottom: 0.25rem;
+}
+
+.note-content .toc a {
+    color: #adb5bd;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.note-content .toc a:hover {
+    color: #61dafb;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .note-content {
+        font-size: 0.95rem;
+    }
+    
+    .note-content h1 {
+        font-size: 1.875rem;
+    }
+    
+    .note-content h2 {
+        font-size: 1.5rem;
+    }
+    
+    .note-content h3 {
+        font-size: 1.25rem;
+    }
+    
+    .note-content pre[class*="language-"] {
+        margin-left: -1rem;
+        margin-right: -1rem;
+        border-radius: 0;
+    }
+    
+    .note-content pre[class*="language-"] code {
+        font-size: 0.8rem;
+    }
+    
+    .note-content table {
+        font-size: 0.875rem;
+    }
+    
+    .note-content table th,
+    .note-content table td {
+        padding: 0.75rem 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .note-content h1 {
+        font-size: 1.5rem;
+    }
+    
+    .note-content h2 {
+        font-size: 1.25rem;
+    }
+    
+    .note-content h3 {
+        font-size: 1.125rem;
+    }
+    
+    .note-content pre[class*="language-"] .copy-button {
+        position: static;
+        display: block;
+        margin: 0.5rem 0 0;
+        opacity: 1;
+        transform: none;
+    }
+    
+    .note-content table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+}
+
+/* Print styles */
+@media print {
+    .note-content .copy-button {
+        display: none;
+    }
+    
+    .note-content pre[class*="language-"] {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+    
+    .note-content blockquote {
+        border-left-color: #333;
+        background: #f5f5f5;
+        color: #333;
+    }
+    
+    .note-content,
+    .note-content h1,
+    .note-content h2,
+    .note-content h3,
+    .note-content h4,
+    .note-content h5,
+    .note-content h6,
+    .note-content p,
+    .note-content li {
+        color: #333;
+    }
+    
+    .note-content pre[class*="language-"] code {
+        color: #333;
+    }
+    
+    .note-content table {
+        border: 1px solid #333;
+        background: #fff;
+    }
+    
+    .note-content table th {
+        background: #f5f5f5;
+        color: #333;
+    }
+}
+
+/* Dark mode enhancements */
+@media (prefers-color-scheme: dark) {
+    .note-content {
+        color: #e9ecef;
+    }
+}
+
+/* Accessibility improvements */
+.note-content .copy-button:focus,
+.note-content .task-list-item input[type="checkbox"]:focus,
+.note-content a:focus {
+    outline: 2px solid #61dafb;
+    outline-offset: 2px;
+}
+
+/* Animations */
+.note-content pre[class*="language-"],
+.note-content table,
+.note-content blockquote,
+.note-content img {
+    animation: fadeInUp 0.4s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Code syntax highlighting overrides for better contrast */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: #6a737d !important;
+}
+
+.token.punctuation {
+    color: #e1e4e8 !important;
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+    color: #79b8ff !important;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+    color: #85e89d !important;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+    color: #b392f0 !important;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+    color: #f97583 !important;
+}
+
+.token.function,
+.token.class-name {
+    color: #b392f0 !important;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+    color: #ffab70 !important;
+}

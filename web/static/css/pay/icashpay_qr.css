@@ -1,0 +1,25 @@
+#statusBox{padding:12px 16px;border-radius:8px;background:#1e1e1e;border:1px solid #2c2c2c;font-size:15px;font-weight:500;}
+#statusBox.success{background:#0d3d33;border-color:#00b894;color:#00d8a5;}
+#statusBox.fail{background:#3d0d12;border-color:#d63031;color:#ff6b6b;}
+#statusBox.waiting{background:#1e1e1e;color:#bbb;}
+.btn-refresh{margin-top:12px;padding:10px 16px;background:#2d2d2d;color:#eee;border:1px solid #3a3a3a;border-radius:8px;cursor:pointer;font-size:14px;}
+.btn-refresh:hover{background:#383838;}
+.icashpay-qr-container{max-width:760px;margin:24px auto;padding:24px;background:#141414;border-radius:14px;color:#eee;}
+.icashpay-qr-container h2{margin-top:0;display:flex;align-items:center;gap:8px;}
+.icashpay-qr-container p{margin:4px 0 16px;}
+.icashpay-qr-main{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;}
+.icashpay-qr-main .qr-side{flex:1 1 260px;text-align:center;}
+.icashpay-qr-main .qr-img-box{background:#fff;padding:16px;border-radius:12px;display:inline-block;}
+.icashpay-qr-main .qr-side p{margin-top:12px;font-size:14px;color:#bbb;word-break:break-all;}
+.icashpay-qr-main .qr-side strong{color:#00b894;}
+.icashpay-qr-main .pay-actions{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
+.icashpay-qr-main .pay-actions a{display:inline-block;padding:10px 14px;background:#00a8ff;color:#fff;border-radius:8px;font-size:14px;text-decoration:none;}
+.icashpay-qr-main .pay-actions button{padding:8px 12px;background:#2d2d2d;color:#eee;border:1px solid #3a3a3a;border-radius:8px;cursor:pointer;font-size:13px;}
+.icashpay-qr-main .pay-actions small{color:#74b9ff;}
+.icashpay-qr-main .pay-actions small#mobileHint{color:#bbb;}
+.icashpay-qr-main .pay-actions small#copyMsg{color:#74b9ff;}
+.icashpay-qr-main .status-side{flex:1 1 300px;min-width:260px;}
+.icashpay-qr-main .status-side h3{margin:0 0 12px;font-size:18px;}
+.icashpay-qr-main .status-side ul{font-size:14px;line-height:1.6;margin-top:14px;color:#ccc;}
+.icashpay-qr-main .status-side p{margin-top:20px;font-size:13px;color:#777;}
+.icashpay-qr-main .status-side a{color:#74b9ff;}

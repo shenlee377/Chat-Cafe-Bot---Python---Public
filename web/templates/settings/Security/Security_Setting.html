@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}安全設定{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/Security/Security_Settings.css') }}">
+{% endblock %}
+{% block content %}
+<div class="security-settings-container">
+	<h1><i class="fas fa-shield-alt"></i> 安全設定中心</h1>
+	<p class="subtitle">管理雙因素驗證、通行密鑰 與密碼</p>
+
+	<div class="security-section" id="section-2fa">
+		<h2><i class="fas fa-qrcode"></i> 雙因素驗證 (2FA / TOTP)</h2>
+		<div class="section-body">
+			{% if twofa_enabled %}
+			<div class="alert alert-success py-2 mb-2 small">
+				已啟用 2FA
+				{% if twofa_last_verified %}，最近驗證：<span class="text-monospace">{{ twofa_last_verified[:19].replace('T',' ') }}</span>{% endif %}
+			</div>
+			<p class="small text-muted mb-2">若要重新設定，請先停用後再啟用；避免同一帳號複數驗證器不同步。</p>
+			{% else %}
+			{% include 'settings/Security/2FA_add.html' %}
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="security-section" id="section-passkey">
+		<h2><i class="fas fa-fingerprint"></i> 通行密鑰 無密碼登入</h2>
+		<div class="section-body">
+			{% if passkeys and passkeys|length > 0 %}
+				<div class="table-responsive mb-2">
+				<table class="table table-sm align-middle mb-0" id="passkey-table">
+					<thead class="table-light">
+						<tr>
+							<th scope="col">Label</th>
+							<th scope="col">Credential ID</th>
+							<th scope="col" class="text-nowrap">註冊時間</th>
+							<th scope="col" class="text-nowrap">最近驗證</th>
+							<th scope="col" class="text-nowrap">Sign Count</th>
+							<th scope="col" class="text-nowrap">操作</th>
+						</tr>
+					</thead>
+					<tbody>
+					{% for pk in passkeys %}
+						<tr>
+							<td class="small"><span class="pk-label" data-id="{{ pk.credential_id }}">{{ pk.label or '（未命名）' }}</span></td>
+							<td class="small text-monospace" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;" title="{{ pk.credential_id }}">{{ pk.credential_id }}</td>
+							<td class="small">{{ (pk.registered_at or '')[:19].replace('T',' ') }}</td>
+							<td class="small">{{ (pk.last_auth_at or '-')[:19].replace('T',' ') }}</td>
+							<td class="small">{{ pk.sign_count or 0 }}</td>
+							<td class="small text-nowrap">
+								<button class="btn btn-xs btn-outline-secondary pk-rename" data-id="{{ pk.credential_id }}">重新命名</button>
+								<button class="btn btn-xs btn-outline-danger pk-delete" data-id="{{ pk.credential_id }}">刪除</button>
+							</td>
+						</tr>
+					{% endfor %}
+					</tbody>
+				</table>
+				</div>
+				<p class="small text-muted">已存在通行密鑰。若需新增其他裝置，可再註冊；請避免同一裝置重複註冊。</p>
+				<div class="mb-2">
+					<button class="btn btn-sm btn-outline-primary" id="pk-register">再註冊一個通行密鑰</button>
+					<button class="btn btn-sm btn-outline-success" id="pk-auth">測試 通行密鑰 登入</button>
+				</div>
+				<div id="pk-msg" class="small"></div>
+				<link rel="stylesheet" href="/static/css/settings/Security/Passkey_add.css?v=1" />
+				<script src="/static/js/settings/Security/Passkey_add.js?v=1" defer></script>
+				<script src="/static/js/settings/Security/Passkey_manage.js?v=1" defer></script>
+			{% else %}
+				{% include 'settings/Security/Passkey_add.html' %}
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="security-section" id="section-password">
+		<h2><i class="fas fa-key"></i> 變更密碼</h2>
+		<div class="section-body">
+			{% include 'settings/Security/change_password.html' %}
+		</div>
+	</div>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings/Security/Security_Settings.js') }}"></script>
+{% endblock %}
+{% endblock %}

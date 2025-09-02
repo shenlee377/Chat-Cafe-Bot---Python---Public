@@ -4,205 +4,427 @@
 
 {% block styles %}
 <style>
-    .voice-rooms {
-        max-width: 1200px;
-        margin: 20px auto;
-        padding: 20px;
+    .admin-card {
+        margin-bottom: 30px;
     }
-    .room-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 20px;
+    
+    .action-btn {
+        background: #5865f2;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .action-btn:hover {
+        background: #4752c4;
+        transform: translateY(-2px);
+    }
+    
+    .room-sections {
         margin-top: 20px;
     }
+    
+    .section-title {
+        color: #fff;
+        font-size: 1.2rem;
+        margin-bottom: 15px;
+        border-left: 4px solid #5865f2;
+        padding-left: 10px;
+    }
+    
+    .room-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 15px;
+    }
+    
     .room-card {
-        background: white;
-        padding: 15px;
+        background: #2f3136;
         border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 15px;
+        color: #fff;
+        transition: transform 0.2s, box-shadow 0.2s;
     }
-    .room-controls {
-        margin-top: 10px;
+    
+    .room-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .room-header {
         display: flex;
-        gap: 10px;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
     }
+    
+    .room-name {
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+    
+    .room-owner {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .owner-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+    }
+    
+    .room-info {
+        color: #b9bbbe;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+    
+    .room-members {
+        margin-top: 10px;
+    }
+    
+    .member-count {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.9rem;
+        color: #b9bbbe;
+    }
+    
+    .room-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 15px;
+    }
+    
+    .action-icon {
+        background: none;
+        border: none;
+        color: #b9bbbe;
+        cursor: pointer;
+        transition: color 0.2s;
+        padding: 5px;
+        border-radius: 4px;
+    }
+    
+    .action-icon:hover {
+        color: #fff;
+        background: rgba(255,255,255,0.1);
+    }
+    
     /* 模態框樣式 */
     .modal {
         display: none;
         position: fixed;
-        top: 0;
+        z-index: 1000;
         left: 0;
+        top: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(0,0,0,0.5);
-        z-index: 1000;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.7);
     }
-
+    
     .modal-content {
-        position: relative;
-        background-color: white;
-        margin: 5% auto;
+        background: #36393f;
+        margin: 10% auto;
         padding: 20px;
-        width: 80%;
-        max-width: 800px;
         border-radius: 8px;
-        max-height: 80vh;
-        overflow-y: auto;
+        width: 80%;
+        max-width: 600px;
+        position: relative;
+        color: #dcddde;
     }
-
+    
     .close-modal {
-        position: absolute;
-        right: 10px;
-        top: 10px;
-        font-size: 24px;
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
         cursor: pointer;
-        color: #666;
     }
-
-    .log-entry {
-        margin-bottom: 15px;
-        padding: 10px;
-        border-bottom: 1px solid #eee;
-        display: flex;
-        flex-direction: column;
+    
+    .close-modal:hover {
+        color: #fff;
     }
-
-    .log-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 5px;
-    }
-
-    .user-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-    }
-
-    .timestamp {
-        color: #666;
-        font-size: 0.9em;
-        margin-left: auto;
-    }
-
+    
     .logs-container {
-        margin-top: 20px;
+        max-height: 400px;
+        overflow-y: auto;
+        background: #2f3136;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 15px;
     }
-
+    
     .log-tabs {
         display: flex;
         gap: 10px;
         margin-bottom: 15px;
     }
-
+    
     .log-tab {
-        padding: 8px 16px;
+        background: #2f3136;
         border: none;
-        background: #f0f0f0;
-        border-radius: 4px;
+        color: #dcddde;
+        padding: 8px 15px;
+        border-radius: 4px 4px 0 0;
         cursor: pointer;
     }
-
+    
     .log-tab.active {
-        background: #1a73e8;
+        background: #5865f2;
         color: white;
     }
-
+    
     .log-content {
         display: none;
     }
-
+    
     .log-content.active {
         display: block;
     }
-    .room-sections {
-        margin: 20px 0;
+    
+    .log-entry {
+        padding: 8px;
+        border-bottom: 1px solid #40444b;
     }
     
-    .section-title {
-        margin: 20px 0 10px;
-        padding-bottom: 5px;
-        border-bottom: 2px solid #1a73e8;
+    .log-time {
+        color: #72767d;
+        font-size: 0.8rem;
     }
     
-    .room-card {
-        background: white;
-        padding: 20px;
-        margin-bottom: 15px;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    
-    .room-info {
-        margin-bottom: 10px;
-    }
-    
-    .room-members {
-        margin: 10px 0;
-        padding: 10px;
-        background: #f5f5f5;
-        border-radius: 4px;
-    }
-    
-    .member-list {
+    .dialog-buttons {
         display: flex;
-        flex-wrap: wrap;
+        justify-content: flex-end;
         gap: 10px;
-    }
-    
-    .settings-form {
-        margin-top: 15px;
-        padding-top: 15px;
-        border-top: 1px solid #eee;
-    }
-    
-    .form-group {
-        margin-bottom: 10px;
-    }
-    
-    .btn-group {
-        display: flex;
-        gap: 10px;
-        margin-top: 15px;
     }
     
     .btn {
-        padding: 8px 16px;
-        border: none;
+        padding: 8px 15px;
         border-radius: 4px;
         cursor: pointer;
-    }
-    
-    .btn-primary {
-        background: #1a73e8;
-        color: white;
+        border: none;
     }
     
     .btn-danger {
-        background: #dc3545;
+        background: #f04747;
         color: white;
+    }
+
+    /* Bot not ready styling */
+    .service-unavailable {
+        background: #36393f;
+        border-left: 4px solid #f04747;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 4px;
+        text-align: center;
+    }
+
+    .service-unavailable i {
+        font-size: 2rem;
+        color: #f04747;
+        margin-bottom: 15px;
+    }
+
+    .service-unavailable h2 {
+        margin-bottom: 10px;
+        color: #fff;
+    }
+
+    .service-unavailable p {
+        color: #b9bbbe;
+        margin-bottom: 15px;
+    }
+
+    .refresh-btn {
+        background: #5865f2;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .refresh-btn:hover {
+        background: #4752c4;
+    }
+
+    .retry-info {
+        margin-top: 10px;
+        color: #72767d;
+        font-size: 0.9rem;
+    }
+
+    .retry-countdown {
+        font-weight: bold;
+        color: #43b581;
+    }
+
+    /* 響應式設計優化 */
+    @media (max-width: 768px) {
+        .room-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .modal-content {
+            width: 95%;
+            margin: 5% auto;
+        }
+        
+        .room-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .room-id {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .log-tabs {
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            width: 100%;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .service-unavailable {
+            padding: 15px;
+        }
+        
+        .troubleshooting-tips ul {
+            padding-left: 20px;
+        }
+    }
+    
+    /* 優化表單樣式 */
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 4px;
+        border: 1px solid #2f3136;
+        background: #40444b;
+        color: #dcddde;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #5865f2;
+    }
+
+    .form-text {
+        font-size: 0.8rem;
+        color: #72767d;
+        margin-top: 5px;
+    }
+
+    .btn-primary {
+        background: #5865f2;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #4752c4;
+    }
+
+    /* 改進成員列表顯示 */
+    .member-item {
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #40444b;
+    }
+
+    .member-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+    }
+
+    /* 增強錯誤與提示訊息 */
+    .error, .loading, .no-rooms, .no-logs, .no-members {
+        padding: 15px;
+        border-radius: 4px;
+        text-align: center;
+    }
+
+    .error {
+        background: rgba(240, 71, 71, 0.1);
+        color: #f04747;
+        border-left: 4px solid #f04747;
+    }
+
+    .loading {
+        color: #72767d;
+        background: rgba(114, 118, 125, 0.1);
+    }
+
+    .no-rooms, .no-logs, .no-members {
+        color: #72767d;
+    }
+
+    /* 資訊橫幅 */
+    .info-banner {
+        padding: 10px 15px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-banner.warning {
+        background: rgba(250, 166, 26, 0.1);
+        border-left: 4px solid #faa61a;
+        color: #faa61a;
+    }
+
+    .info-banner i {
+        font-size: 1.2rem;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<main class="voice-rooms">
-    <h1>語音房管理</h1>
-    <button onclick="refreshRooms()" class="btn btn-primary">刷新列表</button>
+<div class="admin-card">
+    <button onclick="refreshRooms()" class="action-btn"><i class="fas fa-sync-alt"></i> 刷新列表</button>
     
     <div class="room-sections">
         <div id="active-rooms">
             <h2 class="section-title">使用中的頻道</h2>
             <div class="room-grid"></div>
         </div>
-        <!-- Removed sections -->
     </div>
-</main>
+</div>
+
 <!-- 添加模態框 -->
 <div id="logsModal" class="modal">
     <div class="modal-content">
-        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <span class="close-modal" onclick="closeModal('logsModal')">&times;</span>
         <h2>頻道紀錄</h2>
         <div class="log-tabs">
             <button class="log-tab active" onclick="showLogTab('permission')">權限變更</button>
@@ -214,6 +436,7 @@
         </div>
     </div>
 </div>
+
 <div id="deleteConfirmModal" class="modal">
     <div class="modal-content">
         <span class="close-modal" onclick="closeDeleteModal()">&times;</span>
@@ -223,8 +446,8 @@
             <div id="activeMembers"></div>
         </div>
         <div class="dialog-buttons" style="margin-top: 20px;">
-            <button onclick="confirmDelete()" class="danger-btn">確定刪除</button>
-            <button onclick="closeDeleteModal()" class="cancel-btn">取消</button>
+            <button onclick="confirmDelete()" class="btn btn-danger">確定刪除</button>
+            <button onclick="closeDeleteModal()" class="btn">取消</button>
         </div>
     </div>
 </div>
@@ -232,262 +455,582 @@
 <!-- 設置編輯模態框 -->
 <div id="settingsModal" class="modal">
     <div class="modal-content">
-        <span class="close-modal">&times;</span>
-        <h2>頻道設置</h2>
-        <form id="channelSettingsForm">
-            <div class="form-group">
-                <label>頻道名稱</label>
-                <input type="text" name="name" required>
-            </div>
-            <div class="form-group">
-                <label>人數限制</label>
-                <input type="number" name="user_limit" min="0" max="99">
-            </div>
-            <div class="form-group">
-                <label>品質設定</label>
-                <select name="bitrate">
-                    <option value="64000">64 kbps</option>
-                    <option value="96000">96 kbps</option>
-                    <option value="128000">128 kbps</option>
-                    <option value="256000">256 kbps</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>區域設定</label>
-                <select name="region">
-                    <option value="japan">日本</option>
-                    <option value="hongkong">香港</option>
-                    <option value="singapore">新加坡</option>
-                    <option value="auto">自動</option>
-                </select>
-            </div>
-            <div class="btn-group">
-                <button type="submit" class="btn btn-primary">保存設置</button>
-                <button type="button" class="btn" onclick="closeModal('settingsModal')">取消</button>
-            </div>
-        </form>
+        <span class="close-modal" onclick="closeModal('settingsModal')">&times;</span>
+        <h2>頻道設定</h2>
+        <div id="settingsForm">
+            <!-- 設定表單將由JavaScript動態生成 -->
+        </div>
     </div>
 </div>
-
 {% endblock %}
 
 {% block scripts %}
+{{ super() }}
 <script>
-    async function refreshRooms() {
-        try {
-            const response = await fetch('/api/voice-rooms');
-            const data = await response.json();
-            
-            updateRoomSection('active-rooms', data.active_rooms);
-            // Removed sections
-        } catch (error) {
-            console.error('Error refreshing rooms:', error);
-            alert('刷新頻道列表時發生錯誤');
-        }
-    }
-
-    function updateRoomSection(sectionId, rooms) {
-        const section = document.querySelector(`#${sectionId} .room-grid`);
-        section.innerHTML = rooms.map(room => createRoomCard(room, sectionId)).join('');
-    }
-
-    function createRoomCard(room, sectionType) {
-        const isActive = sectionType === 'active-rooms';
-        return `
-            <div class="room-card" data-id="${room.channel_id}">
-                <div class="room-info">
-                    <h3>${room.channel_name || '未命名頻道'}</h3>
-                    <p>擁有者: ${room.owner_name || room.owner_id}</p>
-                    ${room.settings ? `
-                        <p>人數限制: ${room.settings.user_limit || '無限制'}</p>
-                        <p>頻道品質: ${(room.settings.bitrate/1000) || 64} kbps</p>
-                    ` : ''}
-                </div>
-                ${room.members ? `
-                    <div class="room-members">
-                        <h4>當前成員 (${room.members.length})</h4>
-                        <div class="member-list">
-                            ${room.members.map(member => `
-                                <span class="member-tag">${member.display_name}</span>
-                            `).join('')}
-                        </div>
-                    </div>
-                ` : ''}
-                ${isActive ? `
-                    <div class="btn-group">
-                        <button onclick="openSettings('${room.channel_id}')" class="btn">設置</button>
-                        <button onclick="confirmDelete('${room.channel_id}')" class="btn btn-danger">刪除</button>
-                    </div>
-                ` : ''}
-            </div>
-        `;
-    }
-
-    async function openSettings(channelId) {
-        try {
-            const response = await fetch(`/api/voice-rooms/${channelId}/permissions`);
-            const settings = await response.json();
-            
-            const form = document.getElementById('channelSettingsForm');
-            form.elements.name.value = settings.name;
-            form.elements.user_limit.value = settings.user_limit;
-            form.elements.bitrate.value = settings.bitrate;
-            form.elements.region.value = settings.region;
-            
-            form.dataset.channelId = channelId;
-            document.getElementById('settingsModal').style.display = 'block';
-        } catch (error) {
-            console.error('Error loading settings:', error);
-            alert('載入頻道設置時發生錯誤');
-        }
-    }
-
-    document.getElementById('channelSettingsForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        const form = e.target;
-        const channelId = form.dataset.channelId;
-        
-        const settings = {
-            name: form.elements.name.value,
-            user_limit: parseInt(form.elements.user_limit.value),
-            bitrate: parseInt(form.elements.bitrate.value),
-            region: form.elements.region.value
-        };
-        
-        try {
-            const response = await fetch(`/api/voice-rooms/${channelId}/update`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(settings)
-            });
-            
-            if (!response.ok) throw new Error('更新失敗');
-            
-            closeModal('settingsModal');
-            refreshRooms();
-            alert('設置已更新');
-        } catch (error) {
-            console.error('Error saving settings:', error);
-            alert('保存設置時發生錯誤');
-        }
+    // 全局變數
+    let roomsData = [];
+    let currentRoomId = null;
+    let retryInterval = null;
+    let retryCount = 0;
+    let retryCountdown = 0;
+    
+    // 初始化頁面
+    document.addEventListener('DOMContentLoaded', function() {
+        refreshRooms();
     });
-
-    async function confirmDelete(channelId) {
+    
+    // 刷新語音房列表 (新版，支援 bot_ready 與錯誤回傳欄位)
+    async function refreshRooms() {
+        const roomGrid = document.querySelector('#active-rooms .room-grid');
+        roomGrid.innerHTML = '<div class="loading">載入中...</div>';
         try {
-            const response = await fetch(`/api/voice-rooms/${channelId}/members`);
-            const members = await response.json();
-            const activeMembers = members.filter(m => m.in_channel);
-            
-            if (activeMembers.length > 0) {
-                alert('無法刪除：頻道中還有成員');
+            clearAutoRetry();
+            const response = await fetch('/api/voice-rooms');
+            let data = null;
+            try { data = await response.json(); } catch(_) {}
+
+            // 權限錯誤
+            if (response.status === 401 || response.status === 403) {
+                roomGrid.innerHTML = '<div class="error">需要管理員權限才能檢視語音房。</div>';
                 return;
             }
 
-            if (confirm('確定要刪除此頻道嗎？此操作無法復原！')) {
-                const deleteResponse = await fetch(`/api/voice-rooms/${channelId}`, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                });
-                
-                const data = await deleteResponse.json();
-                
-                if (!deleteResponse.ok) {
-                    throw new Error(data.error || '刪除失敗');
-                }
-                
-                refreshRooms();
-                alert('頻道已成功刪除');
+            // 後端標示 bot 未就緒或 REST 後備失敗
+            if (data && data.bot_ready === false && (!data.active_rooms || data.active_rooms.length === 0)) {
+                roomGrid.innerHTML = handleBotNotReady(data.message || 'Bot 尚未就緒');
+                startAutoRetry();
+                return;
             }
-        } catch (error) {
-            console.error('Error handling delete:', error);
-            alert('刪除頻道時發生錯誤: ' + error.message);
+
+            if (!response.ok) {
+                // 5xx 或 4xx 其它狀況
+                const msg = (data && (data.message || data.error)) ? `${data.message || data.error}` : `HTTP ${response.status}`;
+                roomGrid.innerHTML = `<div class="error">載入失敗: ${msg}</div>`;
+                if (response.status === 502 || response.status === 503) {
+                    startAutoRetry();
+                }
+                return;
+            }
+
+            roomsData = (data && data.active_rooms) ? data.active_rooms : [];
+            if (roomsData.length === 0) {
+                roomGrid.innerHTML = '<div class="no-rooms">目前沒有語音頻道或尚未建立。</div>';
+                return;
+            }
+            if (data && data.bot_ready === false) {
+                roomGrid.insertAdjacentHTML('beforebegin', `
+                    <div class="info-banner warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Bot 未完全就緒，顯示為暫存資料，部分即時成員資訊可能缺失。
+                    </div>`);
+            }
+            renderRooms(roomsData);
+        } catch (err) {
+            console.error('refreshRooms error', err);
+            roomGrid.innerHTML = `<div class="error">載入失敗: ${err.message || err}</div>`;
+            startAutoRetry();
         }
     }
-
+    
+    // 顯示 Bot 未準備好的訊息
+    function handleBotNotReady(statusMessage = '未準備好') {
+        return `
+            <div class="service-unavailable">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h2>Discord Bot 尚未準備好</h2>
+                <p>機器人目前狀態: ${statusMessage}</p>
+                <p>請確保機器人已啟動並正確連接到 Discord。系統將自動重試連接。</p>
+                <div class="troubleshooting-tips">
+                    <h3>疑難排解提示:</h3>
+                    <ul>
+                        <li>檢查控制台日誌，確認機器人有成功啟動</li>
+                        <li>確認 Discord API Token 設定正確</li>
+                        <li>確認機器人已被邀請到伺服器</li>
+                        <li>檢查網路連接</li>
+                    </ul>
+                </div>
+                <button onclick="refreshRooms()" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i> 立即重試
+                </button>
+                <div class="retry-info">
+                    自動重試倒數: <span id="retry-countdown" class="retry-countdown">15</span> 秒
+                </div>
+            </div>
+        `;
+    }
+    
+    // 啟動自動重試機制
+    function startAutoRetry() {
+        // 設定最大重試次數和間隔時間
+        const maxRetries = 10; // 最多重試10次
+        const retryDelay = 15;  // 每15秒重試一次
+        
+        retryCount = 0;
+        retryCountdown = retryDelay;
+        
+        // 更新倒數計時顯示
+        updateCountdown();
+        
+        // 清除已存在的計時器
+        clearAutoRetry();
+        
+        // 創建新的倒數計時器
+        const countdownTimer = setInterval(() => {
+            retryCountdown--;
+            updateCountdown();
+            
+            if (retryCountdown <= 0) {
+                clearInterval(countdownTimer);
+            }
+        }, 1000);
+        
+        // 設定重試計時器
+        retryInterval = setInterval(async () => {
+            retryCount++;
+            
+            // 檢查 Bot 狀態
+            try {
+                const statusResponse = await fetch('/api/bot-status');
+                const statusData = await statusResponse.json();
+                
+                if (statusData.status && statusData.status.is_ready) {
+                    // Bot 已準備好，停止重試並刷新資料
+                    console.log('Bot is now ready, refreshing data...');
+                    clearAutoRetry();
+                    refreshRooms();
+                    return;
+                }
+            } catch (error) {
+                console.error('Error checking bot status:', error);
+            }
+            
+            // 重新設定倒數計時
+            retryCountdown = retryDelay;
+            updateCountdown();
+            
+            // 如果達到最大重試次數，停止重試
+            if (retryCount >= maxRetries) {
+                clearAutoRetry();
+                const retryElement = document.getElementById('retry-countdown');
+                if (retryElement) {
+                    retryElement.parentElement.innerHTML = '已達最大重試次數，請稍後手動重新整理頁面。';
+                }
+                return;
+            }
+            
+            // 重新嘗試獲取資料
+            console.log(`Auto-retry attempt ${retryCount}/${maxRetries}`);
+            refreshRooms();
+        }, retryDelay * 1000);
+    }
+    
+    // 更新倒數計時顯示
+    function updateCountdown() {
+        const countdownElement = document.getElementById('retry-countdown');
+        if (countdownElement) {
+            countdownElement.textContent = retryCountdown;
+        }
+    }
+    
+    // 清除自動重試計時器
+    function clearAutoRetry() {
+        if (retryInterval) {
+            clearInterval(retryInterval);
+            retryInterval = null;
+        }
+    }
+    
+    // 渲染語音房卡片
+    function renderRooms(rooms) {
+        const roomGrid = document.querySelector('#active-rooms .room-grid');
+        roomGrid.innerHTML = '';
+        
+        rooms.forEach(room => {
+            const roomCard = document.createElement('div');
+            roomCard.className = 'room-card';
+            roomCard.id = `room-${room.channel_id}`;
+            
+            // 創建頭像URL - 使用預設頭像或從數據中獲取
+            const ownerAvatar = room.owner_avatar_url || `https://cdn.discordapp.com/embed/avatars/${Math.floor(Math.random() * 5)}.png`;
+            
+            // 創建一個更加豐富的房間卡片
+            roomCard.innerHTML = `
+                <div class="room-header">
+                    <div class="room-name"><i class="fas fa-volume-up"></i> ${room.channel_name}</div>
+                    <div class="room-id" title="頻道ID">#${room.channel_id}</div>
+                </div>
+                <div class="room-owner">
+                    <img src="${ownerAvatar}" class="owner-avatar" alt="${room.owner_name}" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
+                    <span><strong>擁有者:</strong> ${room.owner_name}</span>
+                </div>
+                <div class="room-info">
+                    <div class="member-count">
+                        <i class="fas fa-users"></i> ${room.members ? room.members.length : 0} 位成員
+                    </div>
+                    <div class="room-setting">
+                        <i class="fas fa-user-plus"></i> 使用者上限: ${room.settings.user_limit > 0 ? room.settings.user_limit : '無限制'}
+                    </div>
+                    <div class="room-setting">
+                        <i class="fas fa-signal"></i> 音質: ${Math.floor(room.settings.bitrate / 1000)} kbps
+                    </div>
+                    ${room.settings.region ? 
+                        `<div class="room-setting"><i class="fas fa-globe"></i> 地區: ${room.settings.region}</div>` : 
+                        ''}
+                </div>
+                <div class="room-actions">
+                    <button onclick="viewRoomLogs('${room.channel_id}')" class="action-icon" title="查看記錄">
+                        <i class="fas fa-history"></i>
+                    </button>
+                    <button onclick="editRoomSettings('${room.channel_id}')" class="action-icon" title="編輯設定">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button onclick="showDeleteConfirm('${room.channel_id}')" class="action-icon" title="刪除頻道">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            `;
+            
+            roomGrid.appendChild(roomCard);
+        });
+    }
+    
+    // 查看房間記錄
+    async function viewRoomLogs(roomId) {
+        currentRoomId = roomId;
+        const modal = document.getElementById('logsModal');
+        modal.style.display = 'block';
+        
+        // 載入權限變更記錄
+        await loadPermissionLogs(roomId);
+    }
+    
+    // 載入權限變更記錄
+    async function loadPermissionLogs(roomId) {
+        const permissionLogs = document.getElementById('permissionLogs');
+        permissionLogs.innerHTML = '<div class="loading">載入權限變更記錄中...</div>';
+        
+        try {
+            const response = await fetch(`/api/voice-rooms/${roomId}/logs/permission`);
+            if (!response.ok) throw new Error('獲取權限記錄失敗');
+            
+            const logs = await response.json();
+            
+            if (logs.length === 0) {
+                permissionLogs.innerHTML = '<div class="no-logs">沒有權限變更記錄</div>';
+                return;
+            }
+            
+            // 渲染權限記錄
+            permissionLogs.innerHTML = logs.map(log => `
+                <div class="log-entry">
+                    <div class="log-time">${new Date(log.timestamp).toLocaleString()}</div>
+                    <div class="log-content">${log.action}</div>
+                </div>
+            `).join('');
+            
+        } catch (error) {
+            console.error(error);
+            permissionLogs.innerHTML = `<div class="error">載入權限變更記錄失敗: ${error.message}</div>`;
+        }
+    }
+    
+    // 載入文字對話記錄
+    async function loadTextLogs(roomId) {
+        const textLogs = document.getElementById('textLogs');
+        textLogs.innerHTML = '<div class="loading">載入文字對話記錄中...</div>';
+        
+        try {
+            const response = await fetch(`/api/voice-rooms/${roomId}/logs/text`);
+            if (!response.ok) throw new Error('獲取文字對話記錄失敗');
+            
+            const logs = await response.json();
+            
+            if (logs.length === 0) {
+                textLogs.innerHTML = '<div class="no-logs">沒有文字對話記錄</div>';
+                return;
+            }
+            
+            // 渲染文字對話記錄
+            textLogs.innerHTML = logs.map(log => `
+                <div class="log-entry">
+                    <div class="log-time">${new Date(log.timestamp).toLocaleString()}</div>
+                    <div class="log-user">${log.user_name}:</div>
+                    <div class="log-message">${log.message}</div>
+                </div>
+            `).join('');
+            
+        } catch (error) {
+            console.error(error);
+            textLogs.innerHTML = `<div class="error">載入文字對話記錄失敗: ${error.message}</div>`;
+        }
+    }
+    
+    // 切換日誌頁籤
+    function showLogTab(tabName) {
+        // 隱藏所有內容
+        document.querySelectorAll('.log-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        
+        // 取消所有頁籤的激活狀態
+        document.querySelectorAll('.log-tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // 激活選定的頁籤和內容
+        document.getElementById(`${tabName}Logs`).classList.add('active');
+        document.querySelector(`.log-tab[onclick="showLogTab('${tabName}')"]`).classList.add('active');
+        
+        // 如果是切換到文字對話頁籤，則加載文字對話記錄
+        if (tabName === 'text' && currentRoomId) {
+            loadTextLogs(currentRoomId);
+        }
+    }
+    
+    // 關閉模態框
     function closeModal(modalId) {
         document.getElementById(modalId).style.display = 'none';
     }
-
-    document.querySelectorAll('.close-modal').forEach(button => {
-        button.onclick = function() {
-            this.closest('.modal').style.display = 'none';
-        }
-    });
-
-    window.onclick = function(event) {
-        if (event.target.classList.contains('modal')) {
-            event.target.style.display = 'none';
+    
+    // 顯示刪除確認對話框
+    async function showDeleteConfirm(roomId) {
+        currentRoomId = roomId;
+        const modal = document.getElementById('deleteConfirmModal');
+        const membersDiv = document.getElementById('activeMembers');
+        
+        membersDiv.innerHTML = '<div class="loading">載入成員資訊中...</div>';
+        modal.style.display = 'block';
+        
+        try {
+            const response = await fetch(`/api/voice-rooms/${roomId}/members`);
+            if (!response.ok) throw new Error('獲取成員列表失敗');
+            
+            const members = await response.json();
+            
+            if (members.length === 0) {
+                membersDiv.innerHTML = '<div class="no-members">沒有成員在此頻道中</div>';
+                return;
+            }
+            
+            // 渲染成員列表
+            membersDiv.innerHTML = members.map(member => `
+                <div class="member-item">
+                    <img src="${member.avatar_url || 'https://cdn.discordapp.com/embed/avatars/0.png'}" class="member-avatar" alt="${member.username}">
+                    <span>${member.username}</span>
+                </div>
+            `).join('');
+            
+        } catch (error) {
+            console.error(error);
+            membersDiv.innerHTML = `<div class="error">載入成員列表失敗: ${error.message}</div>`;
         }
     }
-
-    document.addEventListener('DOMContentLoaded', refreshRooms);
-    setInterval(refreshRooms, 30000);
+    
+    // 關閉刪除確認對話框
+    function closeDeleteModal() {
+        document.getElementById('deleteConfirmModal').style.display = 'none';
+        currentRoomId = null;
+    }
+    
+    // 確認刪除頻道
+    async function confirmDelete() {
+        if (!currentRoomId) return;
+        
+        try {
+            const response = await fetch(`/api/voice-rooms/${currentRoomId}`, {
+                method: 'DELETE'
+            });
+            
+            if (!response.ok) throw new Error('刪除頻道失敗');
+            
+            // 刷新頻道列表
+            refreshRooms();
+            
+            // 關閉模態框
+            closeDeleteModal();
+            
+        } catch (error) {
+            console.error(error);
+            alert(`刪除頻道失敗: ${error.message}`);
+        }
+    }
+    
+    // 編輯頻道設定
+    async function editRoomSettings(roomId) {
+        currentRoomId = roomId;
+        const modal = document.getElementById('settingsModal');
+        const form = document.getElementById('settingsForm');
+        
+        form.innerHTML = '<div class="loading">載入設定中...</div>';
+        modal.style.display = 'block';
+        
+        try {
+            const response = await fetch(`/api/voice-rooms/${roomId}/settings`);
+            if (!response.ok) throw new Error('獲取頻道設定失敗');
+            
+            const settings = await response.json();
+            
+            // 渲染設定表單
+            form.innerHTML = `
+                <div class="form-group">
+                    <label for="roomName">頻道名稱</label>
+                    <input type="text" id="roomName" value="${settings.name}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="userLimit">用戶上限</label>
+                    <input type="number" id="userLimit" value="${settings.user_limit || 0}" min="0" max="99" class="form-control">
+                    <small class="form-text text-muted">0 表示無上限</small>
+                </div>
+                <div class="form-group">
+                    <label for="bitrate">音質比特率</label>
+                    <select id="bitrate" class="form-control">
+                        <option value="64000" ${settings.bitrate === 64000 ? 'selected' : ''}>64 kbps</option>
+                        <option value="96000" ${settings.bitrate === 96000 ? 'selected' : ''}>96 kbps</option>
+                        <option value="128000" ${settings.bitrate === 128000 ? 'selected' : ''}>128 kbps</option>
+                        <option value="256000" ${settings.bitrate === 256000 ? 'selected' : ''}>256 kbps</option>
+                        <option value="384000" ${settings.bitrate === 384000 ? 'selected' : ''}>384 kbps</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button type="button" onclick="saveRoomSettings()" class="btn btn-primary">儲存設定</button>
+                    <button type="button" onclick="closeModal('settingsModal')" class="btn">取消</button>
+                </div>
+            `;
+            
+        } catch (error) {
+            console.error(error);
+            form.innerHTML = `<div class="error">載入頻道設定失敗: ${error.message}</div>`;
+        }
+    }
+    
+    // 儲存頻道設定
+    async function saveRoomSettings() {
+        if (!currentRoomId) return;
+        
+        const settingsForm = document.getElementById('settingsForm');
+        const saveButton = settingsForm.querySelector('.btn-primary');
+        const originalButtonText = saveButton.textContent;
+        
+        // 移除先前的錯誤或成功消息
+        const previousMessages = settingsForm.querySelectorAll('.error, .alert-success');
+        previousMessages.forEach(msg => msg.remove());
+        
+        // 顯示加載狀態
+        saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 儲存中...';
+        saveButton.disabled = true;
+        
+        const name = document.getElementById('roomName').value;
+        const userLimit = parseInt(document.getElementById('userLimit').value) || 0;
+        const bitrate = parseInt(document.getElementById('bitrate').value);
+        
+        // 記錄將要發送的數據，便於調試
+        const settingsData = {
+            name,
+            user_limit: userLimit,
+            bitrate
+        };
+        
+        console.log('發送頻道設定更新請求:', settingsData);
+        
+        try {
+            // 使用標準fetch API發送PATCH請求
+            const response = await fetch(`/api/voice-rooms/${currentRoomId}/settings`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken() // 獲取CSRF令牌如果有的話
+                },
+                body: JSON.stringify(settingsData)
+            });
+            
+            // 檢查HTTP狀態碼，記錄響應狀態
+            console.log('更新響應狀態:', response.status);
+            
+            // 嘗試解析JSON響應
+            let responseData;
+            try {
+                responseData = await response.json();
+                console.log('更新響應數據:', responseData);
+            } catch (parseError) {
+                console.error('解析響應JSON失敗:', parseError);
+                throw new Error('伺服器回應格式錯誤');
+            }
+            
+            // 檢查是否成功
+            if (!response.ok) {
+                throw new Error(responseData.error || `更新失敗 (HTTP ${response.status})`);
+            }
+            
+            // 顯示成功訊息
+            const successMessage = document.createElement('div');
+            successMessage.className = 'alert alert-success';
+            successMessage.style.marginTop = '15px';
+            successMessage.style.padding = '10px';
+            successMessage.style.backgroundColor = 'rgba(67, 181, 129, 0.1)';
+            successMessage.style.color = '#43b581';
+            successMessage.style.borderLeft = '4px solid #43b581';
+            successMessage.style.borderRadius = '4px';
+            successMessage.innerHTML = '<i class="fas fa-check-circle"></i> 設定已成功更新';
+            settingsForm.appendChild(successMessage);
+            
+            // 如果API返回了更新後的設置，更新表單
+            if (responseData.settings) {
+                try {
+                    document.getElementById('roomName').value = responseData.settings.name;
+                    document.getElementById('userLimit').value = responseData.settings.user_limit || 0;
+                    
+                    // 更新比特率下拉選單
+                    const bitrateSelect = document.getElementById('bitrate');
+                    // 如果API返回的比特率值不在下拉選單中，新增選項
+                    let found = false;
+                    for (let i = 0; i < bitrateSelect.options.length; i++) {
+                        if (parseInt(bitrateSelect.options[i].value) === responseData.settings.bitrate) {
+                            bitrateSelect.selectedIndex = i;
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found && responseData.settings.bitrate) {
+                        // 加入自訂選項
+                        const option = new Option(
+                            `${Math.round(responseData.settings.bitrate/1000)} kbps`, 
+                            responseData.settings.bitrate
+                        );
+                        bitrateSelect.add(option);
+                        option.selected = true;
+                    }
+                } catch (updateError) {
+                    console.error('更新表單值失敗:', updateError);
+                }
+            }
+            
+            // 延遲後刷新頻道列表並關閉模態框
+            setTimeout(() => {
+                refreshRooms();
+                closeModal('settingsModal');
+            }, 1500);
+            
+        } catch (error) {
+            console.error('頻道設定更新錯誤:', error);
+            
+            // 顯示錯誤訊息
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.style.marginTop = '15px';
+            errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${error.message || '更新頻道設定失敗，請稍後再試'}`;
+            settingsForm.appendChild(errorDiv);
+        } finally {
+            // 無論成功或失敗，都恢復按鈕狀態
+            saveButton.innerHTML = originalButtonText;
+            saveButton.disabled = false;
+        }
+    }
+    
+    // 獲取CSRF令牌（如果頁面中有的話）
+    function getCsrfToken() {
+        const tokenElement = document.querySelector('meta[name="csrf-token"]');
+        return tokenElement ? tokenElement.getAttribute('content') : '';
+    }
 </script>
-<style>
-    .log-entry {
-        border-bottom: 1px solid #eee;
-        padding: 10px;
-        margin-bottom: 10px;
-    }
-    
-    .log-header {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 5px;
-    }
-    
-    .user-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-    }
-    
-    .user-avatar-small {
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        vertical-align: middle;
-    }
-    
-    .operator-name {
-        font-weight: bold;
-    }
-    
-    .timestamp {
-        color: #666;
-        font-size: 0.9em;
-    }
-    
-    .log-content {
-        margin-left: 40px;
-    }
-    
-    .action {
-        color: #1a73e8;
-    }
-    
-    .target {
-        margin-left: 8px;
-    }
-    
-    .details {
-        color: #666;
-        margin-left: 8px;
-    }
-    .error-message {
-        background-color: #ffebee;
-        color: #c62828;
-        padding: 10px;
-        margin: 10px 0;
-        border-radius: 4px;
-        border: 1px solid #ef9a9a;
-    }
-</style>
 {% endblock %}
 

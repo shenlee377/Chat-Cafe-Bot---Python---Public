@@ -1,0 +1,89 @@
+.icashpay-missing-container {
+    max-width: 780px;
+    margin: 24px auto;
+    padding: 24px;
+    background: #141414;
+    border-radius: 14px;
+    color: #eee;
+}
+.icashpay-missing-container h2 {
+    margin-top: 0;
+}
+.icashpay-missing-container p {
+    color: #ccc;
+    line-height: 1.6;
+}
+.icashpay-missing-container ul {
+    line-height: 1.6;
+    color: #bbb;
+}
+.icashpay-missing-info {
+    margin-top: 20px;
+    padding: 16px;
+    background: #1e1e1e;
+    border: 1px solid #2c2c2c;
+    border-radius: 10px;
+}
+.icashpay-missing-info h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+.icashpay-missing-info p {
+    margin: 4px 0;
+    font-size: 14px;
+}
+.icashpay-missing-info strong {
+    color: #00b894;
+}
+.icashpay-missing-response {
+    margin-top: 24px;
+    padding: 16px;
+    background: #1e1e1e;
+    border: 1px solid #2c2c2c;
+    border-radius: 10px;
+}
+.icashpay-missing-response h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+.icashpay-missing-response pre {
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.4;
+    background: #111;
+    padding: 12px;
+    border-radius: 8px;
+    max-height: 420px;
+    overflow: auto;
+}
+.icashpay-missing-response p {
+    font-size: 13px;
+    color: #888;
+}
+.icashpay-missing-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.icashpay-missing-actions a {
+    padding: 10px 16px;
+    background: #2d2d2d;
+    color: #eee;
+    border: 1px solid #3a3a3a;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+.icashpay-missing-actions a:hover {
+    background: #232323;
+}
+.icashpay-missing-actions a:last-child {
+    background: #1f1f1f;
+}
+.icashpay-missing-help {
+    margin-top: 28px;
+    font-size: 12px;
+    color: #666;
+}

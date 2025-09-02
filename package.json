@@ -3,13 +3,12 @@
   "version": "1.0.0",
   "description": "Discord Chat Cafe Bot with Web Dashboard",
   "engines": {
-    "node": "18.x",
-    "python": "3.9.x"
+    "node": "18.x"
   },
   "scripts": {
-    "start": "python web/app.py",
-    "dev": "nodemon --exec python web/app.py",
-    "postinstall": "pip install -r requirements.txt",
+    "start": "python run.py",
+    "dev": "nodemon --exec python run.py",
+    "postinstall": "echo 'Skipping Python dependencies, Railway will handle this'",
     "heroku-postbuild": "webpack --mode production"
   },
   "dependencies": {

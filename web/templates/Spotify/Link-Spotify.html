@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}連結 Spotify 帳號{% endblock %}
+{% block content %}
+<div class="container mt-4 spotify-link-page">
+  <h2><i class="fab fa-spotify"></i> Spotify 帳號連結</h2>
+  <p class="text-muted small mb-3">
+    先登入本站，再授權 Spotify。授權後可：讀取基本資料 / 播放清單 / 收藏，並遠端控制您自己的 Spotify 播放（不會把音樂串流到 Discord）。<br>
+    需 Spotify Premium 才能進行播放控制；若顯示無裝置，請先在手機 / 桌面 App 或 Web 播放器啟動一次播放，或使用官方 App 建立作用中裝置。
+  </p>
+  <div id="spotify-status" class="mb-3 status-box">載入狀態中...</div>
+  <div class="buttons mb-3">
+    <button id="spotify-link-btn" class="btn btn-success">開始連結</button>
+    <button id="spotify-unlink-btn" class="btn btn-danger ms-2 d-none">解除連結</button>
+  </div>
+  <div class="mt-3 small text-muted" id="spotify-extra-note">未連結</div>
+
+  <hr class="my-4">
+  <div id="player-panel" class="player-panel d-none">
+    <h4 class="mb-3"><i class="fas fa-play-circle"></i> 播放控制</h4>
+    <div id="player-state" class="mb-2 small text-muted">尚未載入播放狀態</div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <button class="btn btn-sm btn-outline-light" id="btn-now">更新狀態</button>
+      <button class="btn btn-sm btn-outline-light" id="btn-prev">⏮ 上一首</button>
+      <button class="btn btn-sm btn-outline-light" id="btn-play">▶ 播放/恢復</button>
+      <button class="btn btn-sm btn-outline-light" id="btn-pause">⏸ 暫停</button>
+      <button class="btn btn-sm btn-outline-light" id="btn-next">⏭ 下一首</button>
+    </div>
+    <div class="mb-3">
+      <label class="form-label small mb-1">跳到 (秒)</label>
+      <div class="input-group input-group-sm" style="max-width:260px;">
+        <input type="number" class="form-control" id="seek-seconds" placeholder="秒數">
+        <button class="btn btn-outline-secondary" id="btn-seek">跳轉</button>
+      </div>
+    </div>
+    <div class="mb-3" style="max-width:300px;">
+      <label class="form-label small mb-1">音量 <span id="vol-label"></span></label>
+      <input type="range" min="0" max="100" value="50" id="vol-range" class="form-range">
+    </div>
+    <div class="mb-3">
+      <label class="form-label small mb-1">加入佇列 URI</label>
+      <div class="input-group input-group-sm" style="max-width:420px;">
+        <input type="text" class="form-control" id="queue-uri" placeholder="spotify:track:...">
+        <button class="btn btn-outline-secondary" id="btn-queue">加入</button>
+      </div>
+    </div>
+    <div class="mb-3">
+      <div class="d-flex align-items-center mb-1 gap-2">
+        <label class="form-label small mb-0">裝置</label>
+        <button class="btn btn-sm btn-outline-light" id="btn-refresh-devices">重新整理裝置</button>
+      </div>
+      <select id="device-select" class="form-select form-select-sm" style="max-width:380px;"></select>
+      <button class="btn btn-sm btn-outline-primary mt-2" id="btn-transfer">切換到此裝置</button>
+    </div>
+    <div class="small text-muted" id="player-hint">提示：若顯示沒有作用中裝置，請先在任一 Spotify App 播放一首歌再操作。</div>
+  </div>
+</div>
+<link rel="stylesheet" href="/static/css/Spotify/Link-Spotify.css">
+<script src="/static/js/Spotify/Link-Spotify.js"></script>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}機器人狀態監控中心{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/bot_status.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-robot"></i> 機器人狀態監控中心</h1>
+        <p>在這裡監控和管理您的 Discord Bot，查看效能統計、日誌和模組狀態。</p>
+    </div>
+
+    <div class="action-row">
+        <button id="refreshBtn" class="action-button refresh pulse" onclick="refreshStats()">
+            <i class="fas fa-sync-alt"></i> 重新整理狀態
+        </button>
+        
+        <button id="startBotBtn" class="action-button start" onclick="startBot()" disabled>
+            <i class="fas fa-play"></i> <span id="startBtnText">啟動機器人</span>
+        </button>
+        
+        <button id="stopBotBtn" class="action-button stop" onclick="stopBot()" disabled>
+            <i class="fas fa-stop"></i> <span id="stopBtnText">關閉機器人</span>
+        </button>
+        
+        <button id="restartBotBtn" class="action-button restart" onclick="restartBot()" disabled>
+            <i class="fas fa-sync"></i> <span id="restartBtnText">重啟機器人</span>
+        </button>
+    </div>
+
+    <div class="status-cards">
+        <div class="status-card">
+            <h3><span id="bot-status-indicator" class="status-indicator status-error"></span> 機器人狀態</h3>
+            <div class="status-item">
+                <span class="status-label">目前狀態:</span>
+                <span id="bot-status" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">上線時間:</span>
+                <span id="uptime" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">版本:</span>
+                <span id="version" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">最後重啟:</span>
+                <span id="last-restart" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Ping 值:</span>
+                <span id="latency" class="status-value">載入中...</span>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3><i class="fas fa-server"></i> 系統資源</h3>
+            <div class="status-item">
+                <span class="status-label">CPU 使用率:</span>
+                <span id="cpu-usage" class="status-value">載入中...</span>
+            </div>
+            <div class="chart-container">
+                <div class="progress-bar">
+                    <div id="cpu-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="chart-label">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+            
+            <div class="status-item">
+                <span class="status-label">記憶體使用:</span>
+                <span id="memory-usage" class="status-value">載入中...</span>
+            </div>
+            <div class="chart-container">
+                <div class="progress-bar">
+                    <div id="memory-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="chart-label">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+            
+            <div class="status-item">
+                <span class="status-label">Python 版本:</span>
+                <span id="python-version" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">作業系統:</span>
+                <span id="os-info" class="status-value">載入中...</span>
+            </div>
+        </div>
+        
+        <div class="status-card">
+            <h3><i class="fas fa-chart-bar"></i> 使用統計</h3>
+            <div class="status-item">
+                <span class="status-label">伺服器數量:</span>
+                <span id="guild-count" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">總成員數:</span>
+                <span id="member-count" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">頻道數量:</span>
+                <span id="channel-count" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">命令使用次數:</span>
+                <span id="command-count" class="status-value">載入中...</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">語音頻道連線:</span>
+                <span id="voice-connections" class="status-value">載入中...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <h3><i class="fas fa-puzzle-piece"></i> Cog 模組管理</h3>
+        <p>在這裡管理機器人的 Cog 模組，您可以啟用、禁用或重新載入模組。</p>
+        
+        <div class="module-controls">
+            <button class="btn btn-primary" onclick="refreshCogs()">
+                <i class="fas fa-sync-alt"></i> 重新整理模組
+            </button>
+            <button class="btn btn-success" onclick="reloadAllCogs()">
+                <i class="fas fa-redo-alt"></i> 重新載入所有模組
+            </button>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="commands-table">
+                <thead>
+                    <tr>
+                        <th>模組名稱</th>
+                        <th>狀態</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="cogs-tbody">
+                    <tr>
+                        <td colspan="3" style="text-align: center;">載入中...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 終端界面容器 -->
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <h3><i class="fas fa-terminal"></i> 機器人日誌即時監控</h3>
+            <div class="terminal-controls">
+                <button id="clearTerminal" title="清除終端"><i class="fas fa-trash-alt"></i></button>
+                <button id="downloadLog" title="下載日誌"><i class="fas fa-download"></i></button>
+                <button id="refreshLog" title="刷新日誌"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+        <div id="terminal" class="terminal-output">
+            <div class="loading">加載機器人日誌中...</div>
+        </div>
+        <div class="auto-scroll">
+            <input type="checkbox" id="auto-scroll-toggle" checked>
+            <label for="auto-scroll-toggle">自動滾動到最新日誌</label>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/admin/bot_status.js') }}"></script>
+{% endblock %}

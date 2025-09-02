@@ -1,64 +1,227 @@
 {% extends "base.html" %}
 
-{% block title %}咖啡廳後台登入管理系統{% endblock %}
+{% block title %}登入 - Discord Bot 管理系統{% endblock %}
 
 {% block styles %}
-<style>
-    .login-container {
-        max-width: 400px;
-        margin: 50px auto;
-        padding: 20px;
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    
-    .login-header {
-        text-align: center;
-        margin-bottom: 20px;
-    }
-    
-    .discord-login {
-        display: block;
-        width: 100%;
-        padding: 12px;
-        background: #7289DA;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        font-size: 16px;
-        cursor: pointer;
-        text-align: center;
-        text-decoration: none;
-    }
-    
-    .discord-login:hover {
-        background: #5a6ec4;
-    }
-    
-    .error-message {
-        color: #dc3545;
-        margin: 10px 0;
-        text-align: center;
-    }
-</style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 {% endblock %}
 
 {% block content %}
-<div class="login-container">
-    <div class="login-header">
-        <h2>Discord Bot 管理系統</h2>
-        <p>請使用 Discord 帳號登入</p>
+<div class="container">
+    <div class="login-container">
+        <h1 class="login-title">Discord Bot 管理系統</h1>
+    <p class="login-subtitle">請使用帳號密碼、Passkey 或 Discord 帳號登入</p>
+        
+        {% if message %}
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+        
+        {% if error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {% if 'Discord未綁定' in error %}
+                <strong>Discord 帳號未綁定</strong><br>
+                {{ error }}
+                <hr>
+                <small>請按照下方步驟建立並綁定您的帳號</small>
+            {% else %}
+                錯誤: {{ error }}
+            {% endif %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endif %}
+        
+    <!-- 通行密鑰 登入按鈕 (優先顯示快捷登入) -->
+        <div id="passkey-login-area" style="margin-bottom:1rem;display:none;">
+            <button id="passkey-login-btn" type="button" class="login-button" style="background:#0d6efd;display:flex;align-items:center;justify-content:center;gap:.5rem;">
+                <i class="fas fa-key"></i>
+                使用 通行密鑰 登入
+            </button>
+            <div id="passkey-login-status" class="small mt-2 text-muted" style="display:none"></div>
+        </div>
+
+        <!-- 帳號密碼登入表單 (改為 AJAX 提交) -->
+        <form method="post" action="{{ url_for('auth.password_login') }}" class="password-form" id="password-login-form">
+            <div class="mb-3">
+                <label for="username" class="form-label">帳號或Email</label>
+                <input type="text" class="form-control" id="username" name="username" required autocomplete="username">
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">密碼</label>
+                <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                <label class="form-check-label" for="remember">記住我</label>
+            </div>
+            <div class="d-flex justify-content-end mb-3" style="margin-top:-5px;">
+                <a href="/forgot_password" style="font-size:0.875rem;color:#00b0f4;text-decoration:none;">忘記密碼？</a>
+            </div>
+            <button type="submit" class="login-button" id="login-submit-btn">使用帳號密碼登入</button>
+            <div class="small mt-2 text-muted" id="login-status" style="display:none"></div>
+        </form>
+        
+        <div class="or-divider" id="divider-after-passkey">
+            <span class="or-text">或</span>
+        </div>
+        
+    <a href="{{ discord_oauth_url }}" class="discord-button">
+            <i class="fab fa-discord discord-icon"></i> 使用 Discord 登入
+        </a>
+
+        <!-- 2FA 覆蓋卡片 -->
+        <div id="twofa-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:1050;align-items:flex-start;justify-content:center;overflow-y:auto;">
+            <div class="card shadow" style="margin-top:60px;max-width:420px;width:92%;animation:fadeSlide .35s ease;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong><i class="fas fa-shield-alt me-1"></i> 2FA 驗證</strong>
+                    <button type="button" class="btn-close" aria-label="Close" id="twofa-cancel-btn"></button>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2 small text-muted" id="twofa-user-label"></p>
+                    <p class="mb-3">此帳號已啟用雙因素驗證。請輸入驗證器 (Google Authenticator、Authy 等) 顯示的 6 位數字。</p>
+                    <div class="mb-3">
+                        <input type="text" pattern="[0-9]*" inputmode="numeric" maxlength="6" class="form-control text-center fs-4" id="twofa-code" placeholder="000000" autocomplete="one-time-code">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button id="twofa-submit" class="btn btn-primary"><i class="fas fa-lock-open me-1"></i> 驗證並登入</button>
+                        <button id="twofa-resend" class="btn btn-outline-secondary btn-sm" style="display:none" disabled>重新取得</button>
+                    </div>
+                    <div id="twofa-msg" class="mt-3 small"></div>
+                </div>
+                <div class="card-footer text-end p-2 small text-muted">
+                    保持此視窗安全，勿在陌生裝置輸入驗證碼
+                </div>
+            </div>
+        </div>
+        <style>
+            @keyframes fadeSlide { from {opacity:0; transform:translateY(10px);} to {opacity:1; transform:translateY(0);} }
+        </style>
+        
+        <div class="discord-guide">
+            <h4><i class="fab fa-discord"></i> 首次使用 Discord 登入？</h4>
+            <p>如果您的 Discord 帳號尚未綁定，請先在 Discord 機器人中建立帳號：</p>
+            <ol class="guide-steps">
+                <li>在Discord伺服器中輸入 <code class="command-code">/create_account</code></li>
+                <li>填寫帳號資訊並完成建立</li>
+                <li>回到此頁面使用 Discord 登入</li>
+                <li>或直接使用建立的帳號密碼登入</li>
+            </ol>
+            <p><small>💡 提示：您也可以使用 <code class="command-code">/check_account</code> 命令檢查綁定狀態</small></p>
+        </div>
+        
+        <div class="info-box">
+            <h3>登入後您可以:</h3>
+            <ul class="info-list">
+                <li>
+                    <i class="fas fa-microphone-alt info-icon"></i>
+                    <span>管理語音房間與設定</span>
+                </li>
+                <li>
+                    <i class="fas fa-users info-icon"></i>
+                    <span>查看伺服器成員資訊</span>
+                </li>
+                <li>
+                    <i class="fas fa-shield-alt info-icon"></i>
+                    <span>處理使用者檢舉事件</span>
+                </li>
+                <li>
+                    <i class="fas fa-cog info-icon"></i>
+                    <span>調整機器人設定</span>
+                </li>
+            </ul>
+        </div>
     </div>
-    
-    {% if error %}
-    <div class="error-message">
-        {{ error }}
-    </div>
-    {% endif %}
-    
-    <a href="{{ oauth_url }}" class="discord-login">
-        <i class="fab fa-discord"></i> 使用 Discord 登入
-    </a>
 </div>
+<script>
+const loginForm = document.getElementById('password-login-form');
+const loginStatus = document.getElementById('login-status');
+const twofaOverlay = document.getElementById('twofa-overlay');
+const twofaCodeInput = document.getElementById('twofa-code');
+const twofaMsg = document.getElementById('twofa-msg');
+const twofaUserLabel = document.getElementById('twofa-user-label');
+
+function showStatus(msg, type='info'){
+    loginStatus.style.display='block';
+    loginStatus.style.color = type==='error' ? '#dc3545' : (type==='success' ? '#198754' : '#0d6efd');
+    loginStatus.textContent = msg;
+}
+
+loginForm?.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    showStatus('登入中...');
+    const formData = new FormData(loginForm);
+    try {
+        const resp = await fetch(loginForm.action, {method:'POST', body: formData, headers:{'X-Requested-With':'XMLHttpRequest'}});
+        const data = await resp.json().catch(()=>({}));
+        if(data.twofa_required){
+            showStatus('需要 2FA 驗證，請輸入驗證碼', 'info');
+            twofaUserLabel.textContent = '帳號：'+ (data.username || '');
+            twofaOverlay.style.display='flex';
+            setTimeout(()=> twofaCodeInput.focus(), 120);
+            return;
+        }
+        if(data.login_success){
+            showStatus('登入成功，跳轉中...', 'success');
+            setTimeout(()=>{ window.location.href = data.redirect || '/'; }, 500);
+            return;
+        }
+        if(data.error){
+            showStatus(data.error, 'error');
+        } else {
+            // 若非 JSON（可能回傳 HTML redirect），則直接跳轉
+            window.location.reload();
+        }
+    } catch(err){
+        showStatus('登入失敗：'+err, 'error');
+    }
+});
+
+async function twofaVerify(){
+    const code = (twofaCodeInput.value||'').trim();
+    if(code.length < 6){
+        twofaMsg.style.color='#dc3545';
+        twofaMsg.textContent='請輸入 6 位數字';
+        return;
+    }
+    twofaMsg.style.color='';
+    twofaMsg.textContent='驗證中...';
+    try {
+        const resp = await fetch('/2fa/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({code})});
+        const j = await resp.json();
+        if(j.message){
+            twofaMsg.style.color='#198754';
+            twofaMsg.textContent=j.message+'，即將跳轉...';
+            setTimeout(()=>{ window.location.href='/'; }, 700);
+        } else {
+            twofaMsg.style.color='#dc3545';
+            twofaMsg.textContent=j.error||'驗證失敗';
+        }
+    } catch(err){
+        twofaMsg.style.color='#dc3545';
+        twofaMsg.textContent='連線錯誤：'+err;
+    }
+}
+document.getElementById('twofa-submit')?.addEventListener('click', twofaVerify);
+twofaCodeInput?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ twofaVerify(); }});
+document.getElementById('twofa-cancel-btn')?.addEventListener('click',()=>{ twofaOverlay.style.display='none'; });
+
+// 如果伺服器重導後帶 #2fa 仍舊顯示覆蓋
+if(location.hash==='#2fa'){
+    twofaOverlay.style.display='flex';
+    setTimeout(()=> twofaCodeInput.focus(), 150);
+}
+</script>
+<script src="{{ url_for('static', filename='js/account/Passkey.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account/Passkey.css') }}">
+<script>
+// 初始化 通行密鑰 登入區域
+(function(){
+    const area = document.getElementById('passkey-login-area');
+    if(window.PublicKeyCredential){
+        area.style.display='block';
+    }
+})();
+</script>
 {% endblock %}

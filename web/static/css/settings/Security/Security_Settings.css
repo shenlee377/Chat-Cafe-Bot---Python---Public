@@ -1,0 +1,8 @@
+.security-settings-container {max-width:1100px;margin:30px auto;padding:10px 20px;}
+.security-settings-container h1 {font-size:2rem;margin-bottom:10px;}
+.security-settings-container .subtitle {color:#b9bbbe;margin-bottom:25px;}
+.security-section {background:#1f232a;border:1px solid #30363d;border-radius:10px;padding:18px 22px;margin-bottom:28px;}
+.security-section h2 {font-size:1.25rem;margin:0 0 14px;font-weight:600;}
+.section-body {background:#242a32;padding:15px 18px;border-radius:8px;}
+.section-body h3 {margin-top:0;}
+@media (max-width:768px){.security-settings-container{padding:10px;} .security-section{padding:14px 16px;}}

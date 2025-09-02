@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}AI 設定{% endblock %}
+{% block content %}
+<div class="ai-settings">
+  <h2>🤖 AI 設定</h2>
+  <p class="hint">提示：本頁包含「全域設定（管理員）」與「我的偏好」。若你不是管理員，將只看到「我的偏好」。</p>
+  <div id="ai-admin" class="card">
+    <h3>全域設定（管理員）</h3>
+    <div class="row">
+      <label><input type="checkbox" id="enabled"> 啟用 AI</label>
+    </div>
+    <div class="row">
+      <label>主要模型</label>
+      <input id="cf_model" type="text" placeholder="留空採用 Bot 預設，例如 @cf/openai/gpt-oss-120b">
+    </div>
+    <div class="row">
+      <label>備援模型（逗號分隔）</label>
+      <input id="fallback_models" type="text" placeholder="@cf/meta/llama-3-8b-instruct,@cf/qwen/qwen2.5-7b-instruct">
+    </div>
+    <div class="row cols">
+      <div>
+        <label>max_tokens</label>
+        <input id="max_tokens" type="number" min="64" max="4096" step="64">
+      </div>
+      <div>
+        <label>temperature</label>
+        <input id="temperature" type="number" min="0" max="2" step="0.1">
+      </div>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="mongo_history"> Mongo 對話歷史</label>
+      <label><input type="checkbox" id="r2_archive"> R2 長文歸檔</label>
+    </div>
+    <button id="save-settings" class="btn primary">儲存全域設定</button>
+    <div id="save-settings-msg" class="hint"></div>
+  </div>
+
+  <div class="card">
+    <h3>我的偏好</h3>
+    <div class="row">
+      <label>系統提示詞</label>
+      <textarea id="system_prompt" rows="4" placeholder="這會影響 AI 的對話風格與角色"></textarea>
+    </div>
+    <div class="row">
+      <label>風格</label>
+      <select id="style">
+        <option value="concise">精簡</option>
+        <option value="friendly">親切</option>
+        <option value="formal">正式</option>
+      </select>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="auto_thread"> 自動建立 Thread</label>
+      <label>回覆模式
+        <select id="reply_mode">
+          <option value="reply">回覆使用者訊息（Reply）</option>
+          <option value="followup">貼一般訊息</option>
+        </select>
+      </label>
+    </div>
+    <button id="save-prefs" class="btn">儲存我的偏好</button>
+    <div id="save-prefs-msg" class="hint"></div>
+  </div>
+</div>
+<link rel="stylesheet" href="/static/css/ai/AI_settings.css" />
+<script src="/static/js/ai/AI_settings.js"></script>
+{% endblock %}

@@ -1,0 +1,19 @@
+# Cloudflare 部署相關檔案
+cloudflare_deploy.sh
+CLOUDFLARE_DEPLOYMENT.md
+cloudflare_nginx.conf
+cloudflare_worker.js
+chat-cafe-bot-worker/
+
+# 其他部署腳本
+deploy.sh
+
+# 緩存和日誌檔案
+*.log
+__pycache__/
+flask_session/
+*.pyc
+
+# 不需要上傳的資料檔案
+Userfile/reports/
+Userfile/resource_cache/

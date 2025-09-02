@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}PayUNI 贊助{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/payuni.css') }}">
+<div class="payuni-container">
+  <h2>PayUNI 多元付款</h2>
+  {% if not enabled %}
+    <div class="payuni-disabled">
+      PayUNI 未啟用：請設定環境變數 PAYUNI_HASH_KEY / PAYUNI_HASH_IV / PAYUNI_MERCHANT_ID 然後重新啟動。
+      <div>可用 /pay/payuni/debug 檢視。</div>
+    </div>
+  {% else %}
+    <p>請輸入金額並選擇要啟用的支付管道（未勾選則預設啟用信用卡）。</p>
+    <form method="post" action="{{ url_for('payuni.payuni_create') }}" class="payuni-form">
+      <label>金額 (TWD)
+        <input type="number" name="amount" min="1" value="100" required />
+      </label>
+      <fieldset>
+        <legend>啟用支付方式</legend>
+        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:16px;"><input type="checkbox" name="credit" value="1" checked />信用卡</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:16px;"><input type="checkbox" name="webatm" value="1" />WebATM</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:16px;"><input type="checkbox" name="atm" value="1" />ATM 轉帳</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:16px;"><input type="checkbox" name="cvs" value="1" />超商代碼</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:16px;"><input type="checkbox" name="barcode" value="1" />超商條碼</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;margin-right:16px;"><input type="checkbox" name="applepay" value="1" />Apple Pay</label>
+      </fieldset>
+      <label>Email (收據通知，可選)
+        <input type="email" name="email" placeholder="you@example.com" />
+      </label>
+      <button type="submit">建立訂單並前往付款</button>
+    </form>
+  {% endif %}
+  <div class="payuni-back">
+    <a href="{{ url_for('icashpay.pay_index') }}">← 返回支付方式列表</a>
+  </div>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/payuni.js') }}"></script>
+{% endblock %}
+{% endblock %}

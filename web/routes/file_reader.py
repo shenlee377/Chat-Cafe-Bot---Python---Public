@@ -1,0 +1,1 @@
+#此檔案作為讓使用者可以在網頁內cel檔案、pdf檔案、power Point檔案...等等，比如 ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png', '.gif',

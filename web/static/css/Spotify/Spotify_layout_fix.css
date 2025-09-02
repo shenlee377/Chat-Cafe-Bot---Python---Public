@@ -1,0 +1,147 @@
+/* ===== SPOTIFY PANEL LAYOUT FIX ===== */
+/* This file fixes the complex grid system issues that cause layout problems */
+
+/* Fix body flex layout interference with Spotify grid */
+.spotify-root {
+    /* Reset any inherited flex behavior from body */
+    display: block !important;
+    flex-direction: initial !important;
+    min-height: auto !important;
+}
+
+/* Reset and simplify the grid system */
+.spotify-root .sp-layout {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
+    grid-template-areas: none !important;
+    gap: 1.5rem !important;
+    align-items: start !important;
+    grid-auto-flow: row !important;
+}
+
+/* Remove complex named grid areas that cause conflicts */
+.sp-layout [data-area="player"],
+.sp-layout [data-area="profile"], 
+.sp-layout [data-area="devices"],
+.sp-layout [data-area="recent"],
+.sp-layout [data-area="playlists"],
+.sp-layout [data-area="tracks"],
+.sp-layout [data-area="queue"],
+.sp-layout [data-area="lyrics"],
+.sp-layout [data-area="search"],
+.sp-layout [data-area="party"] {
+    grid-area: auto !important;
+}
+
+/* Simplified responsive breakpoints */
+@media (max-width: 767px) {
+    .spotify-root .sp-layout {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .spotify-root .sp-layout {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 1.2rem !important;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+    .spotify-root .sp-layout {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 1.4rem !important;
+    }
+}
+
+@media (min-width: 1440px) {
+    .spotify-root .sp-layout {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 1.5rem !important;
+    }
+}
+
+/* Fix container width issues */
+.spotify-root .spotify-shell.container-fluid,
+.spotify-root .sp-head.container-fluid {
+    max-width: none !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+}
+
+/* Ensure panels don't get squeezed */
+.spotify-root .sp-panel {
+    min-width: 280px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 120px !important;
+}
+
+/* Fix panel body heights to prevent layout issues */
+.spotify-root .sp-panel-body {
+    max-height: 400px !important;
+    overflow-y: auto !important;
+    flex-grow: 1 !important;
+}
+
+/* Ensure mobile tabs don't break layout */
+.sp-mobile-tabs {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10 !important;
+    margin-bottom: 1rem !important;
+}
+
+/* Fix any overflow issues */
+.spotify-root {
+    overflow-x: hidden !important;
+    width: 100% !important;
+}
+
+.spotify-root .container-fluid {
+    overflow-x: hidden !important;
+}
+
+/* Remove problematic sticky positioning */
+.sp-layout [data-area="player"] {
+    position: static !important;
+    top: auto !important;
+}
+
+/* Ensure proper spacing for the header */
+.spotify-root .sp-head {
+    margin-bottom: 1rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+}
+
+/* Fix mobile landscape issues */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    .spotify-root .sp-panel-body {
+        max-height: 200px !important;
+    }
+    
+    .sp-mobile-tabs .sp-nav-btn {
+        padding: 0.4rem 0.6rem !important;
+        font-size: 0.75rem !important;
+    }
+}
+
+/* Emergency grid fallback for older browsers */
+@supports not (display: grid) {
+    .spotify-root .sp-layout {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 1rem !important;
+    }
+}
+
+/* Prevent horizontal scrolling issues */
+html, body {
+    overflow-x: hidden !important;
+}
+
+.spotify-root * {
+    box-sizing: border-box !important;
+}

@@ -1,0 +1,104 @@
+{% set mini = true %}
+<div class="sp-mini-player" id="sp-mini-player" aria-live="polite">
+  <div class="sp-swipe-indicator" aria-hidden="true"></div>
+  <div class="sp-mini-body">
+  <div class="mp-art"><img id="mp-art" alt="" loading="lazy" decoding="async" /></div>
+    <div class="mp-meta">
+      <div class="mp-title" id="mp-title">尚未播放</div>
+      <div class="mp-artist text-muted" id="mp-artist">--</div>
+      <div class="mp-lyrics-line small text-muted" id="mp-lyrics-line">歌詞待載入</div>
+    </div>
+    <div class="mp-controls">
+      <button class="btn btn-transport" id="mp-prev" title="上一首" aria-label="上一首"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+      <button class="btn btn-transport btn-play" id="mp-play" title="播放/暫停" aria-label="播放或暫停"><i class="fas fa-play" aria-hidden="true"></i></button>
+      <button class="btn btn-transport" id="mp-next" title="下一首" aria-label="下一首"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+    </div>
+    <div class="mp-more">
+      <button class="btn btn-sm btn-outline-light" id="mp-expand" title="展開播放器" aria-expanded="false" aria-controls="sp-expanded" aria-label="展開播放器"><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="sp-expanded d-none" id="sp-expanded" role="dialog" aria-modal="true" aria-label="展開播放器" aria-hidden="true" tabindex="-1">
+    <div class="xp-modal" role="document">
+    <div class="xp-head d-flex align-items-center justify-content-between">
+      <div class="h6 mb-0">播放器</div>
+      <button class="btn btn-sm btn-outline-light" id="xp-close" title="收合" aria-label="關閉展開播放器"><i class="fas fa-times" aria-hidden="true"></i></button>
+    </div>
+    <div class="xp-body">
+      <div class="xp-body-grid">
+        <div class="xp-col-left">
+          <!-- Hero / Artwork -->
+          <div class="xp-hero text-center">
+            <img id="xp-art" class="cover" alt="" loading="lazy" decoding="async">
+          </div>
+          <!-- Title / Artist (桌面預設隱藏，行動可顯示) -->
+          <div class="xp-meta text-center mt-3">
+            <div class="xp-title fw-semibold" id="xp-title">--</div>
+            <div class="xp-artist text-muted" id="xp-artist">--</div>
+          </div>
+          <!-- Progress / Time -->
+          <div class="xp-progress mt-3">
+            <div id="xp-progress-wrap" class="progress" role="slider" aria-label="播放位置" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="0">
+              <div id="xp-progress" class="progress-bar" role="progressbar" style="width:0%"></div>
+              <div id="xp-progress-handle" class="xp-progress-handle" aria-hidden="true"></div>
+            </div>
+            <!-- Scrub time tooltip (shown while dragging/hover in desktop) -->
+            <div id="xp-progress-tip" class="xp-progress-tip d-none" aria-hidden="true">0:00</div>
+            <div class="d-flex justify-content-between small text-muted mt-1">
+              <span id="xp-elapsed">0:00</span>
+              <span id="xp-total">0:00</span>
+            </div>
+          </div>
+          <!-- Transport -->
+          <div class="xp-transport d-flex align-items-center justify-content-center gap-3 mt-3">
+            <button class="btn btn-transport" id="xp-prev" title="上一首" aria-label="上一首"><i class="fas fa-step-backward" aria-hidden="true"></i></button>
+            <button class="btn btn-transport btn-play" id="xp-play" title="播放/暫停" aria-label="播放或暫停"><i class="fas fa-play" aria-hidden="true"></i></button>
+            <button class="btn btn-transport" id="xp-next" title="下一首" aria-label="下一首"><i class="fas fa-step-forward" aria-hidden="true"></i></button>
+          </div>
+          <!-- Volume (桌面預設隱藏) -->
+          <div class="xp-volume mt-3 d-none d-sm-flex align-items-center gap-2 justify-content-center">
+            <i class="fas fa-volume-up text-muted small" aria-hidden="true"></i>
+            <input type="range" min="0" max="100" value="100" id="xp-volume" class="form-range" aria-label="音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" style="max-width:300px">
+            <span id="xp-volume-val" class="text-muted small" aria-live="polite">100</span>
+          </div>
+        </div>
+        <div class="xp-col-right">
+          <!-- Lyrics Section (桌面右側常駐) -->
+          <div id="xp-lyrics-section" class="mt-3 mt-lg-0">
+            <div class="d-flex align-items-center justify-content-between">
+              <div class="h6 mb-0">歌詞</div>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-light" id="xp-jump-current" title="跳到目前一句" aria-label="跳到目前一句"><i class="fas fa-location-arrow" aria-hidden="true"></i></button>
+                <button class="btn btn-outline-light" id="xp-lyrics-autoscroll" aria-pressed="false" title="自動捲動" aria-label="切換歌詞自動捲動"><i class="fas fa-arrows-alt-v" aria-hidden="true"></i></button>
+                <button class="btn btn-outline-light" id="xp-lyrics-ts" title="時間戳" aria-label="顯示或隱藏時間戳"><i class="fas fa-clock" aria-hidden="true"></i></button>
+                <button class="btn btn-outline-light" id="xp-lyrics-offset-dec" title="歌詞時間提前 0.5 秒" aria-label="歌詞時間提前 0.5 秒"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                <button class="btn btn-outline-light" id="xp-lyrics-offset-inc" title="歌詞時間延後 0.5 秒" aria-label="歌詞時間延後 0.5 秒"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                <span id="xp-lyrics-offset-val" class="badge bg-secondary align-self-center ms-1" aria-live="polite">0ms</span>
+                <button class="btn btn-outline-light" id="xp-lyrics-offset-reset" title="重置歌詞偏移" aria-label="重置歌詞偏移"><i class="fas fa-undo" aria-hidden="true"></i></button>
+                <button class="btn btn-outline-light" id="xp-lyrics-font-dec" title="縮小字體" aria-label="縮小歌詞字體"><i class="fas fa-minus" aria-hidden="true"></i></button>
+                <button class="btn btn-outline-light" id="xp-lyrics-font-inc" title="放大字體" aria-label="放大歌詞字體"><i class="fas fa-plus" aria-hidden="true"></i></button>
+                <button class="btn btn-outline-light" id="xp-lyrics-copy" title="複製歌詞" aria-label="複製歌詞"><i class="fas fa-copy" aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <div id="xp-lyrics" class="lyrics-container mt-2" role="log" aria-live="polite">歌詞待載入</div>
+          </div>
+        </div>
+      </div>
+      <!-- Tabs (Mobile) -->
+      <div class="xp-tabs nav nav-pills mt-3" role="tablist">
+        <button class="nav-link active" id="xp-tab-lyrics" type="button" role="tab" aria-controls="xp-lyrics-section" aria-selected="true">歌詞</button>
+        <button class="nav-link" id="xp-tab-devices" type="button" role="tab" aria-controls="xp-devices-section" aria-selected="false">裝置</button>
+      </div>
+      <!-- Devices Section (Mobile via Tabs) -->
+      <div id="xp-devices-section" class="mt-3 d-none">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="h6 mb-0">裝置清單</div>
+          <div>
+            <button class="btn btn-sm btn-outline-light" id="xp-refresh-devices" title="刷新" aria-label="重新整理裝置清單"><i class="fas fa-sync" aria-hidden="true"></i></button>
+          </div>
+        </div>
+        <div id="xp-devices-list" class="mt-2 text-muted small">載入中...</div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>

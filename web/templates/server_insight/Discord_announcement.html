@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}伺服器洞察 - 公告成效{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/server_insight/Discord_announce.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container py-3">
+    <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+        <h1 class="h3 mb-0"><i class="fas fa-bullhorn me-2 text-warning"></i>公告成效</h1>
+        <div class="ms-auto d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_index') }}"><i class="fas fa-chart-line me-1"></i>成長</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_audience') }}"><i class="fas fa-users me-1"></i>族群</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_engagement') }}"><i class="fas fa-handshake me-1"></i>互動</a>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="ann-card" id="ann-summary">
+                <div class="loading-skel" style="height:90px"></div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="ann-card">
+                <div class="d-flex align-items-center mb-2">
+                    <h2 class="h6 mb-0 flex-grow-1">追蹤頻道活動指標</h2>
+                    <div class="text-muted small" id="ann-last-updated"></div>
+                </div>
+                <canvas id="annActivityChart" height="120"></canvas>
+                <div class="text-muted small mt-2" id="ann-activity-meta"></div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="ann-card">
+                <div class="d-flex align-items-center mb-2">
+                    <h2 class="h6 mb-0 flex-grow-1">公告發佈列表 (最近)</h2>
+                    <div class="range-btns">
+                        <button class="active" data-range="30">30天</button>
+                        <button data-range="60">60天</button>
+                        <button data-range="90">90天</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="ann-table" id="ann-table">
+                        <thead><tr><th>日期</th><th>頻道</th><th>字數</th><th>提及</th><th>附件</th><th>反應</th></tr></thead>
+                        <tbody><tr><td colspan="6" style="text-align:center;opacity:.6;">載入中...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/server_insight/Discord_announcement.js') }}"></script>
+{% endblock %}

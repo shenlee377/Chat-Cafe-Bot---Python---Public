@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+{% block title %}創建新筆記 - Discord Bot{% endblock %}
+{% block styles %}
+<!-- Enhanced markdown support with syntax highlighting (僅 Markdown 時載入) -->
+{% if chosen_editor == 'markdown' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/simple-markdown.css') }}">
+<script src="{{ url_for('static', filename='js/vendor/simple-markdown.js') }}"></script>
+{% endif %}
+{# 富文本使用 TinyMCE v8 #}
+{% if chosen_editor != 'markdown' %}
+<script src="https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
+{% endif %}
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- 編輯器樣式 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/School/editor.css') }}">
+<style>
+.editor-choice-wrapper{min-height:60vh;display:flex;align-items:center;justify-content:center;}
+.editor-card{border:1px solid #444;border-radius:8px;padding:25px;background:#1e1e1e;height:100%;display:flex;flex-direction:column}
+.editor-card h4{margin-bottom:10px}
+.editor-card ul{padding-left:18px}
+.editor-card .btn{margin-top:auto}
+.tiny-fallback-msg{font-size:.9rem;color:#ffb3b3;}
+/* 輕量回退編輯器樣式 */
+.lw-toolbar{background:#222;border-bottom:1px solid #333;display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+.lw-toolbar button{border:1px solid #444;background:#2d2d2d;color:#ddd;padding:4px 8px;font-size:.8rem;border-radius:4px;cursor:pointer}
+.lw-toolbar button:hover{background:#3a3a3a}
+.lw-editor-area{min-height:420px;padding:12px;outline:none;background:#1e1e1e;color:#eee;overflow:auto}
+.lw-editor-area pre{background:#272727;padding:8px;border-radius:4px}
+.lw-editor-area blockquote{border-left:4px solid #555;padding-left:8px;color:#bbb;margin:4px 0}
+</style>
+{% endblock %}
+{# 不再使用 Quill 宏 #}
+{% block content %}
+<div class="container mt-4">
+    {% if not chosen_editor %}
+    <!-- 編輯器選擇畫面 -->
+    <div class="editor-choice-wrapper w-100">
+        <div class="row w-100">
+            <div class="col-12 text-center mb-4">
+                <h2 class="mb-2"><i class="fas fa-pen me-2"></i>選擇筆記編輯器</h2>
+                <p class="text-muted mb-1">請選擇您要使用的編輯器。建立後將無法更改格式。</p>
+                <p class="text-warning small"><i class="fas fa-exclamation-triangle me-1"></i>選擇後即鎖定，請慎選。</p>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="editor-card h-100 border-success">
+                    <h4 class="text-success"><i class="fas fa-code me-2"></i>Markdown</h4>
+                    <p class="small text-muted">純文字 + 標記語法，版本控制友善、載入快速。</p>
+                    <ul class="small">
+                        <li>快速輸入專注內容</li>
+                        <li>支援即時預覽</li>
+                        <li>容易轉換格式</li>
+                    </ul>
+                    <a class="btn btn-outline-success w-100" href="{{ url_for('school_note.create_note', editor='markdown') }}">
+                        使用 Markdown
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="editor-card h-100 border-primary">
+                    <h4 class="text-primary"><i class="fas fa-file-alt me-2"></i>TinyMCE 富文本</h4>
+                    <p class="small text-muted">所見即所得，支援表格、清單、代辦、程式碼、圖片、對齊、標註、顏色等。</p>
+                    <ul class="small">
+                        <li>所見即所得</li>
+                        <li>方便插入圖片表格</li>
+                        <li>適合排版要求高</li>
+                    </ul>
+                    <a class="btn btn-outline-primary w-100" href="{{ url_for('school_note.create_note', editor='richtext') }}">
+                        使用 TipTap
+                    </a>
+                </div>
+            </div>
+            <div class="col-12 text-center">
+                <a href="{{ url_for('school_note.public_notes') }}" class="text-decoration-none text-secondary small">
+                    <i class="fas fa-arrow-left me-1"></i>返回公開筆記
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- 已選擇編輯器後顯示表單 -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">創建新筆記</h3>
+            <a href="{{ url_for('school_note.my_notes') }}" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i> 返回我的筆記
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info py-2 mb-3">
+                <i class="fas fa-info-circle me-1"></i>
+                您選擇使用「{{ 'Markdown' if chosen_editor=='markdown' else 'TinyMCE 富文本' }}」。此筆記建立後將鎖定此格式，無法切換。
+            </div>
+            <form id="note-form" method="POST" action="{{ url_for('school_note.create_note') }}" onsubmit="return handleSubmit();">
+                <input type="hidden" id="editor-mode" name="editor_mode" value="{{ chosen_editor }}">
+                <div class="mb-3">
+                    <label class="form-label">標題 <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="title" required maxlength="100" placeholder="輸入筆記標題">
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">學院</label>
+                        <select class="form-select" name="college" id="college">
+                            <option value="">-- 選擇學院 --</option>
+                            {% for c in colleges %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">系所</label>
+                        <select class="form-select" name="department" id="department" disabled>
+                            <option value="">-- 請先選擇學院 --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">班級</label>
+                        <input type="text" class="form-control" name="class_name" placeholder="例如：資工二甲">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">關聯課程</label>
+                    <select class="form-select" name="course_id">
+                        <option value="">-- 不關聯課程 --</option>
+                        {% for cid, cname, inst in courses %}
+                        <option value="{{ cid }}">{{ cname }} ({{ inst }})</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text">課程缺少？請先在 Discord 使用 /課程加入</div>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" class="form-check-input" id="is_public" name="is_public">
+                    <label for="is_public" class="form-check-label">公開此筆記</label>
+                </div>
+                <div class="mb-2 d-flex align-items-center">
+                    <label class="form-label mb-0">筆記內容 <span class="text-danger">*</span></label>
+                    {% if chosen_editor == 'markdown' %}
+                    <button type="button" class="btn btn-sm btn-outline-info ms-auto" id="toggle-preview">
+                        <i class="fas fa-eye me-1"></i> 預覽
+                    </button>
+                    {% endif %}
+                </div>
+                <!-- 富文本：TinyMCE -->
+                {% if chosen_editor != 'markdown' %}
+                <div class="border rounded position-relative" id="tinymce-wrapper">
+                    <div id="tinymce-loading" class="small text-muted px-2 py-1 border-bottom">載入編輯器中...</div>
+                    <textarea id="tinymce-editor">Hello, World!</textarea>
+                </div>
+                {% else %}
+                <!-- Markdown 編輯器 -->
+                <div class="border rounded">
+                    <div class="bg-dark p-2 border-bottom">
+                        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('heading')" title="標題"><i class="fas fa-heading"></i></button>
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('bold')" title="粗體"><i class="fas fa-bold"></i></button>
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('italic')" title="斜體"><i class="fas fa-italic"></i></button>
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('list')" title="清單"><i class="fas fa-list-ul"></i></button>
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('link')" title="連結"><i class="fas fa-link"></i></button>
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('image')" title="圖片"><i class="fas fa-image"></i></button>
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('code')" title="程式碼"><i class="fas fa-code"></i></button>
+          <button type="button" class="btn btn-outline-secondary" onclick="mdIns('quote')" title="引用"><i class="fas fa-quote-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="row g-0">
+                        <div class="col-md-6" id="md-col-editor">
+                            <!-- 實際 Markdown 編輯 textarea -->
+                            <textarea id="markdown-editor" class="form-control rounded-0 border-0" style="min-height:400px;resize:vertical;background:#1e1e1e;color:#eee;" placeholder="使用 Markdown 撰寫內容..."></textarea>
+                        </div>
+                        <div class="col-md-6 border-start d-none" id="md-col-preview" style="max-height:400px;overflow:auto;">
+                            <div id="markdown-preview" class="p-3"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                <textarea name="content" id="content" hidden></textarea>
+                <textarea name="markdown_content" id="markdown_content" hidden></textarea>
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{{ url_for('school_note.create_note') }}" class="btn btn-outline-secondary"><i class="fas fa-undo me-1"></i> 重新選擇</a>
+                    <div>
+                        <a href="{{ url_for('school_note.public_notes') }}" class="btn btn-outline-secondary me-2">取消</a>
+                        <button class="btn btn-success"><i class="fas fa-save me-1"></i> 建立筆記</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% if chosen_editor %}
+<!-- 預覽模態視窗 -->
+<div class="modal fade" id="previewCreateModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content bg-dark text-light">
+      <div class="modal-header"><h5 class="modal-title">預覽筆記</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><h4 id="preview-title"></h4><hr class="border-secondary"><div id="preview-content"></div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">返回編輯</button><button type="button" class="btn btn-success" id="btn-confirm-submit">確認建立</button></div>
+    </div>
+  </div>
+</div>
+<script>
+const mode='{{ chosen_editor }}';
+function sync(){
+    if(mode==='markdown'){
+        const md=document.getElementById('markdown-editor').value;
+        document.getElementById('markdown_content').value=md;
+        try{ 
+            if(window.SimpleMarkdownParser){
+                const parser = new SimpleMarkdownParser();
+                document.getElementById('content').value = parser.parse(md);
+            }
+        }catch(e){}
+    } else if(window.tinymce && tinymce.activeEditor){
+        document.getElementById('content').value=tinymce.activeEditor.getContent();
+    }
+}
+/* Markdown 邏輯 */
+if(mode==='markdown'){
+ // Configure SimpleMarkdownParser
+ if(window.SimpleMarkdownParser){ 
+     // Parser is ready to use 
+ }
+ const mdEl=document.getElementById('markdown-editor'); const previewBtn=document.getElementById('toggle-preview'); const pvCol=document.getElementById('md-col-preview');
+ function renderPreview(){ 
+     if(!window.SimpleMarkdownParser) return; 
+     try{ 
+         const parser = new SimpleMarkdownParser();
+         const html = parser.parse(mdEl.value);
+         const previewEl = document.getElementById('markdown-preview');
+         previewEl.innerHTML = html;
+         previewEl.className = 'note-content';
+         
+         // Add copy buttons to code blocks
+         setTimeout(() => {
+             if (window.addCopyButtons) {
+                 addCopyButtons();
+             }
+         }, 100);
+     }catch(e){} 
+ }
+ mdEl.addEventListener('input',()=>{ sync(); if(pvCol && !pvCol.classList.contains('d-none')) renderPreview(); });
+ if(previewBtn){ previewBtn.addEventListener('click',()=>{ if(pvCol.classList.contains('d-none')){ pvCol.classList.remove('d-none'); renderPreview(); previewBtn.innerHTML='<i class="fas fa-edit me-1"></i> 編輯'; } else { pvCol.classList.add('d-none'); previewBtn.innerHTML='<i class="fas fa-eye me-1"></i> 預覽'; } }); }
+ window.mdIns=function(t){ const el=mdEl; const s=el.selectionStart; const e=el.selectionEnd; const sel=el.value.substring(s,e)||''; let ins=''; switch(t){ case 'heading': ins=sel?`## ${sel}`:'## 標題'; break; case 'bold': ins=sel?`**${sel}**`:'**粗體文字**'; break; case 'italic': ins=sel?`*${sel}*`:'*斜體文字*'; break; case 'list': ins=sel?sel.split('\n').map(l=>`- ${l}`).join('\n'):'- 項目\n- 項目'; break; case 'link': ins=sel?`[${sel}](https://example.com)`:'[連結文字](https://example.com)'; break; case 'image': ins='![圖片描述](https://example.com/image.jpg)'; break; case 'code': ins=sel?'```\n'+sel+'\n```':'```\n程式碼\n```'; break; case 'quote': ins=sel?sel.split('\n').map(l=>`> ${l}`).join('\n'):'> 引用文字'; break; } el.value=el.value.substring(0,s)+ins+el.value.substring(e); el.selectionStart=el.selectionEnd=s+ins.length; el.dispatchEvent(new Event('input')); el.focus(); };
+ 
+ // SimpleMarkdownParser handles code highlighting internally
+ // No additional configuration needed
+}
+function htmlToMarkdown(html){ if(!html) return ''; let md=html; md=md.replace(/<p>/g,''); md=md.replace(/<\/p>/g,'\n\n'); md=md.replace(/<h1[^>]*>(.*?)<\/h1>/g,'# $1\n'); md=md.replace(/<h2[^>]*>(.*?)<\/h2>/g,'## $1\n'); md=md.replace(/<h3[^>]*>(.*?)<\/h3>/g,'### $1\n'); md=md.replace(/<strong>(.*?)<\/strong>/g,'**$1**'); md=md.replace(/<b>(.*?)<\/b>/g,'**$1**'); md=md.replace(/<em>(.*?)<\/em>/g,'*$1*'); md=md.replace(/<i>(.*?)<\/i>/g,'*$1*'); md=md.replace(/<a href="([^"]*)"[^>]*>(.*?)<\/a>/g,'[$2]($1)'); md=md.replace(/<img src="([^"]*)" alt="([^"]*)"[^>]*>/g,'![$2]($1)'); md=md.replace(/<img src="([^"]*)"[^>]*>/g,'![]($1)'); md=md.replace(/<ul>([\s\S]*?)<\/ul>/g,(m,c)=>c.replace(/<li>([\s\S]*?)<\/li>/g,'- $1\n')); md=md.replace(/<ol>([\s\S]*?)<\/ol>/g,(m,c)=>{ let n=1; return c.replace(/<li>([\s\S]*?)<\/li>/g,()=> (n++)+'. '+arguments[1]+'\n'); }); md=md.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g,'```\n$1\n```'); md=md.replace(/<blockquote>([\s\S]*?)<\/blockquote>/g,(m,c)=>c.split('\n').map(l=>'> '+l).join('\n')); md=md.replace(/\n{3,}/g,'\n\n'); md=md.replace(/<[^>]*>/g,''); return md; }
+function openPreview(){ sync(); const title=document.querySelector('input[name="title"]').value; const content=document.getElementById('content').value; if(!content || content.replace(/<[^>]*>/g,'').trim()===''){ alert('內容不能為空'); return; } document.getElementById('preview-title').textContent=title; document.getElementById('preview-content').innerHTML=content; const m=new bootstrap.Modal(document.getElementById('previewCreateModal')); m.show(); }
+function handleSubmit(){ sync(); const content=document.getElementById('content').value; const plain=content.replace(/<[^>]*>/g,'').trim(); if(!plain){ alert('筆記內容不能為空！'); return false; } openPreview(); return false; }
+document.getElementById('btn-confirm-submit')?.addEventListener('click',()=>{ sync(); document.getElementById('note-form').submit(); });
+document.addEventListener('DOMContentLoaded',()=>{
+    if(mode!=='markdown'){
+        if(window.tinymce){
+                            // 若語系檔尚未載入，先嘗試注入 (避免 CDN 語系路徑差異導致英文介面)
+                            (function ensureZh(){
+                                // 新語言代碼 zh-TW，保留舊 zh_TW 回退相容
+                                if(window.tinymce && (window.tinymce.i18n?.data?.['zh-TW'] || window.tinymce.i18n?.data?.zh_TW)) return;
+                                const existed=document.querySelector('script[data-tiny-lang="zh-TW"]');
+                                if(existed) return;
+                                const langUrls=[
+                                    // 新推薦寫法 (優先)
+                                    'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh-TW.min.js',
+                                    'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh-TW.js',
+                                    // 舊命名 (回退)
+                                    'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh_TW.min.js',
+                                    'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh_TW.js'
+                                ];
+                                langUrls.forEach(u=>{ const s=document.createElement('script'); s.src=u; s.defer=true; s.setAttribute('data-tiny-lang','zh-TW'); document.head.appendChild(s); });
+                            })();
+                            tinymce.init({
+                                selector:'#tinymce-editor',
+                                height:500,
+                                menubar:true,
+                                language:'zh-TW',
+                                language_url:'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh-TW.min.js',
+                        plugins:'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+                        toolbar:'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table codesample | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
+                setup:(ed)=>{
+                    ed.on('init',()=>{ const l=document.getElementById('tinymce-loading'); if(l) l.style.display='none'; sync(); });
+                    ed.on('change input keyup paste undo redo',sync);
+                    ed.on('keydown',e=>{ if(e.ctrlKey && (e.key==='s'||e.key==='S')){ e.preventDefault(); openPreview(); }});
+                }
+            });
+        }
+    }
+    setInterval(sync,2500);
+});
+</script>
+{% endif %}
+{% endblock %}

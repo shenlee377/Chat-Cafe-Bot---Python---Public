@@ -1,0 +1,98 @@
+{# 可重用 Quill 編輯器模板 (僅提供 HTML 容器, 初始化 JS 仍由各頁面既有腳本執行) #}
+{# 使用方式:  
+	 {% from 'School/Editor.html' import quill_editor %}
+	 {{ quill_editor(editor_id='quill-editor', wrapper_id='quill-wrapper', mode='create') }}  # 建立頁面
+	 {{ quill_editor(editor_id='quill-editor-edit', wrapper_id='quill-wrapper-edit', mode='edit') }}  # 編輯頁面
+ #}
+{% macro quill_editor(editor_id='quill-editor', wrapper_id='quill-wrapper', mode='create', footer_extra='') %}
+<div id="{{ wrapper_id }}" class="border rounded position-relative p-0 quill-wrapper-container">
+	<div id="{{ editor_id }}"></div>
+	<div class="small text-muted px-2 py-1 border-top bg-dark d-flex flex-wrap gap-2 align-items-center w-100">
+		{% if mode == 'create' %}
+			<div class="me-auto">Quill 富文本模式</div>
+			<div class="ms-auto">
+				<button type="button" class="btn btn-sm btn-outline-secondary" id="ql-export-md">匯出 MD</button>
+				<button type="button" class="btn btn-sm btn-outline-secondary" id="ql-preview">預覽</button>
+			</div>
+		{% elif mode == 'edit' %}
+			<span id="word-count" class="text-muted me-auto">字數: 0 | 詞: 0</span>
+			<div class="btn-group btn-group-sm mb-1">
+				<button type="button" class="btn btn-outline-secondary" id="btn-export-md" title="匯出 Markdown"><i class="fas fa-file-export"></i></button>
+				<button type="button" class="btn btn-outline-secondary" id="btn-preview" title="預覽 (Ctrl+S)"><i class="fas fa-eye"></i></button>
+			</div>
+		{% endif %}
+		{{ footer_extra|safe }}
+	</div>
+</div>
+{% endmacro %}
+
+{# Standalone 全螢幕版本: 若後端傳入 standalone=True 則輸出完整 HTML 結構 #}
+{% if standalone %}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="utf-8">
+	<title>{{ page_title or '全螢幕編輯器' }}</title>
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+	<style>
+		html,body{height:100%;margin:0;padding:0;background:#111;color:#eee;font-family:system-ui,-apple-system,Segoe UI,Roboto;}
+		body.fullscreen-active{overflow:hidden;}
+		#fs-shell{position:fixed;inset:0;display:flex;flex-direction:column;}
+		#fs-topbar{background:#1d1d1d;border-bottom:1px solid #333;padding:6px 10px;display:flex;gap:6px;align-items:center;font-size:13px;}
+		#fs-topbar button{background:#2b2b2b;color:#ddd;border:1px solid #444;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:12px;}
+		#fs-topbar button:hover{background:#363636;}
+		#fs-status{margin-left:auto;font-size:11px;opacity:.75;}
+		#editor-host{flex:1;min-height:0;}
+		.ql-container{height:100%;display:flex;flex-direction:column;}
+		.ql-toolbar{background:#181818;border:none;border-bottom:1px solid #333;}
+		.ql-editor{flex:1;background:#fff;color:#111;max-width:980px;margin:0 auto;box-sizing:border-box;}
+		.ql-editor img{max-width:100%;}
+		.floating-hint{position:fixed;bottom:10px;right:14px;background:#222;padding:6px 10px;font-size:12px;border:1px solid #444;border-radius:6px;opacity:.85;}
+	</style>
+</head>
+<body>
+	<div id="fs-shell">
+		<div id="fs-topbar">
+			<button id="btn-close">關閉</button>
+			<button id="btn-save-return">儲存並回傳</button>
+			<button id="btn-export-md">MD</button>
+			<button id="btn-export-html">HTML</button>
+			<button id="btn-print">列印</button>
+			<button id="btn-pdf">PDF</button>
+			<span id="fs-status">初始化...</span>
+		</div>
+		<div id="editor-host"></div>
+	</div>
+	<div class="floating-hint">Ctrl+S 快速回傳 / Esc 關閉</div>
+	<script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
+	<script>
+	(function(){
+		const host=document.getElementById('editor-host');
+		const q=new Quill(host,{theme:'snow',modules:{toolbar:[[{header:[2,3,false]}],['bold','italic','underline','strike'],['blockquote','code-block'],[{list:'ordered'},{list:'bullet'},{list:'check'}],['link','image'],[{align:[]} , {color:[]},{background:[]}],['clean']]}});
+		const statusEl=document.getElementById('fs-status');
+		let dirty=false, t=null;
+		function updateStatus(){const txt=q.getText();statusEl.textContent='字:'+txt.trim().length+' 詞:'+(txt.trim()?txt.trim().split(/\s+/).length:0)+(dirty?' *':'');}
+		q.on('text-change',()=>{dirty=true;updateStatus();clearTimeout(t);t=setTimeout(()=>{dirty=false;updateStatus();},800);});
+		updateStatus();
+		// 接收主視窗初始內容
+		window.addEventListener('message',ev=>{ if(ev.data && ev.data.type==='quill_fs_supply'){ q.clipboard.dangerouslyPasteHTML(ev.data.html||''); updateStatus(); } });
+		// 主視窗可能尚未準備 -> 主動請求
+		try{ window.opener && window.opener.postMessage({type:'quill_fs_request'}, '*'); }catch(e){}
+		function simpleHtml2Md(h){ if(!h) return ''; let md=h; md=md.replace(/<h2[^>]*>(.*?)<\/h2>/gi,'## $1\n\n').replace(/<h3[^>]*>(.*?)<\/h3>/gi,'### $1\n\n'); md=md.replace(/<p[^>]*>(.*?)<\/p>/gi,'$1\n\n'); md=md.replace(/<br\s*\/?>/gi,'\n'); md=md.replace(/<strong>(.*?)<\/strong>/gi,'**$1**').replace(/<b>(.*?)<\/b>/gi,'**$1**'); md=md.replace(/<em>(.*?)<\/em>/gi,'*$1*').replace(/<i>(.*?)<\/i>/gi,'*$1*'); md=md.replace(/<u>(.*?)<\/u>/gi,'__$1__'); md=md.replace(/<s>(.*?)<\/s>/gi,'~~$1~~'); md=md.replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi,(m,c)=>c.replace(/<p>|<\/p>/gi,'').split(/<br\s*\/?>/i).map(l=>l.replace(/<[^>]+>/g,'').trim()).filter(Boolean).map(l=>'> '+l).join('\n')+'\n\n'); md=md.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi,(m,c)=>'- '+c.replace(/<[^>]+>/g,'').trim()+'\n'); md=md.replace(/<ul[^>]*>([\s\S]*?)<\/ul>/gi,'$1\n'); md=md.replace(/<ol[^>]*>([\s\S]*?)<\/ol>/gi,'$1\n'); md=md.replace(/<a[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gi,'[$2]($1)'); md=md.replace(/<img[^>]*src="([^"]+)"[^>]*alt="([^"]*)"[^>]*>/gi,'![$2]($1)'); md=md.replace(/<code>(.*?)<\/code>/gi,'`$1`'); md=md.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/gi,'```\n$1\n```\n\n'); md=md.replace(/<[^>]+>/g,''); md=md.replace(/\n{3,}/g,'\n\n'); return md.trim(); }
+		function sendBack(closeWin){ try{ window.opener && window.opener.postMessage({type:'quill_fs_return', html:q.root.innerHTML}, '*'); if(closeWin) window.close(); }catch(e){ alert('回傳失敗'); } }
+		document.getElementById('btn-close').onclick=()=>window.close();
+		document.getElementById('btn-save-return').onclick=()=>sendBack(true);
+		document.getElementById('btn-export-md').onclick=()=>{ const md=simpleHtml2Md(q.root.innerHTML); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'})); a.download='note.md'; a.click(); };
+		document.getElementById('btn-export-html').onclick=()=>{ const htmlDoc='<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+ (document.title||'note') +'</title></head><body>'+q.root.innerHTML+'</body></html>'; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([htmlDoc],{type:'text/html'})); a.download='note.html'; a.click(); };
+		document.getElementById('btn-print').onclick=()=>{ const w=window.open('', '_blank'); w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+document.title+'</title></head><body>'+q.root.innerHTML+'</body></html>'); w.document.close(); setTimeout(()=>w.print(),150); };
+		document.getElementById('btn-pdf').onclick=()=>{ window.print(); };
+		document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ window.close(); } if(e.ctrlKey && (e.key==='s'||e.key==='S')){ e.preventDefault(); sendBack(false); } });
+		// 進入瀏覽器全螢幕 (嘗試，不保證成功)
+		setTimeout(()=>{ const el=document.documentElement; if(el.requestFullscreen){ try{ el.requestFullscreen(); }catch(_){} } }, 300);
+	})();
+	</script>
+</body>
+</html>
+{% endif %}

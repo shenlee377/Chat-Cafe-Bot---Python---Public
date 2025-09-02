@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}iCashPay 支付連結缺失診斷{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/icashpay_qr_missing.css') }}">
+<div class="icashpay-missing-container">
+  <h2>iCashPay 支付連結未取得 (診斷)</h2>
+  <p>系統已建立訂單 <code>{{ order_no }}</code>，但未從回應中取得付款連結。以下提供診斷資訊，請協助檢查：</p>
+  <ul>
+    <li>檢查 <code>payment/key.txt</code> AES Key / IV / MID 是否正確。</li>
+    <li>確認伺服器是否可正常連線 iCashPay API (可用 /pay/icashpay/diag)。</li>
+    <li>確認是否為 Sandbox/Production 環境差異導致回傳格式不同。</li>
+    <li>若回傳已加密但解密失敗，可能是 Key/IV 錯誤或回傳資料被截斷。</li>
+  </ul>
+  <div class="icashpay-missing-info">
+    <h3>基本資訊</h3>
+    <p>訂單編號：<code>{{ order_no }}</code></p>
+    <p>金額：<strong>$ {{ amount }}</strong></p>
+    <p>目前狀態：<code>{{ status }}</code></p>
+  </div>
+  <div class="icashpay-missing-response">
+    <h3>原始回應 (已儲存)</h3>
+    {% if raw_pretty %}
+      <pre>{{ raw_pretty }}</pre>
+    {% else %}
+      <p>無 raw_callback 資料 (可能尚未收到或儲存失敗)。</p>
+    {% endif %}
+  </div>
+  <div class="icashpay-fallback-manual">
+    <h3>備援：手動付款方式</h3>
+    <p>若系統無法取得官方付款連結，你仍可於 iCashPay App 內手動輸入金額完成贊助。完成後請截圖或提供交易明細給管理員以人工對帳。</p>
+    <ol>
+      <li>開啟 iCashPay App。</li>
+      <li>選擇「掃描 / 付款」或「錢包支付」。</li>
+      <li>輸入或確認金額：<strong>$ {{ amount }}</strong>。</li>
+      <li>備註 (若可輸入)：填入訂單編號 <code>{{ order_no }}</code> 以利對帳。</li>
+      <li>完成後截圖存證，並透過 Discord / 聯絡管道告知管理員。</li>
+    </ol>
+    <div class="fallback-qr-box">
+      <p>若需要掃碼進入收款頁（固定靜態碼，無法自動回報狀態）：</p>
+      <img src="{{ url_for('static', filename='img/icashpay_fallback_qr.png') }}" alt="iCashPay Fallback QR" class="fallback-qr"/>
+      <small>此為備援 QR，僅提供手動付款；網站不會自動更新狀態。</small>
+    </div>
+  </div>
+  <div class="icashpay-missing-actions">
+    <a href="{{ url_for('icashpay.order_qr', order_no=order_no) }}">重新載入</a>
+    <a href="{{ url_for('icashpay.payment_status', order_no=order_no) }}">查看訂單狀態</a>
+    <a href="{{ url_for('icashpay.donate_page') }}">返回付款頁</a>
+    <a href="{{ url_for('pay_service.payment_history') }}">付款紀錄</a>
+  </div>
+  <p class="icashpay-missing-help">若需要協助，請提供此頁截圖與伺服器日誌 (包含 iCashPay create_order request debug / decrypt error)。</p>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/icashpay_qr_missing.js') }}"></script>
+{% endblock %}
+{% endblock %}
