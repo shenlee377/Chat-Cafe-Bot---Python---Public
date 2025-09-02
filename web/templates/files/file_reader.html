@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% block title %}檔案預覽 · {{ original_filename }}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/files/file_reader.css') }}">
+<!-- Enhanced syntax highlighting for code files -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/enhanced-markdown.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
+<style>
+/* 新增：兩欄佈局與資訊面板 */
+.viewer-layout{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start}
+@media (max-width: 992px){.viewer-layout{grid-template-columns:1fr}}
+.info-panel{background:#1d1f22;border:1px solid #303438;border-radius:10px;padding:1rem;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto;box-shadow:0 4px 16px -4px rgba(0,0,0,.5)}
+.info-panel h6{font-size:.82rem;letter-spacing:.5px;text-transform:uppercase;color:#8aa4ff;margin-bottom:.6rem}
+.meta-list{list-style:none;padding:0;margin:0 0 .75rem}
+.meta-list li{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;padding:.35rem .55rem;border-radius:6px;background:#23262a;margin-bottom:4px}
+.meta-key{opacity:.66;font-weight:500}
+.divider-label{display:flex;align-items:center;font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;margin:1rem 0 .5rem;color:#8899aa}
+.divider-label:before,.divider-label:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(170,187,205,.2),rgba(170,187,205,.05));}
+.divider-label:before{margin-right:.6rem}.divider-label:after{margin-left:.6rem}
+.quick-actions .btn{width:100%;justify-content:center;margin-bottom:.4rem}
+.badge-inline{background:#39424c;font-weight:500}
+.problem-hint{background:#2d1f1f;border:1px solid #593434;color:#f6b4b4;padding:.5rem .75rem;border-radius:8px;font-size:.75rem}
+.preview-kind-badge{font-size:.65rem;letter-spacing:.5px;padding:.3rem .55rem;border-radius:4px;background:#2d3136;color:#8fb3ff;margin-right:.35rem}
+/* 讓原 viewer container 填滿左側區塊高度 */
+.file-viewer-wrapper{max-width:1400px}
+#viewer{margin:0;}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="file-viewer-wrapper mt-3">
+	<div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap:.75rem">
+		<div class="d-flex flex-column">
+			<div class="d-flex align-items-center flex-wrap" style="gap:.5rem .75rem">
+				<h4 class="mb-0 d-flex align-items-center" style="gap:.5rem">
+					<span class="icon-svg" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 576 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M572.52 241.4C518.87 135.59 407.81 64 288 64S57.13 135.59 3.48 241.4a48.07 48.07 0 000 45.2C57.13 376.41 168.19 448 288 448s230.87-71.59 284.52-161.4a48.07 48.07 0 000-45.2zM288 400a144 144 0 11144-144 143.93 143.93 0 01-144 144zm0-240a96 96 0 1096 96 96 96 0 00-96-96z"/></svg></span>
+					<span>檔案預覽</span>
+				</h4>
+				<div class="d-flex align-items-center flex-wrap small" style="gap:.4rem">
+					<span class="badge bg-dark text-truncate" style="max-width:360px" title="{{ original_filename }}">{{ original_filename }}</span>
+					{% if content_type %}<span class="badge badge-inline">{{ content_type }}</span>{% endif %}
+					<span class="badge bg-secondary">{{ storage_mode|upper }}</span>
+					<span class="preview-kind-badge">{% if is_image %}IMAGE{% elif is_pdf %}PDF{% elif is_audio %}AUDIO{% elif is_video %}VIDEO{% elif is_text %}TEXT{% elif is_office %}OFFICE{% elif is_archive %}ARCHIVE{% else %}OTHER{% endif %}</span>
+				</div>
+			</div>
+		</div>
+		<div class="d-flex flex-wrap" style="gap:.5rem">
+			<a class="btn btn-outline-light btn-sm" href="{{ url_for('school_note.note_detail', note_id=note_id) }}" aria-label="返回筆記">
+				<span class="icon-svg me-1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 448 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M257.5 445.1l-22.2 22.2c-9.4 9.4-24.6 9.4-33.9 0L7 273c-9.4-9.4-9.4-24.6 0-33.9L201.4 44.7c9.4-9.4 24.6-9.4 33.9 0l22.2 22.2c9.5 9.5 9.3 25-.4 34.3L136.6 216H424c13.3 0 24 10.7 24 24v32c0 13.3-10.7 24-24 24H136.6l120.5 114.8c9.8 9.3 10 24.8.4 34.3z"/></svg></span>返回
+			</a>
+			<a class="btn btn-primary btn-sm" href="{{ url_for('download.download_file', file_id=file_id, dl=1) }}" aria-label="下載檔案">
+				<span class="icon-svg me-1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 512 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M480 352h-96c-17.7 0-32 14.3-32 32v96H160v-96c0-17.7-14.3-32-32-32H32v128c0 17.7 14.3 32 32 32h384c17.7 0 32-14.3 32-32V352zM272 328.4l135-135c9.4-9.4 9.4-24.6 0-33.9l-22.6-22.6c-9.4-9.4-24.6-9.4-33.9 0L296 188.7V24c0-13.3-10.7-24-24-24h-32c-13.3 0-24 10.7-24 24v164.7l-54.5-54.5c-9.4-9.4-24.6-9.4-33.9 0L104 160.8c-9.4 9.4-9.4 24.6 0 34l135 135c9.5 9.4 24.7 9.4 33-.1z"/></svg></span>下載
+			</a>
+			<a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener" href="{{ inline_url }}" aria-label="新分頁原始檔">原始檔</a>
+		</div>
+	</div>
+	{% if presigned_error %}
+		<div class="problem-hint mb-3" role="alert">外部直連產生失敗：{{ presigned_error }}</div>
+	{% endif %}
+
+	<div class="viewer-layout">
+		<div>
+			<div class="viewer-container" id="viewer">
+				<div class="viewer-actions" id="viewerActions" data-file-kind="{% if is_image %}image{% elif is_pdf %}pdf{% elif is_audio %}audio{% elif is_video %}video{% elif is_text %}text{% elif is_office %}office{% elif is_archive %}archive{% else %}other{% endif %}" data-inline-url="{{ inline_url }}">
+					<div class="btn-group btn-group-sm me-2 flex-wrap" role="group" aria-label="檢視控制">
+						<button type="button" class="btn btn-dark" data-act="fullscreen" title="全螢幕 / 離開 (F)"><span class="icon-svg" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 512 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M64 320H32c-17.7 0-32 14.3-32 32v96c0 35.3 28.7 64 64 64h96c17.7 0 32-14.3 32-32v-32H128c-35.3 0-64-28.7-64-64V320zm416-128h32c17.7 0 32-14.3 32-32V64c0-35.3-28.7-64-64-64h-96c-17.7 0-32 14.3-32 32v32h64c35.3 0 64 28.7 64 64v64zM160 32V0H32C14.3 0 0 14.3 0 32v128c0 17.7 14.3 32 32 32h32v-64c0-35.3 28.7-64 64-64h32zm192 448v32h128c17.7 0 32-14.3 32-32V352c0-17.7-14.3-32-32-32h-32v64c0 35.3-28.7 64-64 64h-32z"/></svg></span></button>
+						<button type="button" class="btn btn-dark d-none" data-act="zoom-out" title="縮小 (Ctrl -)">－</button>
+						<button type="button" class="btn btn-dark d-none" data-act="zoom-reset" title="重設縮放 (Ctrl 0)">100%</button>
+						<button type="button" class="btn btn-dark d-none" data-act="zoom-in" title="放大 (Ctrl +)">＋</button>
+						<button type="button" class="btn btn-dark d-none" data-act="wrap" title="切換自動換行">WRAP</button>
+						<button type="button" class="btn btn-dark d-none" data-act="lines" title="切換行號">#</button>
+						<button type="button" class="btn btn-dark d-none" data-act="copy" title="複製文字 (Ctrl C)">COPY</button>
+						<button type="button" class="btn btn-dark d-none" data-act="speed" title="播放速度">1x</button>
+					</div>
+				</div>
+				{% if is_image %}
+					<img src="{{ inline_url }}" alt="{{ original_filename }}" class="img-fluid">
+				{% elif is_pdf %}
+					{% if external_url %}
+						<iframe src="{{ external_url }}#toolbar=1&view=FitH" title="PDF Viewer" allow="fullscreen"></iframe>
+					{% else %}
+						<embed src="{{ inline_url }}#toolbar=1&view=FitH" type="application/pdf" />
+					{% endif %}
+				{% elif is_audio %}
+					<div class="text-center w-100">
+						<audio controls preload="metadata" style="width:100%">
+							<source src="{{ inline_url }}" type="{{ content_type or 'audio/mpeg' }}">
+							您的瀏覽器不支援音訊播放。
+						</audio>
+					</div>
+				{% elif is_video %}
+					<video controls preload="metadata" style="height:100%;max-height:100%;max-width:100%;background:#000;object-fit:contain" class="mx-auto">
+						<source src="{{ inline_url }}" type="{{ content_type or 'video/mp4' }}">
+						您的瀏覽器不支援影片播放。
+					</video>
+				{% elif is_text %}
+					<div id="text-preview" class="text-preview loading-hint" data-inline-url="{{ inline_url }}" data-filename="{{ original_filename }}" aria-label="文字檔預覽">載入中...</div>
+				{% elif is_office %}
+					<div class="w-100" style="height:100%;max-height:100%;overflow:auto">
+						<h6 class="text-info mb-2 d-flex align-items-center"><span class="icon-svg me-1" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 384 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M369.9 97.9L286.1 14C277.5 5.4 265.4 0 252.7 0H48C21.5 0 0 21.5 0 48v416c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V131.3c0-12.7-5.4-24.8-14.1-33.4zM256 51.9L332.1 128H256V51.9zM304 432H80c-8.8 0-16-7.2-16-16V96c0-8.8 7.2-16 16-16h112v104c0 13.3 10.7 24 24 24h104v208c0 8.8-7.2 16-16 16z"/></svg></span>Office 文件預覽</h6>
+						{% if office_text %}
+							<pre class="text-preview" style="height:100%;min-height:100%;white-space:pre-wrap">{{ office_text }}</pre>
+							<div class="small text-muted mt-2">（純文字擷取，格式及圖片可能遺失）</div>
+						{% elif office_viewer_url %}
+							<iframe src="{{ office_viewer_url }}" style="width:100%;height:100%;border:0;background:#000" title="Office Viewer"></iframe>
+							<div class="small text-muted mt-2">透過 Microsoft Office Online Viewer 顯示 (暫時性連結)。</div>
+						{% else %}
+							<div class="text-muted small">無法擷取或嵌入預覽，請下載檢視。</div>
+						{% endif %}
+					</div>
+				{% elif is_archive %}
+					<div class="w-100" style="height:100%;max-height:100%;overflow:auto">
+						<h6 class="text-info mb-2 d-flex align-items-center"><span class="icon-svg me-1" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 640 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M425.3 64L576 64c17.7 0 32 14.3 32 32v96H512V144 128H448v16 48H288V144 128H224v16 48H32V96c0-17.7 14.3-32 32-32H214.7L256 0h128l41.3 64zM32 224H224v32h64V224H448v32h64V224H608v96 64c0 17.7-14.3 32-32 32H416 352 288 224 64c-17.7 0-32-14.3-32-32V320 224z"/></svg></span>壓縮檔內容</h6>
+						{% if archive_error %}
+							<div class="alert alert-warning py-2 small"><i class="fas fa-exclamation-triangle me-1"></i>{{ archive_error }}</div>
+						{% elif archive_entries and archive_entries|length > 0 %}
+							<table class="table table-sm table-dark align-middle mb-0">
+								<thead class="small"><tr><th>檔名</th><th class="text-end">大小</th><th class="text-end">壓縮</th></tr></thead>
+								<tbody class="small">
+								{% for ent in archive_entries %}
+									<tr>
+										<td class="text-truncate" style="max-width:360px" title="{{ ent.filename }}">{{ ent.filename }}</td>
+										<td class="text-end">{% if ent.size %}{{ '%.1f KB' % (ent.size/1024) if ent.size < 1024*1024 else '%.2f MB' % (ent.size/1024/1024) }}{% endif %}</td>
+										<td class="text-end">{% if ent.compressed %}{{ '%.1f KB' % (ent.compressed/1024) if ent.compressed < 1024*1024 else '%.2f MB' % (ent.compressed/1024/1024) }}{% endif %}</td>
+									</tr>
+								{% endfor %}
+								</tbody>
+							</table>
+						{% else %}
+							<div class="text-muted small">(無法讀取內容或檔案為空)</div>
+						{% endif %}
+						<div class="mt-2 small text-muted">僅列前 200 筆項目以節省資源。</div>
+					</div>
+				{% else %}
+					<div class="text-center text-muted">
+						<p class="mb-2"><span class="icon-svg" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 384 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zM256 51.9L332.1 128H256V51.9z"/></svg></span></p>
+						<p class="mb-2">目前無法直接預覽此類型檔案。</p>
+						<p><a href="{{ url_for('download.download_file', file_id=file_id, dl=1) }}" class="btn btn-primary btn-sm d-inline-flex align-items-center"><span class="icon-svg me-1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 512 512" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M480 352h-96c-17.7 0-32 14.3-32 32v96H160v-96c0-17.7-14.3-32-32-32H32v128c0 17.7 14.3 32 32 32h384c17.7 0 32-14.3 32-32V352zM272 328.4l135-135c9.4-9.4 9.4-24.6 0-33.9l-22.6-22.6c-9.4-9.4-24.6-9.4-33.9 0L296 188.7V24c0-13.3-10.7-24-24-24h-32c-13.3 0-24 10.7-24 24v164.7l-54.5-54.5c-9.4-9.4-24.6-9.4-33.9 0L104 160.8c-9.4 9.4-9.4 24.6 0 34l135 135c9.5 9.4 24.7 9.4 33-.1z"/></svg></span>下載查看</a></p>
+					</div>
+				{% endif %}
+			</div>
+			{% if is_text %}<div class="mt-3 small text-muted">純文字檔案以 UTF-8 嘗試解碼。</div>{% endif %}
+		</div>
+		<aside class="info-panel" aria-label="檔案資訊">
+			<h6>檔案資訊</h6>
+			<ul class="meta-list">
+				<li><span class="meta-key">原始檔名</span><span class="text-truncate" style="max-width:150px" title="{{ original_filename }}">{{ original_filename }}</span></li>
+				{% if content_type %}<li><span class="meta-key">MIME</span><span>{{ content_type }}</span></li>{% endif %}
+				{% if file_size %}<li><span class="meta-key">大小</span><span>{{ '%.1f KB' % (file_size/1024) if file_size < 1024*1024 else '%.2f MB' % (file_size/1024/1024) }}</span></li>{% endif %}
+				{% if uploaded_at %}<li><span class="meta-key">上傳時間</span><span>{{ uploaded_at }}</span></li>{% endif %}
+				<li><span class="meta-key">儲存</span><span>{{ storage_mode|upper }}</span></li>
+				<li><span class="meta-key">類型</span><span>{% if is_image %}Image{% elif is_pdf %}PDF{% elif is_audio %}Audio{% elif is_video %}Video{% elif is_text %}Text{% elif is_office %}Office{% elif is_archive %}Archive{% else %}Other{% endif %}</span></li>
+			</ul>
+			<div class="divider-label"><span>快速操作</span></div>
+			<div class="quick-actions mb-2">
+				<a class="btn btn-sm btn-outline-primary d-flex align-items-center" target="_blank" href="{{ inline_url }}" rel="noopener">新分頁原始檔</a>
+				<a class="btn btn-sm btn-outline-success d-flex align-items-center" href="{{ url_for('download.download_file', file_id=file_id, dl=1) }}">下載檔案</a>
+				{% if external_url %}<a class="btn btn-sm btn-outline-info d-flex align-items-center" target="_blank" href="{{ external_url }}" rel="noopener">外部直連</a>{% endif %}
+			</div>
+			{% if is_archive %}
+				<div class="divider-label"><span>壓縮提示</span></div>
+				<p class="small text-muted mb-2">僅預覽清單，實際內容請下載完整查看。</p>
+			{% elif is_office and not office_text and not office_viewer_url %}
+				<p class="small text-muted">Office 預覽無法建立，請直接下載。</p>
+			{% endif %}
+		</aside>
+	</div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+	{{ super() }}
+	<!-- Prism.js for syntax highlighting of code files -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+	<script src="{{ url_for('static', filename='js/files/file_reader.js') }}"></script>
+{% endblock %}

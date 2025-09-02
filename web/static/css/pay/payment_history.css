@@ -1,0 +1,30 @@
+/* payment_history.html 專用 CSS */
+.container{max-width:1080px;margin:24px auto;padding:24px 26px 40px;background:#141414;border-radius:16px;color:#eee;}
+.ph-input{width:100%;background:#1e1e1e;border:1px solid #2d2d2d;color:#eee;padding:8px 10px;border-radius:8px;font-size:14px;}
+.ph-input:focus{outline:none;border-color:#3a3a3a;background:#232323;}
+.ph-btn{background:#00a389;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;font-size:14px;border:1px solid #00937c;transition:.15s;}
+.ph-btn:hover{background:#00b799;}
+.ph-btn.alt{background:#2d2d2d;border-color:#3a3a3a;color:#eee;}
+.ph-btn.alt:hover{background:#363636;}
+.ph-btn.small{padding:6px 12px;font-size:13px;}
+.ph-btn.disabled{opacity:.45;pointer-events:none;}
+.ph-table{width:100%;border-collapse:collapse;font-size:13px;}
+.ph-table thead th{position:sticky;top:0;background:#222;border-bottom:1px solid #2f2f2f;color:#bbb;padding:10px 10px;font-weight:600;text-align:left;}
+.ph-table tbody td{padding:8px 10px;border-bottom:1px solid #262626;vertical-align:middle;}
+.ph-table tbody tr:last-child td{border-bottom:none;}
+.chip{display:inline-block;padding:4px 8px;font-size:11px;font-weight:600;border-radius:16px;letter-spacing:.5px;text-transform:uppercase;}
+.chip.ok{background:#0d3d33;color:#00d8a5;}
+.chip.fail{background:#472024;color:#ff7676;}
+.chip.wait{background:#2d2d2d;color:#d5d5d5;}
+.chip.other{background:#333;color:#eee;}
+.lnk{color:#4fc3f7;text-decoration:none;}
+.lnk:hover{text-decoration:underline;}
+.act-btn{display:inline-block;background:#1f1f1f;color:#eee;padding:6px 10px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #2d2d2d;}
+.act-btn:hover{background:#272727;}
+@media (max-width:760px){
+	.ph-table thead{display:none;}
+	.ph-table tbody tr{display:block;border:1px solid #242424;border-radius:10px;margin:10px 8px;padding:8px 10px;background:#1c1c1c;}
+	.ph-table tbody td{display:flex;justify-content:space-between;border:none;padding:5px 4px;font-size:12.5px;}
+	.ph-table tbody td:before{content:attr(data-label);font-weight:600;color:#999;margin-right:8px;}
+	.ph-table tbody td:nth-child(1){font-size:13px;font-weight:600;}
+}

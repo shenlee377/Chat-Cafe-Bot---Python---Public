@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}舉報管理{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin/reports.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+    <h1><i class="fas fa-flag"></i> 舉報管理</h1>
+    
+    <div class="report-counter">
+        共有 <span class="highlight">{{ total_reports }}</span> 筆舉報，其中 <span class="highlight">{{ pending_reports }}</span> 筆待處理
+    </div>
+    
+    <div class="report-filters">
+        <div class="filter-group">
+            <label for="status-filter">狀態</label>
+            <select id="status-filter">
+                <option value="">所有狀態</option>
+                <option value="pending" {% if status == 'pending' %}selected{% endif %}>待處理</option>
+                <option value="resolved" {% if status == 'resolved' %}selected{% endif %}>已解決</option>
+                <option value="dismissed" {% if status == 'dismissed' %}selected{% endif %}>已駁回</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="type-filter">類型</label>
+            <select id="type-filter">
+                <option value="">所有類型</option>
+                <option value="harassment" {% if type == 'harassment' %}selected{% endif %}>騷擾</option>
+                <option value="spam" {% if type == 'spam' %}selected{% endif %}>垃圾訊息</option>
+                <option value="inappropriate" {% if type == 'inappropriate' %}selected{% endif %}>不當內容</option>
+                <option value="abuse" {% if type == 'abuse' %}selected{% endif %}>濫用</option>
+                <option value="other" {% if type == 'other' %}selected{% endif %}>其他</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="date-from">從</label>
+            <input type="date" id="date-from" value="{{ date_from }}">
+        </div>
+        
+        <div class="filter-group">
+            <label for="date-to">至</label>
+            <input type="date" id="date-to" value="{{ date_to }}">
+        </div>
+        
+        <div class="filter-group">
+            <label for="search-filter">搜尋</label>
+            <input type="text" id="search-filter" placeholder="使用者 ID 或內容..." value="{{ search }}">
+        </div>
+        
+        <div class="filter-actions">
+            <button id="apply-filters" class="filter-btn">套用篩選</button>
+            <button id="reset-filters" class="filter-btn reset-btn">重設</button>
+        </div>
+    </div>
+    
+    <table class="reports-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>被舉報者</th>
+                <th>舉報者</th>
+                <th>類型</th>
+                <th>時間</th>
+                <th>狀態</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+            <tr data-report-id="{{ report.id }}">
+                <td>#{{ report.id }}</td>
+                <td>{{ report.reported_user }}</td>
+                <td>{{ report.reporter }}</td>
+                <td>{{ report.type }}</td>
+                <td>{{ report.created_at }}</td>
+                <td>
+                    {% if report.status == 'pending' %}
+                    <span class="status-badge status-pending">待處理</span>
+                    {% elif report.status == 'resolved' %}
+                    <span class="status-badge status-resolved">已解決</span>
+                    {% elif report.status == 'dismissed' %}
+                    <span class="status-badge status-dismissed">已駁回</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="report-actions">
+                        <button class="action-btn view-btn" onclick="openReportModal('{{ report.id }}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        {% if report.status == 'pending' %}
+                        <button class="action-btn resolve-btn" onclick="resolveReport('{{ report.id }}')">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="action-btn dismiss-btn" onclick="dismissReport('{{ report.id }}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        {% endif %}
+                        <button class="action-btn delete-btn" onclick="confirmDeleteReport('{{ report.id }}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="pagination">
+        {% for i in range(1, pages + 1) %}
+        <div class="page-item {% if i == current_page %}active{% endif %}">
+            <a class="page-link" href="{{ url_for('admin_reports.admin_reports_page', page=i, status=status, type=type, from=date_from, to=date_to, search=search) }}">{{ i }}</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- 舉報詳細資訊模態框 -->
+<div id="reportDetailModal" class="report-detail-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">舉報詳情 #<span id="reportIdDisplay"></span></h3>
+            <button class="modal-close" onclick="closeReportModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="report-detail-item">
+                <div class="report-detail-label">被舉報者</div>
+                <div class="user-card">
+                    <img id="reportedUserAvatar" src="" alt="Avatar" class="user-avatar">
+                    <div class="user-info">
+                        <div id="reportedUserName" class="user-name"></div>
+                        <div id="reportedUserId" class="user-id"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="report-detail-item">
+                <div class="report-detail-label">舉報者</div>
+                <div class="user-card">
+                    <img id="reporterAvatar" src="" alt="Avatar" class="user-avatar">
+                    <div class="user-info">
+                        <div id="reporterName" class="user-name"></div>
+                        <div id="reporterId" class="user-id"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="report-detail-item">
+                <div class="report-detail-label">類型</div>
+                <div id="reportType" class="report-detail-value"></div>
+            </div>
+            
+            <div class="report-detail-item">
+                <div class="report-detail-label">狀態</div>
+                <div id="reportStatus" class="report-detail-value"></div>
+            </div>
+            
+            <div class="report-detail-item">
+                <div class="report-detail-label">舉報時間</div>
+                <div id="reportTime" class="report-detail-value"></div>
+            </div>
+            
+            <div class="report-detail-item">
+                <div class="report-detail-label">舉報內容</div>
+                <div id="reportContent" class="report-content"></div>
+            </div>
+            
+            <div class="report-detail-item">
+                <div class="report-detail-label">證據（如果有）</div>
+                <div id="reportEvidence" class="report-detail-value">
+                    <ul id="evidencesList" class="evidences-list"></ul>
+                    <div class="upload-box">
+                        <input type="file" id="evidenceFile" />
+                        <button class="modal-btn" style="background:#5865f2;color:#fff;" onclick="uploadEvidence()">上傳檔案</button>
+                        <div class="small-note">支援 50MB 以下檔案。上傳後自動附加。</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="actionReason" class="report-detail-item" style="display: none;">
+                <div class="report-detail-label">處理原因</div>
+                <textarea id="reasonInput" class="reason-input" placeholder="請輸入處理此舉報的原因..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div id="pendingActions" style="display: none;">
+                <button class="modal-btn resolve-modal-btn" onclick="resolveReportWithReason()">解決</button>
+                <button class="modal-btn dismiss-modal-btn" onclick="dismissReportWithReason()">駁回</button>
+            </div>
+            <button class="modal-btn delete-modal-btn" onclick="deleteReportFromModal()">刪除</button>
+            <button class="modal-btn cancel-modal-btn" onclick="closeReportModal()">關閉</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/admin/reports.js') }}"></script>
+{% endblock %}

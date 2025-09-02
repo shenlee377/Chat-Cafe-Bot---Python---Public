@@ -1,407 +1,172 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Discord 機器人儀表板</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-        header {
-            background-color: #20232a;
-            color: #61dafb;
-            padding: 15px 0;
-            text-align: center;
-            width: 100%;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-        }
-        .nav-links {
-            display: flex;
-            list-style: none;
-            flex-wrap: wrap;
-        }
-        .nav-links li {
-            margin: 0 10px;
-            flex: 1 1 auto;
-        }
-        .nav-links a {
-            color: #61dafb;
-            text-decoration: none;
-            display: block;
-            padding: 10px;
-        }
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            cursor: pointer;
-        }
-        .hamburger div {
-            width: 25px;
-            height: 3px;
-            background-color: #61dafb;
-            margin: 5px;
-        }
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                width: 100%;
-                position: absolute;
-                top: 60px;
-                left: 0;
-                background-color: #20232a;
-            }
-            .nav-links li {
-                text-align: center;
-                margin: 10px 0;
-            }
-            .hamburger {
-                display: flex;
-            }
-        }
-        main {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            padding: 20px;
-            width: 100%;
-            max-width: 1200px;
-            height: calc(100vh - 60px);
-            overflow: hidden;
-        }
-        h1, h2 {
-            color: #20232a;
-        }
-        .card {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-        .card:hover {
-            transform: translateY(-10px);
-        }
-        .discord-widget {
-            max-height: 100%;
-            overflow-y: auto;
-        }
-        .member {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .member img {
-            border-radius: 50%;
-            margin-right: 10px;
-        }
-        button {
-            background-color: #20232a;
-            color: #61dafb;
-            border: none;
-            padding: 10px 20px;
-            cursor: pointer;
-            border-radius: 5px;
-            margin-right: 10px;
-        }
-        button:hover {
-            background-color: #333;
-        }
-        textarea, pre {
-            width: 100%;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            padding: 10px;
-            box-sizing: border-box;
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        .links {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 20px;
-        }
-        .links a {
-            color: #20232a;
-            text-decoration: none;
-            margin: 5px 0;
-            font-size: 16px;
-        }
-    </style>
-</head>
-<body>
-    {% extends "base.html" %}
+{% extends "base.html" %}
 
-    {% block title %}Discord 機器人儀表板{% endblock %}
+{% block title %}首頁 - Discord Bot 管理系統{% endblock %}
 
-    {% block styles %}
-    <style>
-        main {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            padding: 20px;
-            width: 100%;
-            max-width: 1200px;
-            height: calc(100vh - 60px);
-            overflow: hidden;
-        }
-        .status, .logs, .reports {
-            background-color: #fff;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            max-width: 800px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-        header {
-            background-color: #20232a;
-            color: #61dafb;
-            padding: 15px 0;
-            text-align: center;
-            width: 100%;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-        }
-        .nav-links {
-            display: flex;
-            list-style: none;
-            flex-wrap: wrap;
-        }
-        .nav-links li {
-            margin: 0 10px;
-            flex: 1 1 auto;
-        }
-        .nav-links a {
-            color: #61dafb;
-            text-decoration: none;
-            display: block;
-            padding: 10px;
-        }
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            cursor: pointer;
-        }
-        .hamburger div {
-            width: 25px;
-            height: 3px;
-            background-color: #61dafb;
-            margin: 5px;
-        }
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-                flex-direction: column;
-                width: 100%;
-                position: absolute;
-                top: 60px;
-                left: 0;
-                background-color: #20232a;
-            }
-            .nav-links li {
-                text-align: center;
-                margin: 10px 0;
-            }
-            .hamburger {
-                display: flex;
-            }
-        }
-        main {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            padding: 20px;
-            width: 100%;
-            max-width: 1200px;
-            height: calc(100vh - 60px);
-            overflow: hidden;
-        }
-        h1, h2 {
-            color: #20232a;
-        }
-        .card {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-        .card:hover {
-            transform: translateY(-10px);
-        }
-        .discord-widget {
-            max-height: 100%;
-            overflow-y: auto;
-        }
-        .member {
-            display: flex;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .member img {
-            border-radius: 50%;
-            margin-right: 10px;
-        }
-        button {
-            background-color: #20232a;
-            color: #61dafb;
-            border: none;
-            padding: 10px 20px;
-            cursor: pointer;
-            border-radius: 5px;
-            margin-right: 10px;
-        }
-        button:hover {
-            background-color: #333;
-        }
-        textarea, pre {
-            width: 100%;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            padding: 10px;
-            box-sizing: border-box;
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        .links {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 20px;
-        }
-        .links a {
-            color: #20232a;
-            text-decoration: none;
-            margin: 5px 0;
-            font-size: 16px;
-        }
-    </style>
-    {% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+{% endblock %}
 
-    {% block content %}
-    <main>
-        <section class="card status">
-            <h2>機器人狀態</h2>
-            <p id="bot-status">載入中...</p>
-            <p id="bot-status-details">載入中...</p>
-        </section>
-        <section class="card links">
-            <h2>相關連結</h2>
-            <a href="https://www.coffeeshoptw.com/" target="_blank">咖啡廳官網</a>
-            <a href="https://discord.gg/liao-tian-noka-pei-ting-541557358048837654" target="_blank">咖啡廳官方Discord</a>
-            <a href="https://status.coffeeshoptw.com/" target="_blank">咖啡廳伺服器分析網站</a>
-        </section>
-        <section class="card discord-widget">
-            <h2>Discord Widget</h2>
-            <iframe src="https://discord.com/widget?id=541557358048837654&theme=dark" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
-        </section>
-    </main>
-    {% endblock %}
+{% block content %}
+<div class="container py-4">
+    {% if message %}
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+    
+    <div class="hero-section">
+        <h1 class="hero-title">歡迎使用 Discord Bot 管理系統</h1>
+        <p class="hero-description">
+            為您的 Discord 伺服器提供強大的管理工具，輕鬆管理成員、頻道和語音房間
+        </p>
+        {% if not session.user_id %}
+        <a href="{{ url_for('auth.login') }}" class="action-btn">
+            <i class="fas fa-sign-in-alt"></i> 立即登入
+        </a>
+        {% else %}
+        <a href="{{ url_for('admin_voiceroom.voice_rooms_page') }}" class="action-btn">
+            <i class="fas fa-microphone"></i> 管理語音房間
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="stats-container" id="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-value" id="members-count">
+                <div class="loading-spinner"></div>
+            </div>
+            <div class="stat-label">伺服器成員</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-microphone"></i>
+            </div>
+            <div class="stat-value" id="voice-rooms">
+                <div class="loading-spinner"></div>
+            </div>
+            <div class="stat-label">語音房間</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-comment-alt"></i>
+            </div>
+            <div class="stat-value" id="text-channels">
+                <div class="loading-spinner"></div>
+            </div>
+            <div class="stat-label">文字頻道</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-id-badge"></i>
+            </div>
+            <div class="stat-value" id="roles-count">
+                <div class="loading-spinner"></div>
+            </div>
+            <div class="stat-label">身分組</div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="features-section">
+                <h2 class="section-title">功能介紹</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <h3 class="feature-title">語音房間管理</h3>
+                        <p class="feature-description">
+                            創建和管理自定義語音房間，設置訪問權限，監控活動等。
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users-cog"></i>
+                        </div>
+                        <h3 class="feature-title">成員管理</h3>
+                        <p class="feature-description">
+                            查看成員資訊，管理權限，分配身分組等。
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="feature-title">伺服器安全</h3>
+                        <p class="feature-description">
+                            處理檢舉，審核內容，確保伺服器環境安全。
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="feature-title">數據統計</h3>
+                        <p class="feature-description">
+                            查看伺服器活躍度數據，成員增長趨勢等。
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <h3 class="feature-title">公告管理</h3>
+                        <p class="feature-description">
+                            發布和管理伺服器公告，設置自動推送等。
+                        </p>
+                    </div>
+                    
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h3 class="feature-title">機器人設定</h3>
+                        <p class="feature-description">
+                            調整機器人設置，添加自定義命令等。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="stat-card mb-4">
+                <div class="stat-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3 class="feature-title">機器人狀態</h3>
+                <div id="bot-status">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+            
+            <div class="recent-activities">
+                <h3 class="section-title">最近活動</h3>
+                <div id="recent-activities">
+                    <div class="text-center py-3">
+                        <div class="loading-spinner"></div>
+                        <p class="text-muted mt-2">加載中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
 
-    {% block scripts %}
-    <script>
-        function toggleMenu() {
-            const navLinks = document.querySelector('.nav-links');
-            navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
-        }
-
-        async function fetchBotStatus() {
-            const response = await fetch('/bot-status');
-            const status = await response.text();
-            document.getElementById('bot-status').innerText = status;
-        }
-
-        async function fetchBotStatusDetails() {
-            const response = await fetch('/bot-status-details');
-            const details = await response.json();
-            document.getElementById('bot-status-details').innerText = `狀態: ${details.status}, PID: ${details.pid || 'N/A'}`;
-        }
-
-        async function fetchLogOutput() {
-            const response = await fetch('/log-output');
-            const output = await response.text();
-            document.getElementById('log-output').value = output;
-        }
-
-        async function startBot() {
-            await fetch('/start-bot', { method: 'POST' });
-            fetchBotStatus();
-            fetchBotStatusDetails();
-            fetchLogOutput();
-        }
-
-        async function stopBot() {
-            await fetch('/stop-bot', { method: 'POST' });
-            fetchBotStatus();
-            fetchBotStatusDetails();
-            fetchLogOutput();
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchBotStatus();
-            fetchBotStatusDetails();
-            setInterval(fetchBotStatus, 5000); // Refresh bot status every 5 seconds
-            setInterval(fetchBotStatusDetails, 5000); // Refresh bot status details every 5 seconds
-        });
-    </script>
-    {% endblock %}
-</body>
-</html>
+{% block scripts %}
+    {{ super() }}
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% block title %}Spotify 控制台{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/Spotify/Spotify.css') }}?{{ CSS_VER }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/Spotify/Spotify_player.css') }}?{{ CSS_VER }}">
+<meta name="theme-color" content="#1db954">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spotify Panel">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+{% endblock %}
+{% block content %}
+<div class="spotify-root modern redesigned" data-target-user="{{ target_user or '' }}" data-is-owner="{{ '1' if is_owner else '0' }}">
+  <header class="sp-head container-fluid" aria-label="Spotify 面板抬頭">
+    <div class="sp-head-left d-flex align-items-center gap-3">
+      <div class="hero-avatar-wrapper flex-shrink-0" aria-hidden="true">
+        <img id="sp-hero-avatar" src="" alt="" class="hero-avatar d-none" loading="lazy">
+        <div class="hero-avatar placeholder" aria-hidden="true"><i class="fab fa-spotify"></i></div>
+      </div>
+      <div class="head-meta">
+        <div class="label text-success">Spotify 控制台</div>
+        <h1 class="title h3 mb-1">我的 Spotify</h1>
+        <div class="badges d-flex flex-wrap gap-2 small" aria-live="polite">
+          <span class="badge rounded-pill bg-secondary" id="sp-link-state">載入中...</span>
+          <span class="badge rounded-pill bg-dark border border-secondary text-muted" id="sp-product">-</span>
+          <span class="badge rounded-pill bg-info d-none" id="sp-viewonly-indicator" title="目前為唯讀分享檢視">唯讀</span>
+        </div>
+      </div>
+    </div>
+    <div class="sp-head-actions d-flex align-items-center gap-2">
+      <button class="btn btn-sm btn-success" id="sp-link-btn" style="display:none"><i class="fas fa-link"></i> 連結</button>
+      <button class="btn btn-sm btn-warning d-none" id="sp-reauth-btn" title="重新授權以取得播放狀態/控制權限"><i class="fas fa-shield"></i> 重新授權</button>
+  <button class="btn btn-sm btn-outline-light" id="sp-refresh-all" style="display:none" title="重新整理"><i class="fas fa-rotate"></i></button>
+  <button class="btn btn-sm btn-outline-secondary owner-only d-none" id="sp-reset-order" data-owner-required="true" title="重置卡片排序"><i class="fas fa-undo"></i></button>
+      <button class="btn btn-outline-light btn-sm d-none" id="sp-open-web" title="開啟 Spotify Web"><i class="fas fa-external-link-alt"></i></button>
+      <button class="btn btn-outline-secondary btn-sm owner-only d-none" id="sp-copy-share" data-owner-required="true" title="複製唯讀分享連結"><i class="fas fa-share-alt"></i></button>
+      <button class="btn btn-sm btn-primary owner-only d-none" id="sp-use-web-player" data-owner-required="true" title="切換到瀏覽器 Web 播放器"><i class="fas fa-broadcast-tower"></i> 使用本機 Web 播放器</button>
+  <button class="btn btn-sm btn-outline-info d-none" id="sp-ios-bgctl" title="iPhone PWA 背景控制（實驗性）"><i class="fas fa-mobile-alt"></i> 背景控制</button>
+    </div>
+  </header>
+
+  <div class="spotify-shell container-fluid">
+    <!-- Connection banner for offline/errors -->
+    <div id="sp-offline-banner" class="alert alert-warning d-none" role="status" aria-live="polite">
+      <i class="fas fa-plug"></i> 連線異常或離線，部分即時功能暫不可用。
+      <button id="sp-retry-btn" class="btn btn-sm btn-outline-dark ms-2" type="button" aria-label="重新嘗試">
+        <i class="fas fa-sync"></i> 重試
+      </button>
+    </div>
+    <!-- Enhanced responsive navigation tabs -->
+    <nav class="sp-mobile-tabs d-xl-none" role="navigation" aria-label="Spotify 區塊快速導覽">
+      <div class="tabs-scroll" role="tablist" aria-orientation="horizontal">
+        <button class="sp-nav-btn active" data-target="#sec-player" role="tab" aria-selected="true" aria-controls="sec-player" tabindex="0">
+          <i class="fas fa-music" aria-hidden="true"></i>
+          <span class="tab-label">播放</span>
+          <span class="sr-only">播放控制區</span>
+        </button>
+        <button class="sp-nav-btn" data-target="#sec-recent" role="tab" aria-selected="false" aria-controls="sec-recent" tabindex="-1">
+          <i class="fas fa-clock" aria-hidden="true"></i>
+          <span class="tab-label">最近</span>
+          <span class="sr-only">最近播放記錄</span>
+        </button>
+        <button class="sp-nav-btn" data-target="#sec-playlists" role="tab" aria-selected="false" aria-controls="sec-playlists" tabindex="-1">
+          <i class="fas fa-list" aria-hidden="true"></i>
+          <span class="tab-label">清單</span>
+          <span class="sr-only">播放清單</span>
+        </button>
+        <button class="sp-nav-btn" data-target="#sec-tracks" role="tab" aria-selected="false" aria-controls="sec-tracks" tabindex="-1">
+          <i class="fas fa-heart" aria-hidden="true"></i>
+          <span class="tab-label">收藏</span>
+          <span class="sr-only">收藏曲目</span>
+        </button>
+        <button class="sp-nav-btn" data-target="#sec-queue" role="tab" aria-selected="false" aria-controls="sec-queue" tabindex="-1">
+          <i class="fas fa-list-ul" aria-hidden="true"></i>
+          <span class="tab-label">佇列</span>
+          <span class="sr-only">播放佇列</span>
+        </button>
+        <button class="sp-nav-btn" data-target="#sec-search" role="tab" aria-selected="false" aria-controls="sec-search" tabindex="-1">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <span class="tab-label">搜尋</span>
+          <span class="sr-only">搜尋音樂</span>
+        </button>
+        <button class="sp-nav-btn" data-target="#sec-profile" role="tab" aria-selected="false" aria-controls="sec-profile" tabindex="-1">
+          <i class="fas fa-user" aria-hidden="true"></i>
+          <span class="tab-label">資訊</span>
+          <span class="sr-only">使用者資訊</span>
+        </button>
+        <button class="sp-nav-btn" data-target="#sec-party" role="tab" aria-selected="false" aria-controls="sec-party" tabindex="-1">
+          <i class="fas fa-users" aria-hidden="true"></i>
+          <span class="tab-label">一起聽</span>
+          <span class="sr-only">一起聽派對</span>
+        </button>
+      </div>
+      <!-- Navigation overflow indicators -->
+      <div class="nav-gradient nav-gradient-left" aria-hidden="true"></div>
+      <div class="nav-gradient nav-gradient-right" aria-hidden="true"></div>
+    </nav>
+    <main class="sp-main" id="sp-main" style="display:none">
+      <div id="sp-notice" class="alert alert-warning py-2 small" style="display:none" role="status" aria-live="polite"></div>
+    <div class="sp-layout sp-layout-modern">
+  <section class="sp-panel sp-card sp-section active" id="sec-player" data-sp-section="player" data-area="player" aria-labelledby="player-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="player-heading" class="h6 mb-0"><i class="fas fa-music text-success me-1"></i>播放狀態</h2>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-panel-action reload-btn" data-target="player-state" title="刷新"><i class="fas fa-sync"></i></button>
+            </div>
+          </header>
+      <div class="sp-panel-body player-hero" id="sp-player"><div class="text-muted">尚無資料</div></div>
+          <footer class="sp-panel-foot small">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <div class="ms-auto d-flex align-items-center gap-2 small" id="sp-player-extra">
+                <span id="sp-device-name" class="text-muted d-none"><i class="fas fa-headphones"></i> 裝置</span>
+                <span id="sp-live-indicator" class="live-dot d-none" title="即時更新中"></span>
+              </div>
+            </div>
+          </footer>
+        </section>
+
+  <section class="sp-panel sp-card sp-section" id="sec-profile" data-sp-section="profile" data-area="profile" aria-labelledby="profile-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="profile-heading" class="h6 mb-0"><i class="fas fa-user text-success me-1"></i>使用者資訊</h2>
+            <button class="btn btn-sm btn-panel-action reload-btn" data-target="profile" title="刷新"><i class="fas fa-sync"></i></button>
+          </header>
+          <div class="sp-panel-body" id="sp-profile"><div class="text-muted">載入中...</div></div>
+        </section>
+
+        <!-- 裝置清單移至展開播放器的「裝置」分頁，此區塊隱藏以避免重複顯示 -->
+  <section class="sp-panel sp-card sp-section d-none" id="sec-devices" data-sp-section="devices" data-area="devices" aria-labelledby="devices-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="devices-heading" class="h6 mb-0"><i class="fas fa-headphones text-success me-1"></i>裝置清單</h2>
+            <div class="btn-group btn-group-sm owner-only" data-owner-required="true">
+              <button class="btn btn-panel-action reload-btn" data-target="devices" title="刷新"><i class="fas fa-sync"></i></button>
+            </div>
+          </header>
+          <div class="sp-panel-body" id="sp-devices"><div class="text-muted">載入中...</div></div>
+        </section>
+
+  <section class="sp-panel sp-card sp-section" id="sec-recent" data-sp-section="recent" data-area="recent" aria-labelledby="recent-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="recent-heading" class="h6 mb-0"><i class="fas fa-clock text-success me-1"></i>最近播放</h2>
+            <button class="btn btn-sm btn-panel-action reload-btn" data-target="recent" title="刷新"><i class="fas fa-sync"></i></button>
+          </header>
+          <div class="sp-panel-body" id="sp-recent"><div class="text-muted">載入中...</div></div>
+        </section>
+
+  <section class="sp-panel sp-card sp-section" id="sec-playlists" data-sp-section="playlists" data-area="playlists" aria-labelledby="playlists-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="playlists-heading" class="h6 mb-0"><i class="fas fa-list text-success me-1"></i>播放清單</h2>
+            <button class="btn btn-sm btn-panel-action reload-btn" data-target="playlists" title="刷新"><i class="fas fa-sync"></i></button>
+          </header>
+          <div class="sp-panel-body" id="sp-playlists"><div class="text-muted">載入中...</div></div>
+        </section>
+
+  <section class="sp-panel sp-card sp-section" id="sec-tracks" data-sp-section="tracks" data-area="tracks" aria-labelledby="tracks-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="tracks-heading" class="h6 mb-0"><i class="fas fa-heart text-success me-1"></i>收藏曲目</h2>
+            <button class="btn btn-sm btn-panel-action reload-btn" data-target="tracks" title="刷新"><i class="fas fa-sync"></i></button>
+          </header>
+          <div class="sp-panel-body" id="sp-tracks"><div class="text-muted">載入中...</div></div>
+        </section>
+
+  <section class="sp-panel sp-card sp-section" id="sec-queue" data-sp-section="queue" data-area="queue" aria-labelledby="queue-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="queue-heading" class="h6 mb-0"><i class="fas fa-list-ul text-success me-1"></i>目前佇列</h2>
+            <div class="d-flex align-items-center gap-2 owner-only" data-owner-required="true">
+              <input type="text" class="form-control form-control-sm" id="sp-queue-input" placeholder="貼上 Spotify URI 或網址" aria-label="加入佇列輸入框">
+              <button class="btn btn-sm btn-success" id="sp-queue-add"><i class="fas fa-plus"></i> 加入</button>
+              <button class="btn btn-sm btn-panel-action reload-btn" data-target="queue" title="刷新"><i class="fas fa-sync"></i></button>
+            </div>
+          </header>
+          <div class="sp-panel-body" id="sp-queue"><div class="text-muted">載入中...</div></div>
+        </section>
+
+  <!-- 歌詞區改由底部迷你播放器與展開播放器承載 -->
+
+  <section class="sp-panel sp-card sp-section" id="sec-search" data-sp-section="search" data-area="search" aria-labelledby="search-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="search-heading" class="h6 mb-0"><i class="fas fa-search text-success me-1"></i>搜尋</h2>
+            <div class="small text-muted">從 Spotify 搜尋，擁有者可將曲目加入佇列</div>
+          </header>
+          <div class="sp-panel-body">
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-12 col-md-8">
+                <input type="text" id="sp-search-input" class="form-control" placeholder="輸入歌名、藝人或專輯" aria-label="搜尋輸入框">
+              </div>
+              <div class="col-12 col-md-4 d-flex gap-2 flex-wrap small" role="group" aria-label="搜尋類型">
+                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="sp-type-track" checked><label class="form-check-label" for="sp-type-track">曲目</label></div>
+                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="sp-type-artist" checked><label class="form-check-label" for="sp-type-artist">藝人</label></div>
+                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" id="sp-type-album" checked><label class="form-check-label" for="sp-type-album">專輯</label></div>
+              </div>
+            </div>
+            <div id="sp-search-results" class="sp-search-results small text-muted">輸入關鍵字開始搜尋</div>
+          </div>
+        </section>
+
+  <section class="sp-panel sp-card sp-section" id="sec-party" data-sp-section="party" data-area="party" aria-labelledby="party-heading">
+          <header class="sp-panel-head d-flex align-items-center justify-content-between">
+            <h2 id="party-heading" class="h6 mb-0"><i class="fas fa-users text-success me-1"></i>一起聽狀態</h2>
+            <button class="btn btn-sm btn-panel-action" id="sp-party-refresh" title="刷新"><i class="fas fa-sync"></i></button>
+          </header>
+          <div class="sp-panel-body" id="sp-party"><div class="text-muted">尚未加入任何一起聽派對。</div></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<!-- Toast container for non-intrusive notifications -->
+<div id="sp-toast-container" class="position-fixed" style="right:16px; bottom:16px; z-index:1080; pointer-events:none;"></div>
+<!-- Screen reader live region for dynamic updates -->
+<div id="sr-live" class="visually-hidden" aria-live="polite" aria-atomic="false"></div>
+{% include 'Spotify/Spotify_player.html' %}
+{% endblock %}
+{% block scripts %}
+<script id="sp-initial" type="application/json">{{ (initial or {}) | tojson | safe }}</script>
+<script src="{{ url_for('static', filename='js/Spotify/Spotify.js') }}?{{ JS_VER }}" defer></script>
+<script src="{{ url_for('static', filename='js/Spotify/Spotify_player.js') }}?{{ JS_VER }}" defer></script>
+{% endblock %}

@@ -1,0 +1,726 @@
+/**
+ * 筆記系統編輯器樣式
+ */
+
+/* 編輯器容器 */
+.editor-container {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #444;
+    border-radius: 5px;
+    background-color: #222;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+/* 編輯器標籤頁樣式 */
+.editor-tabs {
+    display: flex;
+    background-color: #333;
+    border-bottom: 1px solid #444;
+}
+
+.editor-tab {
+    padding: 10px 15px;
+    color: #ccc;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.editor-tab.active {
+    color: white;
+    background-color: #444;
+    border-bottom: 2px solid #0d6efd;
+}
+
+.editor-tab:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* 編輯器內容區域 */
+.editor-pane {
+    display: none;
+    padding: 10px;
+}
+
+.editor-pane.active {
+    display: block;
+}
+
+/* 編輯器工具欄 */
+.editor-toolbar {
+    background-color: #333;
+    border-bottom: 1px solid #444;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* 編輯器切換按鈕 */
+.editor-mode-switch {
+    background-color: #444;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+/* 編輯區域 */
+.editor-textarea {
+    width: 100%;
+    min-height: 300px;
+    padding: 15px;
+    background-color: #222;
+    color: #eee;
+    border: none;
+    resize: vertical;
+    font-family: 'Consolas', 'Monaco', monospace;
+    line-height: 1.5;
+}
+
+.editor-textarea:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* 編輯器底部說明 */
+.editor-help {
+    background-color: #333;
+    padding: 8px 15px;
+    color: #aaa;
+    font-size: 0.85em;
+    border-top: 1px solid #444;
+}
+
+/* Markdown 編輯器樣式 */
+#markdown-editor {
+    width: 100%;
+    min-height: 400px;
+    padding: 15px;
+    background-color: #2a2a2a;
+    color: #eee;
+    border: none;
+    resize: vertical;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Markdown 預覽樣式 */
+#markdown-preview {
+    width: 100%;
+    min-height: 400px;
+    padding: 15px;
+    background-color: #2a2a2a;
+    color: #eee;
+    border-left: 1px solid #444;
+    overflow: auto;
+}
+
+/* Markdown 預覽區 */
+.markdown-preview {
+    background-color: #282828;
+    border: 1px solid #444;
+    border-radius: 5px;
+    padding: 20px;
+    margin-top: 15px;
+    overflow: auto;
+    min-height: 300px;
+    max-height: 700px;
+    line-height: 1.6;
+}
+
+/* Enhanced code block styling for Prism integration */
+.note-content pre[class*="language-"],
+#markdown-preview pre[class*="language-"],
+#markdown-render pre[class*="language-"],
+.note-content pre,
+#markdown-preview pre,
+#markdown-render pre {
+    background: #2d2d2d !important;
+    border: 1px solid #444;
+    border-radius: 8px;
+    margin: 16px 0;
+    padding: 1rem;
+    overflow-x: auto;
+    position: relative;
+    /* Ensure copy button has space */
+    padding-top: 2.5rem;
+}
+
+.note-content code[class*="language-"],
+#markdown-preview code[class*="language-"],
+#markdown-render code[class*="language-"] {
+    background: transparent !important;
+    color: #f8f8f2;
+    font-family: 'Consolas', 'Monaco', 'Menlo', monospace;
+    font-size: 0.9em;
+    line-height: 1.5;
+}
+
+/* Inline code styling */
+.note-content code:not([class*="language-"]),
+#markdown-preview code:not([class*="language-"]),
+#markdown-render code:not([class*="language-"]) {
+    background: #3a3a3a !important;
+    color: #e6db74;
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Monaco', 'Menlo', monospace;
+    font-size: 0.9em;
+}
+
+/* Prism toolbar styling for copy buttons */
+.note-content .toolbar,
+#markdown-preview .toolbar,
+#markdown-render .toolbar {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 10;
+}
+
+.note-content .toolbar .copy-btn,
+#markdown-preview .toolbar .copy-btn,
+#markdown-render .toolbar .copy-btn,
+.note-content .manual-copy-btn,
+#markdown-preview .manual-copy-btn,
+#markdown-render .manual-copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.note-content .toolbar .copy-btn:hover,
+#markdown-preview .toolbar .copy-btn:hover,
+#markdown-render .toolbar .copy-btn:hover,
+.note-content .manual-copy-btn:hover,
+#markdown-preview .manual-copy-btn:hover,
+#markdown-render .manual-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Success state for copy button */
+.note-content .toolbar .copy-btn.success,
+#markdown-preview .toolbar .copy-btn.success,
+#markdown-render .toolbar .copy-btn.success {
+    background: rgba(34, 197, 94, 0.2);
+    border-color: rgba(34, 197, 94, 0.4);
+    color: #22c55e;
+}
+
+/* Line numbers styling */
+.note-content .line-numbers .line-numbers-rows,
+#markdown-preview .line-numbers .line-numbers-rows,
+#markdown-render .line-numbers .line-numbers-rows {
+    border-right: 1px solid #4a4a4a;
+    margin-right: 1rem;
+    padding-right: 0.5rem;
+    color: #6a6a6a;
+}
+
+/* Language badge (optional enhancement) */
+.note-content pre[class*="language-"]:before,
+#markdown-preview pre[class*="language-"]:before,
+#markdown-render pre[class*="language-"]:before {
+    content: attr(data-language);
+    position: absolute;
+    top: 0.5rem;
+    left: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    color: #aaa;
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+}
+
+/* Hide language badge when copy button is present */
+.note-content pre[class*="language-"] .toolbar + *:before,
+#markdown-preview pre[class*="language-"] .toolbar + *:before,
+#markdown-render pre[class*="language-"] .toolbar + *:before {
+    display: none;
+}
+
+/* Improved table styling for markdown */
+.note-content table,
+#markdown-preview table,
+#markdown-render table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 15px 0;
+    background: #2a2a2a;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.note-content th, 
+.note-content td,
+#markdown-preview th,
+#markdown-preview td,
+#markdown-render th,
+#markdown-render td {
+    border: 1px solid #444;
+    padding: 12px 16px;
+    text-align: left;
+}
+
+.note-content th,
+#markdown-preview th,
+#markdown-render th {
+    background-color: #333;
+    font-weight: 600;
+    color: #fff;
+}
+
+.note-content td,
+#markdown-preview td,
+#markdown-render td {
+    background-color: #2a2a2a;
+}
+
+/* Enhanced blockquote styling */
+.note-content blockquote,
+#markdown-preview blockquote,
+#markdown-render blockquote {
+    border-left: 4px solid #666;
+    padding-left: 15px;
+    margin-left: 0;
+    color: #bbb;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 12px 15px;
+    border-radius: 0 4px 4px 0;
+    font-style: italic;
+}
+
+/* Markdown 預覽的各種元素樣式 */
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3 {
+    margin-top: 20px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #444;
+    padding-bottom: 5px;
+}
+
+.markdown-preview h1 {
+    font-size: 28px;
+}
+
+.markdown-preview h2 {
+    font-size: 24px;
+}
+
+.markdown-preview h3 {
+    font-size: 20px;
+}
+
+.markdown-preview p {
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.markdown-preview ul,
+.markdown-preview ol {
+    margin-bottom: 16px;
+    padding-left: 24px;
+}
+
+.markdown-preview li {
+    margin-bottom: 4px;
+}
+
+.markdown-preview blockquote {
+    border-left: 4px solid #555;
+    padding: 0 15px;
+    margin: 15px 0;
+    color: #aaa;
+}
+
+.markdown-preview code {
+    font-family: 'Consolas', 'Monaco', monospace;
+    background-color: #333;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+.markdown-preview pre {
+    background-color: #2a2a2a;
+    border-radius: 3px;
+    padding: 10px;
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
+.markdown-preview pre code {
+    background-color: transparent;
+    padding: 0;
+}
+
+/* Enhanced pre/code blocks for Prism integration */
+.markdown-preview pre[class*="language-"] {
+    background: #2d2d2d !important;
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 1rem !important;
+    position: relative;
+}
+
+.markdown-preview pre[class*="language-"] code {
+    background: transparent !important;
+    color: #f8f8f2;
+    font-family: 'Consolas', 'Monaco', 'Menlo', monospace;
+    font-size: 0.9em;
+    line-height: 1.5;
+    padding: 0 !important;
+}
+
+.markdown-preview table {
+    border-collapse: collapse;
+    margin: 15px 0;
+    width: 100%;
+}
+
+.markdown-preview th,
+.markdown-preview td {
+    border: 1px solid #444;
+    padding: 8px;
+}
+
+.markdown-preview th {
+    background-color: #333;
+    font-weight: bold;
+}
+
+.markdown-preview img {
+    max-width: 100%;
+    border-radius: 5px;
+}
+
+/* Markdown 工具欄 */
+.markdown-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 5px;
+    background-color: #333;
+    border-bottom: 1px solid #444;
+}
+
+.markdown-toolbar button {
+    width: 32px;
+    height: 32px;
+    margin: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #444;
+    color: #eee;
+    border: 1px solid #555;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.markdown-toolbar button:hover {
+    background-color: #555;
+}
+
+/* 全屏預覽模式 */
+.preview-fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    background-color: rgba(0, 0, 0, 0.9);
+    padding: 2rem;
+    overflow: auto;
+}
+
+/* TinyMCE 樣式覆蓋 */
+.tox-tinymce {
+    border: none !important;
+    min-height: 400px !important;
+}
+
+.tox .tox-toolbar__group {
+    border-right: 1px solid #444 !important;
+}
+
+.tox .tox-tbtn {
+    color: #eee !important;
+}
+
+.tox .tox-tbtn svg {
+    fill: #000000 !important;
+}
+
+.tox .tox-statusbar {
+    border-top: 1px solid #444 !important;
+}
+
+/* TinyMCE 預覽窗口樣式 */
+.mce-preview-object {
+    border: 1px solid #444;
+    border-radius: 5px;
+    min-height: 500px; /* 確保窗口高度至少有500px */
+    width: 100vw; /* 占滿窗口寬度 */
+    overflow: auto; /* 添加滾動條以處理超出內容 */
+    box-sizing: border-box; /* 確保邊框和內距不影響尺寸 */
+}
+
+/* 修正編輯器佈局 */
+.editor-split-view {
+    display: flex;
+}
+
+.editor-split-view > div {
+    flex: 1;
+}
+
+/* 任務列表樣式 */
+.task-list-item {
+    list-style-type: none;
+    margin-left: -20px;
+}
+
+.task-list-item input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+/* 響應式設計 */
+@media (max-width: 768px) {
+    .markdown-toolbar {
+        flex-wrap: wrap;
+    }
+    
+    .markdown-toolbar button {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8em;
+    }
+}
+/* === 新版 Create/Edit 筆記頁共用：TinyMCE 輕量回退樣式 === */
+.lw-toolbar{background:#222;border-bottom:1px solid #333;display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+.lw-toolbar button{border:1px solid #444;background:#2d2d2d;color:#ddd;padding:4px 8px;font-size:.75rem;border-radius:4px;cursor:pointer}
+.lw-toolbar button:hover{background:#3a3a3a}
+.lw-editor-area{min-height:420px;padding:12px;outline:none;background:#1e1e1e;color:#eee;overflow:auto}
+.lw-editor-area pre{background:#272727;padding:8px;border-radius:4px}
+.lw-editor-area blockquote{border-left:4px solid #555;padding-left:8px;color:#bbb;margin:4px 0}
+.tiny-fallback-msg{font-size:.85rem;color:#ffb3b3;}
+.lw-editor-area a{color:#5ab3ff;text-decoration:underline}
+.lw-editor-area table{border-collapse:collapse;width:100%;}
+.lw-editor-area table, .lw-editor-area th, .lw-editor-area td{border:1px solid #444;padding:4px}
+
+/* ================= CKEditor 深色主題覆蓋 ================= */
+/* 工具列與外層 */
+.ck.ck-toolbar, .ck.ck-editor__top .ck-sticky-panel .ck-toolbar { background:#2a2a2a !important; border:1px solid #444 !important; }
+.ck.ck-toolbar .ck-button { color:#ddd !important; }
+.ck.ck-toolbar .ck-button.ck-on, .ck.ck-toolbar .ck-button:hover { background:#3a3a3a !important; color:#fff !important; }
+.ck.ck-toolbar .ck-toolbar__separator { background:#444 !important; }
+
+/* 編輯區 */
+.ck-editor__editable, .ck-content { background:#1e1e1e !important; color:#eee !important; border:1px solid #444 !important; }
+.ck-content p { line-height:1.6; }
+.ck-content a { color:#5ab3ff; text-decoration:underline; }
+.ck-content blockquote { border-left:4px solid #555; margin:8px 0 8px 0; padding:4px 12px; color:#bbb; background:#262626; }
+.ck-content pre { background:#272727; color:#eee; border-radius:4px; padding:10px 12px; font-family:Consolas,Monaco,monospace; overflow:auto; }
+.ck-content code:not(pre code) { background:#333; padding:2px 5px; border-radius:3px; font-family:Consolas,Monaco,monospace; }
+.ck-content table { border-collapse:collapse; width:100%; background:#242424; }
+.ck-content th, .ck-content td { border:1px solid #444; padding:6px 8px; }
+.ck-content th { background:#303030; }
+.ck-content hr { border:none; border-top:1px solid #444; margin:18px 0; }
+.ck-content img { max-width:100%; border-radius:4px; }
+.ck-content ul, .ck-content ol { padding-left:26px; }
+.ck-content li { margin:4px 0; }
+.ck-content h1, .ck-content h2, .ck-content h3, .ck-content h4, .ck-content h5 { font-weight:600; margin-top:22px; margin-bottom:10px; line-height:1.25; }
+.ck-content h1 { font-size:1.9rem; border-bottom:1px solid #444; padding-bottom:6px; }
+.ck-content h2 { font-size:1.6rem; border-bottom:1px solid #333; padding-bottom:4px; }
+.ck-content h3 { font-size:1.35rem; }
+
+/* 佔位文字顏色 */
+.ck-editor__editable[data-placeholder]::before { color:#666 !important; }
+
+/* 選取、焦點與邊框 */
+.ck-editor__editable:not(.ck-editor__nested-editable).ck-focused { outline:none !important; box-shadow:0 0 0 2px rgba(0,123,255,.35); border-color:#0d6efd !important; }
+
+/* 下拉、面板、氣泡 */
+.ck.ck-list__item, .ck.ck-dropdown__panel, .ck.ck-balloon-panel, .ck.ck-splitbutton, .ck.ck-toolbar__grouped-dropdown { background:#2b2b2b !important; color:#ddd !important; border-color:#444 !important; }
+.ck.ck-list__item .ck-button { color:#ccc !important; }
+.ck.ck-list__item .ck-button.ck-on, .ck.ck-list__item .ck-button:hover { background:#3a3a3a !important; color:#fff !important; }
+
+/* 提示泡泡箭頭顏色調整 */
+.ck.ck-balloon-panel::after, .ck.ck-balloon-panel::before { background:#2b2b2b !important; }
+
+/* 拖曳 / 分隔線 handle */
+.ck.ck-widget__selection-handle { background:#0d6efd !important; border:1px solid #fff !important; }
+
+/* 代辦清單 checkbox 與任務列表對齊 */
+.ck-content .todo-list { list-style:none; padding-left:0; }
+.ck-content .todo-list li { display:flex; align-items:flex-start; gap:8px; }
+.ck-content .todo-list li input[type=checkbox] { margin-top:4px; }
+
+/* 讓 code block 在深色背景上有細邊框 */
+.ck-content pre { border:1px solid #333; }
+
+/* Scrollbar (僅支援 WebKit / Chromium) */
+.ck-content::-webkit-scrollbar { width:10px; }
+.ck-content::-webkit-scrollbar-track { background:#1a1a1a; }
+.ck-content::-webkit-scrollbar-thumb { background:#444; border-radius:5px; }
+.ck-content::-webkit-scrollbar-thumb:hover { background:#555; }
+
+/* 內嵌 media wrapper 背景 */
+.ck-content .media { background:#202020; border:1px solid #333; padding:6px; border-radius:4px; }
+
+/* 文字標註 highlight 顏色微調 (使用內建 highlight plugin 顏色 token) */
+span.marker-yellow { background:#665500 !important; }
+span.marker-green { background:#1d4d1d !important; }
+span.marker-pink { background:#66334d !important; }
+
+/* ================= TipTap Dark Theme Overrides ================= */
+.tiptap-toolbar{background:#2a2a2a;border:1px solid #444;border-radius:4px 4px 0 0;display:flex;flex-wrap:wrap;padding:4px;gap:4px;position:relative}
+.tiptap-toolbar:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(60,60,60,.65),rgba(30,30,30,.65));pointer-events:none;border-radius:4px 4px 0 0}
+.tiptap-toolbar .tt-btn-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px;z-index:1}
+.tiptap-toolbar button{background:linear-gradient(180deg,#3a3a3a,#2d2d2d);border:1px solid #565656;color:#ddd;padding:4px 7px;font-size:.7rem;border-radius:5px;cursor:pointer;min-width:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.4);transition:.15s all}
+.tiptap-toolbar button:hover{background:linear-gradient(180deg,#494949,#353535);color:#fff;border-color:#6c6c6c}
+.tiptap-toolbar button.active{background:linear-gradient(180deg,#0d6efd,#094aab);color:#fff;border-color:#0d6efd;box-shadow:0 0 0 1px rgba(13,110,253,.4),0 2px 4px rgba(0,0,0,.5)}
+.tiptap-toolbar button:active{transform:translateY(1px)}
+.tiptap-toolbar .sep{width:1px;height:22px;background:linear-gradient(#555,#222);margin:0 3px;align-self:center}
+.tiptap-toolbar .status{font-size:.65rem;color:#aaa;letter-spacing:.5px;margin-left:6px;white-space:nowrap}
+.tiptap-toolbar .color-palette{position:absolute;top:100%;left:0;margin-top:4px;background:#1f1f1f;border:1px solid #444;padding:6px 8px;border-radius:6px;display:grid;grid-template-columns:repeat(8,18px);gap:6px;box-shadow:0 4px 16px -2px rgba(0,0,0,.6);z-index:20}
+.tiptap-toolbar .color-palette button{width:18px;height:18px;padding:0;border:1px solid #666;border-radius:4px;box-shadow:none;background:var(--c);cursor:pointer}
+.tiptap-toolbar .color-palette button:hover{border-color:#fff}
+.tiptap-toolbar .color-palette .palette-clear{grid-column:span 4;font-size:.55rem;color:#ccc;background:#333 !important;border:1px dashed #555}
+.tiptap-toolbar .color-palette .palette-close{grid-column:span 4;font-size:.55rem;color:#ccc;background:#333 !important;border:1px dashed #555}
+.tiptap-editor-area{background:#1e1e1e;color:#eee;border:1px solid #444;border-top:none;min-height:420px;padding:12px;overflow:auto;font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.55}
+.tiptap-editor-area h2{font-size:1.4rem;margin-top:1.6em;border-bottom:1px solid #333;padding-bottom:4px}
+.tiptap-editor-area h3{font-size:1.2rem;margin-top:1.4em}
+.tiptap-editor-area code{background:#272727;padding:2px 4px;border-radius:3px;font-family:Consolas,Monaco,monospace;font-size:.85em}
+.tiptap-editor-area pre{background:#272727;color:#eee;padding:10px 12px;border-radius:4px;overflow:auto;font-family:Consolas,Monaco,monospace;font-size:.85em;position:relative}
+.tiptap-editor-area blockquote{border-left:4px solid #555;margin:8px 0;padding:6px 12px;background:#262626;color:#bbb}
+.tiptap-editor-area a{color:#5ab3ff;text-decoration:underline}
+.tiptap-editor-area table{border-collapse:collapse;width:100%;background:#242424;margin:12px 0}
+.tiptap-editor-area th,.tiptap-editor-area td{border:1px solid #444;padding:6px 8px}
+.tiptap-editor-area th{background:#303030}
+.tiptap-editor-area img{max-width:100%;border-radius:4px}
+.tiptap-editor-area ul,.tiptap-editor-area ol{padding-left:26px}
+.tiptap-editor-area li{margin:4px 0}
+.tiptap-editor-area hr{border:none;border-top:1px solid #444;margin:18px 0}
+.tiptap-editor-area mark{background:#665500;color:#fff;padding:0 2px;border-radius:2px}
+.tiptap-editor-area .task-list-item{list-style:none;display:flex;align-items:flex-start;gap:8px}
+.tiptap-editor-area .task-list-item input{margin-top:4px}
+.tiptap-fullscreen{position:fixed !important;inset:0 !important;z-index:1080 !important;background:#111;padding:10px 10px 30px;display:flex;flex-direction:column}
+.tiptap-fullscreen .tiptap-editor-area{flex:1;min-height:unset}
+body.tiptap-no-scroll{overflow:hidden;touch-action:none;}
+.tiptap-find-panel{background:#222;border:1px solid #444;padding:8px;border-radius:4px;margin-top:4px;max-width:260px}
+.tiptap-find-panel input{background:#1c1c1c;color:#eee;border:1px solid #444}
+.tiptap-find-panel button{font-size:.7rem}
+.tiptap-slash-menu{position:absolute;background:#1e1e1e;border:1px solid #444;border-radius:8px;min-width:220px;padding:6px 0;box-shadow:0 8px 24px -4px rgba(0,0,0,.65);z-index:50}
+.tiptap-slash-menu.hidden{display:none}
+.tiptap-slash-menu-item{display:flex;align-items:center;padding:6px 12px;font-size:.75rem;gap:8px;color:#ccc;cursor:pointer;transition:.1s background,color}
+.tiptap-slash-menu-item:hover,.tiptap-slash-menu-item.active{background:#2d2d2d;color:#fff}
+.tiptap-slash-menu-item i{width:16px;text-align:center;color:#0d6efd}
+.tiptap-bubble-menu{position:absolute;background:rgba(30,30,30,.95);backdrop-filter:blur(4px);border:1px solid #444;padding:4px 6px;border-radius:6px;display:flex;gap:4px;z-index:60;box-shadow:0 4px 14px -2px rgba(0,0,0,.6)}
+.tiptap-bubble-menu button{background:#333;border:1px solid #555;color:#ccc;padding:4px 6px;font-size:.65rem;border-radius:4px;cursor:pointer;min-width:auto}
+.tiptap-bubble-menu button.active{background:#0d6efd;border-color:#0d6efd;color:#fff}
+.tiptap-floating-menu{position:absolute;background:#222;border:1px solid #444;padding:4px 6px;border-radius:6px;display:flex;gap:4px;z-index:55;box-shadow:0 4px 14px -2px rgba(0,0,0,.55)}
+.tiptap-floating-menu button{background:#333;border:1px solid #555;color:#ccc;padding:4px 6px;font-size:.6rem;border-radius:4px}
+.tiptap-floating-menu button:hover{background:#444}
+/* smooth fullscreen */
+.tiptap-fullscreen{animation:tt-fade-in .18s ease}
+@keyframes tt-fade-in{from{opacity:0;transform:scale(.99);}to{opacity:1;transform:scale(1);}}
+
+/* ================= TipTap Frosted Glass (毛玻璃) Enhancement ================= */
+/* Word 2022-like translucent UI: apply blur + transparency while keeping dark theme readability */
+/* Base toolbar glass */
+.tiptap-theme-glass .tiptap-toolbar{
+    background:rgba(42,42,42,.55) !important;
+    backdrop-filter:blur(14px) saturate(1.45);
+    -webkit-backdrop-filter:blur(14px) saturate(1.45);
+    border:1px solid rgba(255,255,255,.08) !important;
+    box-shadow:0 6px 18px -6px rgba(0,0,0,.55),0 2px 4px -1px rgba(0,0,0,.6);
+}
+.tiptap-theme-glass .tiptap-toolbar:before{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02)) !important;mix-blend-mode:overlay;}
+
+/* Buttons subtle glass hover */
+.tiptap-theme-glass .tiptap-toolbar button{background:linear-gradient(180deg,rgba(90,90,90,.35),rgba(50,50,50,.35)) !important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.12) !important;box-shadow:0 1px 2px rgba(0,0,0,.45);} 
+.tiptap-theme-glass .tiptap-toolbar button:hover{background:linear-gradient(180deg,rgba(120,120,120,.45),rgba(60,60,60,.45)) !important;border-color:rgba(255,255,255,.25) !important;}
+.tiptap-theme-glass .tiptap-toolbar button.active{background:linear-gradient(180deg,rgba(13,110,253,.75),rgba(9,74,171,.75)) !important;border-color:rgba(13,110,253,.9) !important;}
+
+/* Glass for palettes / menus */
+.tiptap-theme-glass .tiptap-toolbar .color-palette,
+.tiptap-theme-glass .tiptap-find-panel,
+.tiptap-theme-glass .tiptap-slash-menu,
+.tiptap-theme-glass .tiptap-floating-menu,
+.tiptap-theme-glass .tiptap-bubble-menu{
+    background:rgba(34,34,34,.58) !important;
+    backdrop-filter:blur(16px) saturate(1.55);
+    -webkit-backdrop-filter:blur(16px) saturate(1.55);
+    border:1px solid rgba(255,255,255,.09) !important;
+}
+.tiptap-slash-menu-item{background:transparent}
+.tiptap-theme-glass .tiptap-slash-menu-item:hover,.tiptap-theme-glass .tiptap-slash-menu-item.active{background:rgba(80,80,80,.35) !important;}
+
+/* Editor area slight inset look (keep solid for readability, add subtle inner shadow) */
+.tiptap-theme-glass .tiptap-editor-area{box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 0 1px rgba(255,255,255,.03);background:linear-gradient(145deg,#1b1b1b,#1f1f1f);} 
+
+/* Fullscreen: deepen background but keep glass toolbar */
+.tiptap-theme-glass .tiptap-fullscreen{background:radial-gradient(circle at 30% 20%,#141414,#0d0d0d 55%) !important;}
+
+/* Fallback for browsers without backdrop-filter */
+@supports not ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+    .tiptap-theme-glass .tiptap-toolbar,.tiptap-theme-glass .tiptap-toolbar .color-palette,.tiptap-theme-glass .tiptap-find-panel,.tiptap-theme-glass .tiptap-slash-menu,.tiptap-theme-glass .tiptap-floating-menu,.tiptap-theme-glass .tiptap-bubble-menu{background:#2a2a2a !important;}
+}
+
+/* ================= Quill Overrides (using existing glass theme token) ================= */
+.quill-wrapper{background:#1b1b1b;border:1px solid #444;border-radius:6px;overflow:hidden;position:relative}
+.quill-toolbar{background:rgba(42,42,42,.55);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08);}
+.quill-toolbar .ql-picker{color:#ddd}
+.quill-toolbar button:hover,.quill-toolbar .ql-picker-label:hover{color:#fff}
+.quill-editor-area{min-height:420px;background:#ffffff;color:#111;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.55;transition:background .25s,color .25s;}
+.quill-editor-area .ql-editor{min-height:400px;padding:20px;max-width:100%;width:100%;box-sizing:border-box;}
+/* 寬螢幕時置中並限制內容寬度，提高可讀性 */
+@media (min-width:1200px){
+    .quill-editor-area .ql-editor{max-width:940px;margin:0 auto;}
+}
+@media (max-width:576px){
+    .quill-editor-area .ql-editor{padding:14px;}
+}
+.quill-editor-area .ql-editor p{margin:0 0 0.9em;}
+.quill-editor-area .ql-editor *{color:#111;}
+.quill-editor-area .ql-editor h2{font-size:1.4rem;border-bottom:1px solid #333;padding-bottom:4px;margin-top:1.6em}
+.quill-editor-area .ql-editor h3{font-size:1.2rem;margin-top:1.4em}
+.quill-editor-area .ql-editor blockquote{border-left:4px solid #ccc;margin:8px 0;padding:6px 12px;background:#f7f7f7;color:#555}
+.quill-editor-area .ql-editor code{background:#f0f0f0;padding:2px 4px;border-radius:3px;font-size:.85em;color:#c7254e;}
+.quill-editor-area .ql-editor pre{background:#2e2e2e;color:#f8f8f2;padding:12px 14px;border-radius:6px;overflow:auto;font-family:Consolas,Monaco,monospace;}
+.quill-editor-area .ql-editor a{color:#0d6efd;text-decoration:underline}
+.quill-editor-area .ql-editor img{max-width:100%;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+.quill-editor-area .ql-editor ul, .quill-editor-area .ql-editor ol{padding-left:26px}
+.quill-fullscreen{position:fixed !important;inset:0 !important;z-index:1080 !important;display:flex;flex-direction:column;background:#111}
+.quill-fullscreen .quill-editor-area{flex:1}
+.quill-toolbar .ql-fullscreen,.quill-toolbar .ql-export-md{background:rgba(80,80,80,.35);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:2px 6px;margin-left:4px;cursor:pointer}
+.quill-toolbar .ql-fullscreen:hover,.quill-toolbar .ql-export-md:hover{background:rgba(120,120,120,.4)}
+.quill-wrapper .ql-tooltip{background:#2e2e2e;border:1px solid #555;color:#ddd}
+.quill-wrapper .ql-tooltip input{background:#1e1e1e;border:1px solid #444;color:#eee}
+
+@media (max-width:768px){
+    .tiptap-toolbar{max-height:120px;overflow:auto}
+    .tiptap-toolbar button{font-size:.65rem;padding:4px 5px}
+}
+
+/* 特殊字元插入面板對比度 */
+.ck.ck-character-info { background:#262626 !important; }
+

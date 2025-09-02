@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}付款紀錄{% endblock %}
+{% block content %}
+<section class="payment-history-wrapper">
+	<h2 style="margin:0 0 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+		<span>付款紀錄</span>
+		{% if is_admin %}<span style="background:#2d2d2d;color:#ffca28;padding:6px 12px;font-size:12px;border-radius:20px;font-weight:600;letter-spacing:.5px;">管理員總覽</span>{% else %}<span style="background:#1f1f1f;color:#8bc34a;padding:6px 12px;font-size:12px;border-radius:20px;font-weight:600;letter-spacing:.5px;">個人紀錄</span>{% endif %}
+	</h2>
+
+	<form method="get" style="display:flex;flex-wrap:wrap;gap:14px;margin:0 0 22px;align-items:flex-end;">
+		<div style="flex:1 1 160px;min-width:140px;">
+			<label style="display:block;font-size:12px;color:#aaa;margin-bottom:4px;">關鍵字</label>
+			<input type="text" name="q" value="{{ filters.q }}" placeholder="訂單/使用者/Discord" class="ph-input" />
+		</div>
+		<div style="flex:1 1 120px;min-width:120px;">
+			<label style="display:block;font-size:12px;color:#aaa;margin-bottom:4px;">狀態 (逗號)</label>
+			<input type="text" name="status" value="{{ filters.status }}" placeholder="paid,pending" class="ph-input" />
+		</div>
+		<div style="flex:1 1 120px;min-width:120px;">
+			<label style="display:block;font-size:12px;color:#aaa;margin-bottom:4px;">管道</label>
+			<select name="gateway" class="ph-input">
+				<option value="">全部</option>
+				<option value="icashpay" {% if filters.gateway=='icashpay' %}selected{% endif %}>iCashPay</option>
+				<option value="paypal" {% if filters.gateway=='paypal' %}selected{% endif %}>PayPal</option>
+				<option value="payuni" {% if filters.gateway=='payuni' %}selected{% endif %}>PayUNI</option>
+			</select>
+		</div>
+		{% if is_admin %}
+		<div style="flex:1 1 140px;min-width:130px;">
+			<label style="display:block;font-size:12px;color:#aaa;margin-bottom:4px;">使用者帳號</label>
+			<input type="text" name="user" value="{{ filters.user }}" class="ph-input" />
+		</div>
+		<div style="flex:1 1 140px;min-width:130px;">
+			<label style="display:block;font-size:12px;color:#aaa;margin-bottom:4px;">Discord ID</label>
+			<input type="text" name="discord" value="{{ filters.discord }}" class="ph-input" />
+		</div>
+		{% endif %}
+		<div style="flex:1 1 140px;min-width:130px;">
+			<label style="display:block;font-size:12px;color:#aaa;margin-bottom:4px;">起日</label>
+			<input type="date" name="date_from" value="{{ filters.date_from }}" class="ph-input" />
+		</div>
+		<div style="flex:1 1 140px;min-width:130px;">
+			<label style="display:block;font-size:12px;color:#aaa;margin-bottom:4px;">迄日</label>
+			<input type="date" name="date_to" value="{{ filters.date_to }}" class="ph-input" />
+		</div>
+		<div style="flex:0 0 120px;">
+			<label style="display:block;font-size:12px;color:#111;margin-bottom:4px;">&nbsp;</label>
+			<button type="submit" class="ph-btn" style="width:100%;">篩選</button>
+		</div>
+		<div style="flex:0 0 120px;">
+			<label style="display:block;font-size:12px;color:#111;margin-bottom:4px;">&nbsp;</label>
+			<a href="{{ url_for('pay_service.payment_history') }}" class="ph-btn alt" style="display:block;text-align:center;">重置</a>
+		</div>
+	</form>
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/payment_history.css') }}">
+	<div class="ph-table-wrapper">
+	<div class="ph-table-scroll">
+		<table class="ph-table">
+			<thead>
+				<tr>
+					<th style="min-width:140px;">訂單編號</th>
+					{% if is_admin %}<th style="min-width:120px;">使用者</th>{% endif %}
+					<th style="min-width:120px;">Discord</th>
+					<th style="min-width:80px;">金額</th>
+					<th style="min-width:90px;">管道</th>
+					<th style="min-width:110px;">狀態</th>
+					<th style="min-width:170px;">建立</th>
+					<th style="min-width:170px;">更新</th>
+					<th style="min-width:80px;">操作</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% if records|length == 0 %}
+				<tr>
+					<td colspan="9" style="text-align:center;color:#888;padding:32px 12px;">無符合條件的紀錄</td>
+				</tr>
+				{% else %}
+					{% for r in records %}
+					<tr>
+						<td data-label="訂單編號" style="font-weight:600;">{{ r.order_no }}</td>
+						{% if is_admin %}<td data-label="使用者">{{ r.user_account or '-' }}</td>{% endif %}
+						<td data-label="Discord">{{ r.discord_id or '-' }}</td>
+						<td data-label="金額">{{ r.amount }}</td>
+						<td data-label="管道">{{ r.gateway }}</td>
+						<td data-label="狀態">
+							{% set st = (r.status or 'unknown')|lower %}
+							<span class="chip {% if st=='paid' %}ok{% elif st in ['pending','created','processing'] %}wait{% elif st in ['failed','canceled','cancelled','error'] %}fail{% else %}other{% endif %}">{{ st }}</span>
+						</td>
+						<td data-label="建立">{{ (r.created_at|string)[:19] if r.created_at else '-' }}</td>
+						<td data-label="更新">{{ (r.updated_at|string)[:19] if r.updated_at else '-' }}</td>
+						<td data-label="操作">
+							<!-- 可擴充操作按鈕 (預留) -->
+							<span style="color:#555;font-size:12px;">-</span>
+						</td>
+					</tr>
+					{% endfor %}
+				{% endif %}
+			</tbody>
+		</table>
+	</div>
+
+	<!-- 分頁控制 -->
+	{% set qs = request.query_string.decode() %}
+	{% set has_page = 'page=' in qs %}
+	{% set base_prev = qs.replace('page=' ~ page, 'page=' ~ (page-1)) if has_page else (qs ~ ('&' if qs else '') ~ 'page=' ~ (page-1)|string) %}
+	{% set base_next = qs.replace('page=' ~ page, 'page=' ~ (page+1)) if has_page else (qs ~ ('&' if qs else '') ~ 'page=' ~ (page+1)|string) %}
+	<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:12px;">
+		<div style="font-size:12.5px;color:#888;">第 {{ page }} / {{ total_pages }} 頁 · 共 {{ total }} 筆</div>
+		<div style="display:flex;gap:8px;">
+			{% if page > 1 %}
+			<a class="ph-btn small" href="?{{ base_prev }}">上一頁</a>
+			{% else %}
+			<span class="ph-btn small disabled">上一頁</span>
+			{% endif %}
+			{% if page < total_pages %}
+			<a class="ph-btn small" href="?{{ base_next }}">下一頁</a>
+			{% else %}
+			<span class="ph-btn small disabled">下一頁</span>
+			{% endif %}
+		</div>
+	</div>
+	</div>
+
+	<p class="ph-status-note">狀態說明: <span class="chip ok">paid</span> 成功 <span class="chip wait">pending</span> 等待 <span class="chip fail">failed</span> 失敗/取消。若狀態異常請提供訂單編號協助查詢。</p>
+	<div class="ph-back-link"><a href="{{ url_for('icashpay.pay_index') }}" class="ph-btn alt">返回付款方式</a></div>
+</section>
+
+<style>
+.payment-history-wrapper{max-width:1080px;margin:24px auto 40px;padding:24px 26px 40px;background:#141414;border-radius:16px;color:#eee;}
+.ph-table-wrapper{margin-top:4px;}
+.ph-table-scroll{overflow:auto;border:1px solid #252525;border-radius:12px;background:#1b1b1b;}
+.ph-status-note{margin-top:26px;font-size:12px;color:#666;line-height:1.6;}
+.ph-back-link{margin-top:18px;}
+.payment-history-wrapper h2 span.chip{margin:0 4px;}
+.ph-input{width:100%;background:#1e1e1e;border:1px solid #2d2d2d;color:#eee;padding:8px 10px;border-radius:8px;font-size:14px;}
+.ph-input:focus{outline:none;border-color:#3a3a3a;background:#232323;}
+.ph-btn{background:#00a389;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;font-size:14px;border:1px solid #00937c;transition:.15s;}
+.ph-btn:hover{background:#00b799;}
+.ph-btn.alt{background:#2d2d2d;border-color:#3a3a3a;color:#eee;}
+.ph-btn.alt:hover{background:#363636;}
+.ph-btn.small{padding:6px 12px;font-size:13px;}
+.ph-btn.disabled{opacity:.45;pointer-events:none;}
+.ph-table{width:100%;border-collapse:collapse;font-size:13px;}
+.ph-table thead th{position:sticky;top:0;background:#222;border-bottom:1px solid #2f2f2f;color:#bbb;padding:10px 10px;font-weight:600;text-align:left;}
+.ph-table tbody td{padding:8px 10px;border-bottom:1px solid #262626;vertical-align:middle;}
+.ph-table tbody tr:last-child td{border-bottom:none;}
+.chip{display:inline-block;padding:4px 8px;font-size:11px;font-weight:600;border-radius:16px;letter-spacing:.5px;text-transform:uppercase;}
+.chip.ok{background:#0d3d33;color:#00d8a5;}
+.chip.fail{background:#472024;color:#ff7676;}
+.chip.wait{background:#2d2d2d;color:#d5d5d5;}
+.chip.other{background:#333;color:#eee;}
+.lnk{color:#4fc3f7;text-decoration:none;}
+.lnk:hover{text-decoration:underline;}
+.act-btn{display:inline-block;background:#1f1f1f;color:#eee;padding:6px 10px;border-radius:6px;font-size:12px;text-decoration:none;border:1px solid #2d2d2d;}
+.act-btn:hover{background:#272727;}
+@media (max-width:760px){
+	.ph-table thead{display:none;}
+	.ph-table tbody tr{display:block;border:1px solid #242424;border-radius:10px;margin:10px 8px;padding:8px 10px;background:#1c1c1c;}
+	.ph-table tbody td{display:flex;justify-content:space-between;border:none;padding:5px 4px;font-size:12.5px;}
+	.ph-table tbody td:before{content:attr(data-label);font-weight:600;color:#999;margin-right:8px;}
+	.ph-table tbody td:nth-child(1){font-size:13px;font-weight:600;}
+}
+</style>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/payment_history.js') }}"></script>
+{% endblock %}
+{% endblock %}

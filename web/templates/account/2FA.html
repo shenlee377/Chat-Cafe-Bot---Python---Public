@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}雙因素驗證設定{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/account/2FA.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container mt-4">
+	<h2>雙因素驗證 (TOTP)</h2>
+	<div id="twofa-status" data-enabled="{{ 'true' if enabled else 'false' }}" data-login-mode="{{ 'true' if login_mode else 'false' }}"></div>
+	<div id="twofa-app" class="card p-3">
+		{% if login_mode %}
+			<h5>登入第二步驗證</h5>
+			<p class="small text-muted">此帳號已啟用 2FA，請輸入驗證器產生的 6 位數字完成登入。</p>
+			<div class="mb-2"><input type="text" id="login-twofa-code" class="form-control" placeholder="123456" autofocus></div>
+			<button class="btn btn-primary" id="btn-login-verify">提交驗證碼</button>
+		{% else %}
+			{% if enabled %}
+				<p>目前已啟用 2FA。登入時需要一次性驗證碼。</p>
+				<div class="mb-2">
+					<input type="text" id="disable-code" class="form-control" placeholder="輸入當前驗證碼以停用">
+				</div>
+				<button class="btn btn-danger" id="btn-disable">停用 2FA</button>
+			{% else %}
+				<p>尚未啟用。啟用後登入將需要行動驗證器 (Google Authenticator / Authy 等) 所產生的 6 位數字。</p>
+				<button class="btn btn-primary" id="btn-init">開始啟用</button>
+				<div id="setup-panel" style="display:none;">
+					<h5>步驟 1: 掃描 QR Code</h5>
+					<img id="qr" alt="QR" style="max-width:200px;" />
+					<p class="small text-muted" id="otp-uri"></p>
+					<h5 class="mt-3">步驟 2: 輸入驗證器顯示的 6 位碼</h5>
+					<input type="text" id="verify-code" class="form-control mb-2" placeholder="123456">
+					<button class="btn btn-success" id="btn-enable">確認啟用</button>
+				</div>
+			{% endif %}
+		{% endif %}
+		<div class="mt-3" id="twofa-msg"></div>
+	</div>
+
+	<hr class="my-4">
+	<h2>Passkey (WebAuthn) 測試版</h2>
+	<p class="text-muted">Passkey 提供無密碼、高安全性的登入體驗。支援裝置指紋、Face ID 或系統安全模組。</p>
+	<div class="card p-3">
+		<div class="mb-2">
+			<button class="btn btn-outline-primary" id="btn-passkey-reg">註冊 Passkey</button>
+			<button class="btn btn-outline-success" id="btn-passkey-auth">以 Passkey 測試登入</button>
+		</div>
+		<div id="passkey-msg" class="small"></div>
+	</div>
+</div>
+<script src="{{ url_for('static', filename='js/account/2FA.js') }}"></script>
+{% endblock %}

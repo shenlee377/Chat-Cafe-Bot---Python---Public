@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}伺服器洞察 - 成長概覽{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/server_insight/Server_index.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0"><i class="fas fa-chart-line me-2 text-primary"></i>伺服器成長概覽</h1>
+    <div class="ms-auto d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_audience') }}"><i class="fas fa-users me-1"></i>族群</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_engagement') }}"><i class="fas fa-handshake me-1"></i>互動</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_announcements') }}"><i class="fas fa-bullhorn me-1"></i>公告</a>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-3">
+      <div class="insight-card" id="summary-card">
+        <div class="loading-skel" style="height:120px"></div>
+      </div>
+    </div>
+    <div class="col-md-9">
+      <div class="insight-card">
+        <div class="d-flex align-items-center mb-2">
+          <h2 class="h6 mb-0 flex-grow-1">會員與語音房成長</h2>
+          <select id="growth-days" class="form-select form-select-sm w-auto">
+            <option value="7">近 7 天</option>
+            <option value="30" selected>近 30 天</option>
+            <option value="60">近 60 天</option>
+          </select>
+        </div>
+        <canvas id="growthChart" height="110"></canvas>
+        <div class="text-muted small mt-2" id="growth-meta"></div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">快速指標</h2>
+        <div class="row g-3" id="quick-metrics"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/server_insight/server_index.js') }}"></script>
+{% endblock %}

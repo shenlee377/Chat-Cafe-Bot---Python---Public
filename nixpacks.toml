@@ -1,0 +1,17 @@
+[phases.setup]
+nixPkgs = ["python311", "nodejs-18_x", "gcc", "sqlite"]
+
+[phases.install]
+aptPkgs = ["libstdc++6", "g++", "build-essential", "libfreetype6", "libfreetype6-dev", "libpng-dev", "pkg-config"]
+cmds = [
+  "apt-get update && apt-get install -y libstdc++6",
+  "python -m venv /app/.venv",
+  "/app/.venv/bin/pip install --upgrade pip",
+  "/app/.venv/bin/pip install setuptools wheel",
+  "/app/.venv/bin/pip install markupsafe itsdangerous Jinja2 click",
+  "/app/.venv/bin/pip install -r requirements.txt",
+  "npm install --omit=dev"
+]
+
+[start]
+cmd = "/app/.venv/bin/python run.py"

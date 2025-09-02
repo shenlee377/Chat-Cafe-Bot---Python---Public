@@ -1,0 +1,18 @@
+/* Engagement Page */
+@import url('Server_index.css');
+
+.eng-grid {display:grid; gap:1.2rem; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+.eng-card {background:var(--card-bg); border:1px solid var(--card-border); border-radius:var(--radius); padding:1rem; box-shadow:var(--shadow);} 
+.eng-card h3 {margin:0 0 .6rem; font-size:.95rem; color:var(--text-secondary); letter-spacing:.5px; text-transform:uppercase;}
+
+.eng-metrics {display:flex; gap:.8rem; flex-wrap:wrap;}
+.eng-metrics .metric {flex:1 1 120px; background:#24272b; border:1px solid #2d3034; padding:.6rem .65rem; border-radius:8px;}
+.eng-metrics .metric .label {font-size:.6rem; text-transform:uppercase; letter-spacing:.5px; color:var(--text-secondary);} 
+.eng-metrics .metric .value {font-size:1.15rem; font-weight:600; margin-top:.2rem; color:var(--text-primary);} 
+
+canvas {max-width:100%; height:auto;}
+
+#retentionTable tbody tr td {font-size:.75rem;}
+#retentionTable thead th {font-size:.7rem; text-transform:uppercase; letter-spacing:.5px;}
+#heatmapCanvas {width:100%;}
+

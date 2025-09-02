@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}註冊帳號{% endblock %}
+
+{% block styles %}
+<style>
+    .register-container {
+        max-width: 500px;
+        margin: 50px auto;
+        padding: 30px;
+        background: #222;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        color: #fff;
+    }
+    
+    .register-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    
+    .register-header h2 {
+        color: #fff;
+        margin-bottom: 10px;
+        font-size: 28px;
+    }
+    
+    .register-header p {
+        color: #ccc;
+        font-size: 16px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #ddd;
+        font-weight: 500;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #444;
+        background: #333;
+        color: #fff;
+        border-radius: 4px;
+        font-size: 16px;
+        transition: border-color 0.2s;
+    }
+    
+    .form-control:focus {
+        border-color: #4a5acc;
+        outline: none;
+    }
+    
+    .password-requirements {
+        margin-top: 8px;
+        color: #aaa;
+        font-size: 12px;
+    }
+    
+    .form-check {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+    
+    .form-check-input {
+        margin-right: 10px;
+        margin-top: 3px;
+    }
+    
+    .form-check-label {
+        color: #ccc;
+        font-size: 14px;
+    }
+    
+    .form-check-label a {
+        color: #4a5acc;
+        text-decoration: none;
+    }
+    
+    .form-check-label a:hover {
+        text-decoration: underline;
+    }
+    
+    .btn-register {
+        width: 100%;
+        padding: 12px;
+        background: #4a5acc;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-register:hover {
+        background: #3a3f9d;
+        transform: translateY(-2px);
+    }
+    
+    .btn-register:disabled {
+        background: #555;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    .login-link {
+        text-align: center;
+        margin-top: 20px;
+        color: #ccc;
+        font-size: 14px;
+    }
+    
+    .login-link a {
+        color: #4a5acc;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+    
+    .error-message {
+        color: #ff5757;
+        margin: 15px 0;
+        text-align: center;
+        padding: 10px;
+        background-color: rgba(255, 87, 87, 0.1);
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    
+    .success-message {
+        color: #43B581;
+        margin: 15px 0;
+        text-align: center;
+        padding: 10px;
+        background-color: rgba(67, 181, 129, 0.1);
+        border-radius: 5px;
+        font-size: 14px;
+    }
+    
+    /* 響應式設計 */
+    @media (max-width: 576px) {
+        .register-container {
+            margin: 30px 15px;
+            padding: 20px;
+        }
+        
+        .register-header h2 {
+            font-size: 24px;
+        }
+        
+        .btn-register {
+            padding: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+    <h1><i class="fas fa-user-plus"></i> 註冊帳號</h1>
+    <p>建立一個新的帳號，以使用 Discord Bot 管理功能。</p>
+</div>
+
+<div class="register-container">
+    <div class="register-header">
+        <h2>創建新帳號</h2>
+        <p>填寫以下資料完成註冊</p>
+    </div>
+    
+    {% if error %}
+    <div class="error-message">
+        {{ error }}
+    </div>
+    {% endif %}
+    
+    {% if success %}
+    <div class="success-message">
+        {{ success }}
+        <div style="margin-top: 10px;">
+            <a href="{{ url_for('auth.login') }}" class="btn-register">前往登入</a>
+        </div>
+    </div>
+    {% else %}
+    <form action="{{ url_for('auth.register') }}" method="post" id="registerForm">
+        <div class="form-group">
+            <label for="account">使用者帳號</label>
+            <input type="text" id="account" name="account" class="form-control" required 
+                   placeholder="請輸入帳號" minlength="4" maxlength="20">
+            <div class="password-requirements">
+                帳號長度需介於 4-20 個字元，僅可使用英文、數字及底線
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">電子郵件</label>
+            <input type="email" id="email" name="email" class="form-control" required 
+                   placeholder="請輸入電子郵件">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">密碼</label>
+            <input type="password" id="password" name="password" class="form-control" required 
+                   placeholder="請輸入密碼" minlength="6">
+            <div class="password-requirements">
+                密碼長度至少需 6 個字元
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="confirm_password">確認密碼</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-control" required 
+                   placeholder="請再次輸入密碼">
+        </div>
+        
+        <div class="form-check">
+            <input type="checkbox" id="terms" name="terms" class="form-check-input" required>
+            <label for="terms" class="form-check-label">
+                我已閱讀並同意 <a href="#" target="_blank">使用條款</a> 與 <a href="#" target="_blank">隱私政策</a>
+            </label>
+        </div>
+        
+        <button type="submit" class="btn-register" id="registerBtn">註冊帳號</button>
+    </form>
+    
+    <div class="login-link">
+        已有帳號？<a href="{{ url_for('auth.login') }}">立即登入</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const registerForm = document.getElementById('registerForm');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        const accountInput = document.getElementById('account');
+        const registerBtn = document.getElementById('registerBtn');
+        
+        // 即時驗證密碼是否相符
+        confirmPasswordInput.addEventListener('input', function() {
+            if (passwordInput.value !== confirmPasswordInput.value) {
+                confirmPasswordInput.setCustomValidity('密碼不符合');
+            } else {
+                confirmPasswordInput.setCustomValidity('');
+            }
+        });
+        
+        // 檢查帳號格式
+        accountInput.addEventListener('input', function() {
+            const accountRegex = /^[a-zA-Z0-9_]{4,20}$/;
+            if (!accountRegex.test(accountInput.value)) {
+                accountInput.setCustomValidity('帳號格式不符，僅可使用英文、數字及底線，長度介於 4-20 個字元');
+            } else {
+                accountInput.setCustomValidity('');
+            }
+        });
+        
+        // 表單提交前檢查
+        registerForm.addEventListener('submit', function(event) {
+            // 確認密碼相符
+            if (passwordInput.value !== confirmPasswordInput.value) {
+                event.preventDefault();
+                alert('兩次輸入的密碼不相符');
+                return false;
+            }
+            
+            // 檢查帳號格式
+            const accountRegex = /^[a-zA-Z0-9_]{4,20}$/;
+            if (!accountRegex.test(accountInput.value)) {
+                event.preventDefault();
+                alert('帳號格式不符，僅可使用英文、數字及底線，長度介於 4-20 個字元');
+                return false;
+            }
+            
+            // 表單驗證通過，禁用按鈕防止重複提交
+            registerBtn.disabled = true;
+            registerBtn.textContent = '註冊中...';
+        });
+    });
+</script>
+{% endblock %}

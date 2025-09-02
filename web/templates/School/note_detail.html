@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - 筆記詳情{% endblock %}
+
+{% block styles %}
+<!-- Enhanced Markdown styles with Prism.js integration -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/enhanced-markdown.css') }}">
+<!-- Prism.js Line Numbers plugin CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="mb-0">{{ title }}</h3>
+                        <div class="text-muted small">
+                            <i class="fas fa-user me-1"></i> {{ username }} &bull;
+                            <i class="far fa-clock me-1"></i> {{ created_at }}
+                            {% if is_public %}
+                            <span class="badge bg-success ms-2"><i class="fas fa-globe me-1"></i> 公開</span>
+                            {% else %}
+                            <span class="badge bg-secondary ms-2"><i class="fas fa-lock me-1"></i> 私人</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('school_note.public_notes') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i> 返回筆記列表
+                        </a>
+                        {% if is_owner %}
+                        <a href="{{ url_for('school_note.edit_note', note_id=note_id) }}" class="btn btn-primary btn-sm ms-2">
+                            <i class="fas fa-edit me-1"></i> 編輯筆記
+                        </a>
+                        <a href="{{ url_for('download.upload_file', note_id=note_id) }}" class="btn btn-info btn-sm ms-2">
+                            <i class="fas fa-paperclip me-1"></i> 上傳附件
+                        </a>
+                        <button type="button" class="btn btn-danger btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#deleteNoteModal">
+                            <i class="fas fa-trash me-1"></i> 刪除筆記
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <div class="card bg-dark">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            {% if college %}
+                                            <div class="col-md-4">
+                                                <div class="mb-2">
+                                                    <span class="text-muted">學院：</span>
+                                                    <span class="ms-2">{{ college }}</span>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                            {% if department %}
+                                            <div class="col-md-4">
+                                                <div class="mb-2">
+                                                    <span class="text-muted">系所：</span>
+                                                    <span class="ms-2">{{ department }}</span>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                            {% if class_name %}
+                                            <div class="col-md-4">
+                                                <div class="mb-2">
+                                                    <span class="text-muted">班級：</span>
+                                                    <span class="ms-2">{{ class_name }}</span>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                            {% if course_name %}
+                                            <div class="col-md-6">
+                                                <div class="mb-2">
+                                                    <span class="text-muted">課程：</span>
+                                                    <span class="ms-2">{{ course_name }}</span>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                            {% if instructor %}
+                                            <div class="col-md-6">
+                                                <div class="mb-2">
+                                                    <span class="text-muted">教師：</span>
+                                                    <span class="ms-2">{{ instructor }}</span>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 單一格式內容卡片 -->
+                        <div class="card border-dark">
+                            <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-secondary">
+                                        顯示格式：{{ 'Markdown' if editor_type=='markdown' else '富文本' }}
+                                    </span>
+                                    {% if created_via=='discord' %}
+                                    <span class="badge bg-info ms-2">來自 Discord</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- 統一顯示處理後的 HTML 內容 -->
+                                <div class="note-content">{{ content|safe }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if files %}
+                    <div class="mt-4">
+                        <h5 class="border-bottom pb-2 d-flex align-items-center">
+                            <i class="fas fa-paperclip me-2"></i>附件（{{ files|length }}）
+                        </h5>
+                        <div class="row g-3">
+                            {% for f in files %}
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card h-100 bg-dark border-secondary attachment-item" data-file-id="{{ f.id }}">
+                                    {% if f.is_image %}
+                                    <div class="ratio ratio-16x9 overflow-hidden bg-black attachment-image-trigger" style="cursor:pointer;" 
+                                         data-preview-url="{{ url_for('download.download_file', file_id=f.id) }}" 
+                                         data-filename="{{ f.original|replace('"','&quot;') }}">
+                                        <img src="{{ url_for('download.download_file', file_id=f.id) }}" alt="{{ f.original }}" class="w-100 h-100 object-fit-cover" style="object-fit:cover;">
+                                    </div>
+                                    {% else %}
+                                    <div class="p-3 text-center bg-secondary bg-opacity-25">
+                                        <i class="fas fa-file-alt fa-2x text-info mb-2"></i>
+                                        <div class="small text-truncate" title="{{ f.original }}">{{ f.original }}</div>
+                                    </div>
+                                    {% endif %}
+                                    <div class="card-body py-2 px-3">
+                                        <div class="small fw-bold text-truncate" title="{{ f.original }}">{{ f.original }}</div>
+                                        <div class="text-muted small mb-1">{{ f.size }} · {{ f.uploaded_at }}</div>
+                                        {% if f.description %}
+                                        <div class="small text-info">{{ f.description }}</div>
+                                        {% endif %}
+                                        <div class="d-flex gap-2 mt-2">
+                                            <a href="{{ url_for('download.download_file', file_id=f.id) }}" data-file-id="{{ f.id }}" data-filename="{{ f.original }}" class="btn btn-outline-primary btn-sm flex-fill attachment-download-btn" title="下載"><i class="fas fa-download"></i></a>
+                                            {% if f.is_image %}
+                                            <button type="button" class="btn btn-outline-light btn-sm attachment-image-trigger" 
+                                                data-preview-url="{{ url_for('download.download_file', file_id=f.id) }}" 
+                                                data-filename="{{ f.original|replace('"','&quot;') }}" title="圖片預覽"><i class="fas fa-eye"></i></button>
+                                            {% else %}
+                                            <a href="{{ url_for('download.preview_file', file_id=f.id) }}" class="btn btn-outline-light btn-sm" title="預覽"><i class="fas fa-eye"></i></a>
+                                            {% endif %}
+                                            {% if is_owner %}
+                                            <button type="button" class="btn btn-outline-danger btn-sm attachment-delete-btn" data-file-id="{{ f.id }}" title="刪除"><i class="fas fa-trash"></i></button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="mt-4">
+                        <h5 class="border-bottom pb-2 d-flex align-items-center">
+                            <i class="fas fa-paperclip me-2"></i>附件
+                        </h5>
+                        <div class="text-muted small">目前尚未上傳任何附件。{% if is_owner %} 您可以點擊上方「上傳附件」按鈕新增。{% endif %}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 圖片檢視模態框 -->
+<div class="modal fade" id="imageViewerModal" tabindex="-1" aria-labelledby="imageViewerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content bg-dark">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageViewerModalLabel">圖片檢視</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-0">
+                <img id="modal-image" src="" alt="" class="img-fluid">
+            </div>
+            <div class="modal-footer">
+                <a id="download-image" href="" download class="btn btn-info">
+                    <i class="fas fa-download me-1"></i> 下載圖片
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 刪除筆記確認對話框 -->
+{% if is_owner %}
+<div class="modal fade" id="deleteNoteModal" tabindex="-1" aria-labelledby="deleteNoteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteNoteModalLabel">確認刪除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>您確定要刪除筆記「{{ title }}」嗎？</p>
+                <p class="text-danger">此操作無法復原，相關的筆記內容和附件將永久刪除。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form action="{{ url_for('school_note.delete_note', note_id=note_id) }}" method="POST">
+                    <button type="submit" class="btn btn-danger">確認刪除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<!-- Prism.js Core -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+<!-- Math and Mermaid Extensions -->
+<script src="{{ url_for('static', filename='js/math-extension.js') }}"></script>
+<script src="{{ url_for('static', filename='js/mermaid-extension.js') }}"></script>
+<!-- Enhanced Markdown functionality -->
+<script src="{{ url_for('static', filename='js/enhanced-markdown.js') }}"></script>
+<!-- 載入筆記詳情 JS -->
+<script src="{{ url_for('static', filename='js/School/note_detail.js') }}"></script>
+<script>
+// Worker Token 下載整合 (合併)
+document.addEventListener('click', async (e) => {
+    const a = e.target.closest('a.attachment-download-btn');
+    if(!a) return;
+    e.preventDefault();
+    const filename = a.getAttribute('data-filename') || 'download';
+    try {
+        const tokenResp = await fetch(`${a.href}/worker-token`, { credentials: 'include' });
+        if(!tokenResp.ok){ window.location.href = a.href + '?dl=1'; return; }
+        const data = await tokenResp.json();
+        if(data.fallback || data.error){ window.location.href = a.href + '?dl=1'; return; }
+        const res = await fetch(data.download_url, { headers:{'Authorization':'Bearer '+data.token} });
+        if(!res.ok){ window.location.href = a.href + '?dl=1'; return; }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const tmp = document.createElement('a'); tmp.href = url; tmp.download = filename; document.body.appendChild(tmp); tmp.click();
+        setTimeout(()=>{ URL.revokeObjectURL(url); tmp.remove(); }, 1500);
+    } catch(err){
+        console.error('worker download error', err);
+        window.location.href = a.href + '?dl=1';
+    }
+});
+// 事件委派處理附件圖片預覽，避免 inline JS 引號問題
+document.addEventListener('click', function(e){
+    var trigger = e.target.closest('.attachment-image-trigger');
+    if(!trigger) return;
+    var url = trigger.getAttribute('data-preview-url');
+    var name = trigger.getAttribute('data-filename') || '';
+    if(url){
+        openImagePreview(url, name);
+    }
+});
+// 附件刪除
+document.addEventListener('click', async function(e){
+    const btn = e.target.closest('.attachment-delete-btn');
+    if(!btn) return;
+    if(!confirm('確定要刪除此附件？')) return;
+    const fid = btn.getAttribute('data-file-id');
+    if(!fid) return;
+    btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    try {
+        const resp = await fetch("{{ url_for('download.delete_file', file_id='__FID__') }}".replace('__FID__', fid), {method:'DELETE', headers:{'X-Requested-With':'XMLHttpRequest'}});
+        const data = await resp.json().catch(()=>({}));
+        if(!resp.ok || !data.ok){
+            alert(data.error || '刪除失敗');
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-trash"></i>';
+            return;
+        }
+        const card = btn.closest('.attachment-item');
+        if(card){ card.classList.add('opacity-50'); setTimeout(()=>card.remove(), 300); }
+        // 更新附件數
+        try {
+            const header = document.querySelector('h5 i.fa-paperclip').parentElement;
+            if(header){
+                const countMatch = header.textContent.match(/附件（(\d+)）/);
+                if(countMatch){
+                    let n = parseInt(countMatch[1],10)-1; if(n<0) n=0;
+                    header.innerHTML = '<i class="fas fa-paperclip me-2"></i>附件（'+n+'）';
+                }
+            }
+        } catch(_){}
+    } catch(err){
+        alert('刪除失敗: '+ err);
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-trash"></i>';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}iCashPay 掃碼付款{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/icashpay_qr.css') }}">
+<div class="icashpay-qr-container">
+  <h2>iCashPay 掃碼付款</h2>
+  <p>請使用手機 iCashPay / 支援掃碼之裝置掃描下方 QR 完成付款，或直接點擊按鈕進入付款頁。</p>
+  <p style="margin-top:-6px;font-size:0.9em;">若官方頁面開啟或掃碼失敗，可 <a href="#" onclick="showFallback();return false;">改用手動付款方式</a>。</p>
+  <div class="icashpay-qr-main">
+    <div class="qr-side">
+      <div class="qr-img-box">
+        <img src="{{ qr_data_uri }}" alt="QR Code" style="width:260px;height:260px;"/>
+      </div>
+      <p>訂單：<code>{{ order_no }}</code></p>
+      <p>金額：<strong>$ {{ amount }}</strong></p>
+      <div class="pay-actions">
+        <a id="openPayLink" href="{{ pay_url }}" target="_blank" rel="noopener noreferrer">直接前往 iCashPay 付款頁</a>
+        <button type="button" onclick="copyPayUrl()">複製付款連結</button>
+        <small id="copyMsg" style="display:none;">已複製，可貼到手機或其他裝置開啟。</small>
+        <small id="mobileHint" style="display:none;">偵測到行動裝置，可直接點按上方按鈕跳轉付款。</small>
+      </div>
+    </div>
+    <div class="status-side">
+      <h3>付款狀態</h3>
+      <div id="statusBox" class="status waiting">等待付款中...</div>
+      <ul>
+        <li>請於有效時間內完成付款。</li>
+        <li>付款完成後頁面會自動跳轉到結果頁。</li>
+        <li>若掃碼失敗，可重新整理產生新的 QR。</li>
+        <li>也可點「直接前往」於同裝置開啟付款頁。</li>
+      </ul>
+      <button onclick="manualRefresh()" class="btn-refresh">手動更新狀態</button>
+      <p>若已付款但未跳轉，可手動前往 <a href="{{ url_for('icashpay.payment_status', order_no=order_no) }}">狀態頁</a> 查詢。</p>
+      <p>查看歷史紀錄：<a href="{{ url_for('pay_service.payment_history') }}">付款紀錄列表</a></p>
+      <div id="fallbackBox" style="display:none;margin-top:1.2em;padding:10px;border:1px solid #f0b37e;background:#fff7ed;border-radius:6px;">
+        <h4 style="margin-top:0;">手動付款備援</h4>
+        <p>請在 iCashPay App 內自行輸入金額 <strong>$ {{ amount }}</strong>，備註填 <code>{{ order_no }}</code>。付款後截圖提供管理員人工對帳。</p>
+        <p style="margin:6px 0 4px;">可掃描下方備援靜態 QR（僅協助打開收款頁，<strong>不會自動更新狀態</strong>）。</p>
+        <img src="{{ url_for('static', filename='img/icashpay_fallback_qr.png') }}" alt="Fallback QR" style="width:180px;height:180px;display:block;"/>
+        <small style="display:block;margin-top:4px;">若稍後取得官方連結，可返回正常流程繼續輪詢。</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/icashpay_qr.js') }}"></script>
+<script>
+  function showFallback(){
+    var box=document.getElementById('fallbackBox');
+    if(box) box.style.display='block';
+  }
+</script>
+{% endblock %}
+{% endblock %}

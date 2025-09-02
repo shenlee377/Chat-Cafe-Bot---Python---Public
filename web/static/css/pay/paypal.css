@@ -1,0 +1,11 @@
+/* paypal.html 專用 CSS (避免覆寫全站 .container) */
+.paypal-wrapper{max-width:720px;margin:24px auto;padding:20px 22px 32px;background:#141414;border-radius:16px;color:#eee;box-shadow:0 4px 18px -4px rgba(0,0,0,.55);} 
+.paypal-wrapper h1{font-size:1.45rem;}
+.paypal-wrapper form{margin-top:4px;}
+.preset{padding:10px 14px;border-radius:8px;border:1px solid #333;background:#1f1f1f;color:#ddd;cursor:pointer}
+.preset:hover{background:#2a2a2a}
+@media (max-width:600px){
+	.paypal-wrapper{margin:16px auto;padding:18px 16px;}
+	.paypal-wrapper h1{font-size:1.25rem;}
+}
+/* 其他按鈕、表單、提醒區塊可依需求擴充 */

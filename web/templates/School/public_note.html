@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+
+{% block title %}公開筆記 - Discord Bot{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/School/note_list.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="notes-container">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0">
+                    <div class="card-header notes-page-header d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <span class="header-icon">🌍</span>
+                            公開筆記
+                        </h3>
+                        <div>
+                            {% if session.user_id %}
+                            <a href="{{ url_for('school_note.my_notes') }}" class="btn btn-light">
+                                <i class="fas fa-book me-1"></i> 我的筆記
+                            </a>
+                            <a href="{{ url_for('school_note.create_note') }}" class="btn btn-success ms-2">
+                                <i class="fas fa-plus me-1"></i> 建立筆記
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-light">
+                                <i class="fas fa-sign-in-alt me-1"></i> 登入以建立筆記
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body notes-card-body">
+                        <!-- Enhanced Filter Section -->
+                        <div class="filter-section">
+                            <h5><i class="fas fa-filter me-2"></i>搜尋與篩選</h5>
+                            <form method="GET" action="{{ url_for('school_note.public_notes') }}" id="filter-form" role="search" aria-label="公開筆記篩選搜尋表單" novalidate>
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label for="college-select" class="form-label">學院</label>
+                                        <select name="college" class="form-select" id="college-select" aria-describedby="collegeHelp">
+                                            <option value="" selected>全部學院</option>
+                                            {% for college_name in colleges %}
+                                            <option value="{{ college_name }}" {% if current_college == college_name %}selected{% endif %}>{{ college_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <div id="collegeHelp" class="form-text">選擇要篩選的學院</div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label for="department-select" class="form-label">系所</label>
+                                        <select name="department" class="form-select" id="department-select" aria-describedby="deptHelp">
+                                            <option value="" selected>全部系所</option>
+                                            {% if current_college and colleges[current_college] %}
+                                                {% for dept_name in colleges[current_college] %}
+                                                <option value="{{ dept_name }}" {% if current_department == dept_name %}selected{% endif %}>{{ dept_name }}</option>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </select>
+                                        <div id="deptHelp" class="form-text">選擇要篩選的系所</div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="keyword" class="form-label">關鍵字搜尋</label>
+                                        <div class="input-group">
+                                            <input id="keyword" type="text" class="form-control" name="keyword" placeholder="搜尋筆記標題或內容..." value="{{ keyword }}" aria-label="輸入關鍵字搜尋公開筆記">
+                                            <button class="btn btn-primary" type="submit">
+                                                <i class="fas fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="filter-buttons d-flex flex-column h-100 justify-content-end">
+                                            <button type="submit" class="btn btn-primary mb-2">
+                                                <i class="fas fa-check me-1"></i> 套用篩選
+                                            </button>
+                                            <a href="{{ url_for('school_note.public_notes') }}" class="btn btn-outline-secondary">
+                                                <i class="fas fa-redo me-1"></i> 重設
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Notes Statistics -->
+                        <div class="notes-stats">
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-chart-bar me-2"></i> 
+                                共找到 <strong>{{ total_notes }}</strong> 個公開筆記
+                                {% if current_college or current_department or keyword %}
+                                <span class="ms-2 text-muted">
+                                    (已套用篩選條件)
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {% if notes %}
+                        <div class="row">
+                            {% for note in notes %}
+                            <div class="col-lg-6 col-xl-4 mb-4 d-flex">
+                                <div class="card note-card flex-fill" data-note-id="{{ note.id }}" data-college="{{ note.college or '' }}" data-department="{{ note.department or '' }}">
+                                    <!-- Note Type and Status Badges -->
+                                    {% if note.editor_type == 'markdown' %}
+                                    <div class="note-type-badge markdown">
+                                        <i class="fab fa-markdown me-1"></i> Markdown
+                                    </div>
+                                    {% else %}
+                                    <div class="note-type-badge html">
+                                        <i class="fas fa-code me-1"></i> HTML
+                                    </div>
+                                    {% endif %}
+                                    <div class="note-status-badge public">
+                                        <i class="fas fa-globe me-1"></i> 公開
+                                    </div>
+                                    
+                                    <div class="card-body">
+                                        <h5 class="card-title">
+                                            <a href="{{ url_for('school_note.note_detail', note_id=note.id) }}">
+                                                {{ note.title }}
+                                            </a>
+                                        </h5>
+                                        
+                                        <div class="note-metadata">
+                                            <div class="meta-item">
+                                                <i class="fas fa-user"></i>
+                                                <span>{{ note.username }}</span>
+                                            </div>
+                                            {% if note.college %}
+                                            <div class="meta-item">
+                                                <i class="fas fa-university"></i>
+                                                <span>{{ note.college }}</span>
+                                            </div>
+                                            {% endif %}
+                                            {% if note.department %}
+                                            <div class="meta-item">
+                                                <i class="fas fa-building"></i>
+                                                <span>{{ note.department }}</span>
+                                            </div>
+                                            {% endif %}
+                                            <div class="meta-item">
+                                                <i class="far fa-clock"></i>
+                                                <span>{{ note.created_at }}</span>
+                                            </div>
+                                            {% if note.course_name %}
+                                            <div class="meta-item">
+                                                <i class="fas fa-book"></i>
+                                                <span>{{ note.course_name }}</span>
+                                            </div>
+                                            {% endif %}
+                                            {% if note.file_count > 0 %}
+                                            <div class="meta-item">
+                                                <i class="fas fa-paperclip"></i>
+                                                <span>{{ note.file_count }} 個附件</span>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        {% if note.content %}
+                                        <div class="note-content-preview">
+                                            {{ note.content }}
+                                        </div>
+                                        {% else %}
+                                        <div class="note-content-preview">
+                                            <p class="text-muted fst-italic mb-0">無內容預覽</p>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        <div class="note-actions">
+                                            <a href="{{ url_for('school_note.note_detail', note_id=note.id) }}" class="btn btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i> 查看全文
+                                            </a>
+                                            <div class="text-muted small">
+                                                <i class="fas fa-heart me-1"></i> 公開筆記
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                    <!-- 分頁 -->
+                    {% if total_pages > 1 %}
+                    <nav aria-label="筆記分頁">
+                        <ul class="pagination justify-content-center">
+                            {% if page > 1 %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('school_note.public_notes', page=page-1, college=current_college, department=current_department, keyword=keyword) }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                            </li>
+                            {% endif %}
+                            
+                            {% for i in range(1, total_pages + 1) %}
+                                {% if i == page %}
+                                <li class="page-item active" aria-current="page"><span class="page-link">{{ i }}</span></li>
+                                {% elif i <= 3 or i >= total_pages - 2 or (i >= page - 1 and i <= page + 1) %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('school_note.public_notes', page=i, college=current_college, department=current_department, keyword=keyword) }}">{{ i }}</a>
+                                </li>
+                                {% elif i == 4 and page > 4 or i == total_pages - 3 and page < total_pages - 3 %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page < total_pages %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('school_note.public_notes', page=page+1, college=current_college, department=current_department, keyword=keyword) }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    
+                        {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-search fa-4x mb-3"></i>
+                            <p class="lead">沒有找到符合條件的筆記</p>
+                            {% if current_college or current_department or keyword %}
+                            <p class="text-muted mb-3">
+                                嘗試調整您的搜尋條件或清除篩選器
+                            </p>
+                            <a href="{{ url_for('school_note.public_notes') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-redo me-1"></i> 清除篩選條件
+                            </a>
+                            {% else %}
+                            <p class="text-muted mb-3">目前還沒有任何公開筆記</p>
+                            {% if session.user_id %}
+                            <a href="{{ url_for('school_note.create_note') }}" class="btn btn-success">
+                                <i class="fas fa-plus me-1"></i> 建立第一個筆記
+                            </a>
+                            {% endif %}
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- 載入筆記列表 JS -->
+<script src="{{ url_for('static', filename='js/School/note_list.js') }}"></script>
+{% endblock %}

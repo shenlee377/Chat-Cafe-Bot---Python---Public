@@ -1,0 +1,28 @@
+# iCashPay key file example (DO NOT USE REAL KEYS IN REPO)
+# Copy this file to payment/key.txt and fill values from secure secret store or env.
+
+[MID] = 
+
+[Client Public Key] = 
+
+-----BEGIN PUBLIC KEY-----
+...your_client_public_key...
+-----END PUBLIC KEY-----
+
+[Client Private Key] = 
+
+-----BEGIN RSA PRIVATE KEY-----
+...your_client_private_key...
+-----END RSA PRIVATE KEY-----
+
+[Server Public Key] = 
+
+-----BEGIN PUBLIC KEY-----
+...icashpay_server_public_key...
+-----END PUBLIC KEY-----
+
+[AES Key ID] = 
+
+[AES Key] = 
+
+[AES IV] = 

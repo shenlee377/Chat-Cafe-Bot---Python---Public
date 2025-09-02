@@ -1,0 +1,147 @@
+{% macro nav_link(item, current) %}
+<li class="nav-item" role="none">
+  <a role="menuitem" class="nav-link {{ 'active' if current == item.endpoint else '' }}" href="{{ url_for(item.endpoint) }}">
+    <i class="{{ item.icon }} me-1"></i>{{ item.label }}
+  </a>
+</li>
+{% endmacro %}
+
+{% macro nav_dropdown(group, current) %}
+<li class="nav-item nav-has-children" data-nav-group="{{ group.key }}" role="none">
+  <button type="button" class="nav-link nav-toggle-btn {{ 'active' if group.active else '' }}" aria-haspopup="true" aria-expanded="false" aria-controls="navPanel-{{ group.key }}">
+    <i class="{{ group.icon }} me-1"></i>{{ group.label }}<i class="fas fa-angle-down ms-1 angle"></i>
+  </button>
+  <div id="navPanel-{{ group.key }}" class="nav-dropdown" role="menu" aria-label="{{ group.label }}次選單">
+    {# 可依 section 分組 #}
+    {% set sections = {} %}
+    {% for it in group.items %}
+      {% set sec = it.section or 'default' %}
+      {% if sec not in sections %}
+        {% set _ = sections.update({sec: []}) %}
+      {% endif %}
+      {% set _ = sections[sec].append(it) %}
+    {% endfor %}
+    {% for sec, items in sections.items() %}
+      {% if sec == 'notes' %}
+        <div class="dropdown-section small text-muted fw-semibold mb-2"><i class="fas fa-book-open me-1 opacity-75"></i>學習筆記</div>
+      {% elif sec == 'spotify' %}
+        <hr class="dropdown-sep">
+        <div class="dropdown-section small text-muted fw-semibold mb-2"><i class="fab fa-spotify me-1 text-success opacity-75"></i>Spotify</div>
+      {% elif sec == 'insight' %}
+        <hr class="dropdown-sep">
+        <div class="dropdown-section small text-muted fw-semibold mb-2"><i class="fas fa-database me-1 text-info opacity-75"></i>伺服器數據</div>
+      {% elif sec != 'default' %}
+        <div class="dropdown-section small text-muted fw-semibold mb-2">{{ sec }}</div>
+      {% endif %}
+      {% for it in items %}
+        <a role="menuitem" class="dropdown-item {{ 'active' if current == it.endpoint else '' }}" href="{{ url_for(it.endpoint) }}">
+          <i class="{{ it.icon }} me-2"></i>{{ it.label }}
+        </a>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</li>
+{% endmacro %}
+
+{% macro nav_settings_link(link, current) %}
+<li class="nav-item" role="none">
+  <a role="menuitem" class="nav-link {{ 'active' if current == link.endpoint else '' }}" href="{{ url_for(link.endpoint) }}">
+    <i class="{{ link.icon }} me-1"></i>{{ link.label }}
+  </a>
+</li>
+{% endmacro %}
+
+{% macro user_menu(user_nav) %}
+<li class="nav-item nav-has-children" data-nav-group="user" role="none">
+  <button type="button" class="nav-link nav-toggle-btn user-btn" aria-haspopup="true" aria-expanded="false" aria-controls="navPanel-user">
+    {% if user_nav.avatar and user_nav.avatar_url %}
+      <img src="{{ user_nav.avatar_url }}" alt="{{ user_nav.username }}" class="user-avatar">
+    {% elif user_nav.avatar and user_nav.discord_id %}
+      <img src="https://cdn.discordapp.com/avatars/{{ user_nav.discord_id }}/{{ user_nav.avatar }}.png" alt="{{ user_nav.username }}" class="user-avatar">
+    {% elif user_nav.avatar and (user_nav.user_id|string|length > 15 and user_nav.user_id|string|isdigit) %}
+      <img src="https://cdn.discordapp.com/avatars/{{ user_nav.user_id }}/{{ user_nav.avatar }}.png" alt="{{ user_nav.username }}" class="user-avatar">
+    {% else %}
+      <i class="fas fa-user-circle me-1"></i>
+    {% endif %}
+    <span class="d-inline-flex align-items-center">{{ user_nav.username }}<i class="fas fa-angle-down ms-1 angle"></i></span>
+  </button>
+  <div id="navPanel-user" class="nav-dropdown nav-dropdown-end" role="menu" aria-label="使用者帳號次選單">
+    {% for it in user_nav.items %}
+      {% if it.endpoint %}
+        <a role="menuitem" class="dropdown-item {{ 'text-danger' if it.danger else '' }}" href="{{ url_for(it.endpoint) }}">
+          <i class="{{ it.icon }} me-2"></i>{{ it.label }}
+        </a>
+      {% else %}
+        <a role="menuitem" class="dropdown-item" href="{{ it.url }}" {% if it.target %}target="{{ it.target }}" rel="noopener"{% endif %}>
+          <i class="{{ it.icon }} me-2"></i>{{ it.label }}
+        </a>
+      {% endif %}
+      {% if loop.index == 2 and user_nav.logged_in %}
+        <hr class="dropdown-sep">
+      {% endif %}
+    {% endfor %}
+  </div>
+</li>
+{% endmacro %}
+
+{# Mobile drawer macros #}
+{% macro mobile_link(item, current) %}
+  <a class="drawer-link {{ 'active' if current == item.endpoint else '' }}" href="{{ url_for(item.endpoint) }}"><i class="{{ item.icon }} me-2"></i>{{ item.label }}</a>
+{% endmacro %}
+
+{% macro mobile_group(group, current) %}
+  <div class="drawer-group" data-drawer-group>
+    <button type="button" class="drawer-toggle" aria-expanded="false" aria-controls="mSub-{{ group.key }}"><i class="{{ group.icon }} me-2"></i>{{ group.label }}<i class="fas fa-angle-down angle ms-auto"></i></button>
+    <div id="mSub-{{ group.key }}" class="drawer-sub" hidden>
+      {% set sections = {} %}
+      {% for it in group.items %}
+        {% set sec = it.section or 'default' %}
+        {% if sec not in sections %}{% set _ = sections.update({sec: []}) %}{% endif %}
+        {% set _ = sections[sec].append(it) %}
+      {% endfor %}
+      {% for sec, items in sections.items() %}
+        {% if sec == 'notes' %}
+          <div class="sub-heading small text-muted fw-semibold"><i class="fas fa-book-open me-1 opacity-75"></i>學習筆記</div>
+        {% elif sec == 'spotify' %}
+          <div class="sub-heading small text-muted fw-semibold mt-3"><i class="fab fa-spotify me-1 text-success opacity-75"></i>Spotify</div>
+        {% elif sec == 'insight' %}
+          <div class="sub-heading small text-muted fw-semibold mt-3"><i class="fas fa-database me-1 text-info opacity-75"></i>伺服器數據</div>
+        {% elif sec != 'default' %}
+          <div class="sub-heading small text-muted fw-semibold mt-3">{{ sec }}</div>
+        {% endif %}
+        {% for it in items %}
+          <a class="drawer-sublink {{ 'active' if current == it.endpoint else '' }}" href="{{ url_for(it.endpoint) }}"><i class="{{ it.icon }} me-2"></i>{{ it.label }}</a>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro mobile_user(user_nav) %}
+  {% if user_nav.logged_in %}
+    <div class="user-mini d-flex align-items-center mb-3">
+      {% if user_nav.avatar and user_nav.avatar_url %}
+        <img src="{{ user_nav.avatar_url }}" alt="{{ user_nav.username }}" class="user-avatar me-2" width="36" height="36">
+      {% elif user_nav.avatar and user_nav.discord_id %}
+        <img src="https://cdn.discordapp.com/avatars/{{ user_nav.discord_id }}/{{ user_nav.avatar }}.png" alt="{{ user_nav.username }}" class="user-avatar me-2" width="36" height="36">
+      {% elif user_nav.avatar and (user_nav.user_id|string|length > 15 and user_nav.user_id|string|isdigit) %}
+        <img src="https://cdn.discordapp.com/avatars/{{ user_nav.user_id }}/{{ user_nav.avatar }}.png" alt="{{ user_nav.username }}" class="user-avatar me-2" width="36" height="36">
+      {% else %}
+        <i class="fas fa-user-circle fa-2x me-2"></i>
+      {% endif %}
+      <div class="flex-grow-1">
+        <div class="fw-semibold small">{{ user_nav.username }}</div>
+        <div class="text-muted xsmall">已登入{% if is_admin_user %} · 管理員{% endif %}</div>
+      </div>
+    </div>
+    {% for it in user_nav.items %}
+      {% if it.endpoint %}
+        <a class="drawer-link {{ 'text-danger' if it.danger else '' }}" href="{{ url_for(it.endpoint) }}"><i class="{{ it.icon }} me-2"></i>{{ it.label }}</a>
+      {% else %}
+        <a class="drawer-link" href="{{ it.url }}" {% if it.target %}target="{{ it.target }}" rel="noopener"{% endif %}><i class="{{ it.icon }} me-2"></i>{{ it.label }}</a>
+      {% endif %}
+    {% endfor %}
+  {% else %}
+    <a class="drawer-link" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt me-2"></i>登入</a>
+  {% endif %}
+{% endmacro %}

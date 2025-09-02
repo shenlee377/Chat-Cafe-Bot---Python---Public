@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}伺服器洞察 - 互動參與度{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/server_insight/Discord_join.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0"><i class="fas fa-handshake me-2 text-success"></i>互動參與度</h1>
+    <div class="ms-auto d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_index') }}"><i class="fas fa-chart-line me-1"></i>成長</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_audience') }}"><i class="fas fa-users me-1"></i>族群</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_announcements') }}"><i class="fas fa-bullhorn me-1"></i>公告</a>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">線上比例</h2>
+        <canvas id="onlineGauge" height="250"></canvas>
+        <div class="text-center small text-muted mt-2" id="onlineRatioMeta"></div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">語音參與人次</h2>
+        <canvas id="voiceParticipantsChart" height="250"></canvas>
+        <div class="small text-muted mt-2" id="voiceMeta"></div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">說明</h2>
+        <p class="small text-muted mb-1">目前互動數據以即時線上成員與語音參與人數為基礎，後續將整合訊息、指令使用量與活動參與紀錄。</p>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">訊息熱度矩陣 (週 x 時)</h2>
+        <canvas id="heatmapCanvas" height="320"></canvas>
+        <div class="small text-muted mt-2">顏色越深代表該時段訊息數量越高。</div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">留存 Cohort</h2>
+        <table class="table table-sm table-dark table-striped mb-0" id="retentionTable">
+          <thead><tr><th>Cohort (Year-Week)</th><th>新用戶</th><th>7日留存%</th><th>30日留存%</th></tr></thead>
+          <tbody><tr><td colspan="4" class="text-center text-muted">載入中...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/server_insight/Discord_join.js') }}"></script>
+{% endblock %}

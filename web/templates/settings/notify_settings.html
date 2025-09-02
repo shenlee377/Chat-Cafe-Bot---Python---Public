@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}通知設定{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/user_settings/nofity_settings.css') }}">
+{% endblock %}
+{% block content %}
+<div class="notify-settings-container">
+  <h1><i class="fas fa-bell"></i> 通知設定</h1>
+  <p class="subtitle">設定機器人或網站向您發送的通知方式</p>
+  <div class="alert alert-info" style="font-size:0.9rem;line-height:1.4;margin-bottom:18px;">
+    <strong>若收不到 Discord 私訊？</strong><br>
+    請於 Discord 伺服器清單中選擇本服務的伺服器 → 右上角「伺服器名稱」選單 →「<code>隱私設定</code>」→ 開啟「允許來自伺服器成員的私訊」。<br>
+    另外，若曾封鎖機器人或關閉與機器人的對話，請解除封鎖並重新開啟對話視窗。
+  </div>
+  <form id="notify-form">
+    <div class="notify-group">
+      <label>
+        <input type="checkbox" id="dm_enabled"> 接收機器人私訊通知 (Discord DM)
+      </label>
+      <div class="desc">若關閉，機器人將不再主動透過私訊提醒您事件。</div>
+    </div>
+    <div class="notify-group">
+      <label>
+        <input type="checkbox" id="login_alerts"> 接收登入安全提醒 (登入時 DM 通知)
+      </label>
+      <div class="desc">每次成功登入（含 OAuth）會傳送時間、IP 與裝置摘要。關閉則不再接收。</div>
+    </div>
+    <div class="notify-group">
+      <label>
+        <input type="checkbox" id="spotify_alerts"> 接收 Spotify 連結與設定變更提醒
+      </label>
+      <div class="desc">當您連結 / 解除連結 Spotify 或修改 Spotify 偏好設定時發送私訊通知。</div>
+    </div>
+    <div class="notify-group">
+      <label>
+        <input type="checkbox" id="security_alerts"> 接收安全異常提醒 (異常登入 / 2FA 相關)
+      </label>
+      <div class="desc">偵測到可能的異常（例如多次錯誤登入、2FA 變更）時通知。</div>
+    </div>
+    <div class="notify-group">
+      <label>
+        <input type="checkbox" id="payment_alerts"> 接收付款與訂單提醒 (iCashPay / PayPal)
+      </label>
+      <div class="desc">交易成功、失敗或退款時通知。</div>
+    </div>
+    <div class="notify-group">
+      <label>
+        <input type="checkbox" id="note_alerts"> 接收筆記 / 課程提醒 (建立 / 共享 / 重要動作)
+      </label>
+      <div class="desc">當您建立筆記、關聯課程或公開筆記時收到提醒。</div>
+    </div>
+    <div class="notify-group">
+      <label>
+        <input type="checkbox" id="web_enabled"> 開啟網站內通知 (需允許瀏覽器通知權限)
+      </label>
+      <div class="desc">啟用後網站可彈出通知，建議同時允許瀏覽器通知權限。</div>
+    </div>
+    <div class="notify-group">
+      <button type="button" id="testAllBtn" class="mini-btn" style="padding:6px 14px"><i class="fas fa-vial"></i> 測試通知 (Discord + 網站)</button>
+      <div class="desc">同時測試：1) 立即嘗試 Discord 私訊 2) 顯示一則網站通知 (若已允許)。</div>
+    </div>
+    {% if session.get('is_admin') %}
+    <div class="notify-group admin">
+      <label>
+        <input type="checkbox" id="admin_bot_alerts"> 管理通知 (系統 / 封鎖 / 重要事件)
+      </label>
+      <div class="desc">僅管理員可見，用於接收系統層級提醒。</div>
+    </div>
+    {% endif %}
+    <div class="actions">
+      <button type="submit" class="set-btn btn-primary"><i class="fas fa-save"></i> 儲存設定</button>
+      <a href="{{ url_for('settings.settings_page') }}" class="set-btn btn-secondary">返回</a>
+    </div>
+    <div id="notify-status" class="status" style="display:none"></div>
+  </form>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings/user_settings/nofity_settings.js') }}"></script>
+{% endblock %}
+{% endblock %}

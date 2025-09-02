@@ -1,0 +1,95 @@
+2025-08-22 03:12:14,292:WARNING:PyNaCl is not installed, voice will NOT be supported
+2025-08-22 03:12:14,292:WARNING:PyNaCl is not installed, voice will NOT be supported
+2025-08-22 03:12:14,352:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET / HTTP/1.1" 200 -
+2025-08-22 03:12:14,365:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /static/css/base.css?v2025-08-22 HTTP/1.1" 200 -
+2025-08-22 03:12:14,532:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /static/css/index.css HTTP/1.1" 200 -
+2025-08-22 03:12:14,535:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /static/img/main_visual.png HTTP/1.1" 200 -
+2025-08-22 03:12:14,580:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /static/js/base.js?v2025-08-22 HTTP/1.1" 200 -
+2025-08-22 03:12:14,588:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /static/js/index.js HTTP/1.1" 200 -
+2025-08-22 03:12:14,595:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /static/js/head-init.js?v2025-08-22 HTTP/1.1" 200 -
+2025-08-22 03:12:14,987:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /api/health HTTP/1.1" 200 -
+2025-08-22 03:12:14,998:INFO:127.0.0.1 - - [22/Aug/2025 03:12:14] "GET /api/recent-activities HTTP/1.1" 200 -
+2025-08-22 03:12:15,013:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "[33mGET /api/server/stats HTTP/1.1[0m" 404 -
+2025-08-22 03:12:15,213:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /manifest.webmanifest?v=2 HTTP/1.1" 200 -
+2025-08-22 03:12:15,228:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /static/img/main_visual.png?v2 HTTP/1.1" 200 -
+2025-08-22 03:12:15,234:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /sw.js HTTP/1.1" 200 -
+2025-08-22 03:12:15,244:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /static/img/main_visual.png?v=2 HTTP/1.1" 200 -
+2025-08-22 03:12:15,267:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /index HTTP/1.1" 200 -
+2025-08-22 03:12:15,271:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /static/css/base.css HTTP/1.1" 200 -
+2025-08-22 03:12:15,275:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET / HTTP/1.1" 200 -
+2025-08-22 03:12:15,279:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /static/js/base.js HTTP/1.1" 200 -
+2025-08-22 03:12:15,286:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "[36mGET /static/img/main_visual.png?v2 HTTP/1.1[0m" 304 -
+2025-08-22 03:12:15,295:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "[36mGET /static/img/main_visual.png HTTP/1.1[0m" 304 -
+2025-08-22 03:12:15,300:INFO:127.0.0.1 - - [22/Aug/2025 03:12:15] "GET /manifest.webmanifest HTTP/1.1" 200 -
+2025-08-22 03:12:16,928:INFO:127.0.0.1 - - [22/Aug/2025 03:12:16] "GET /auth/login HTTP/1.1" 200 -
+2025-08-22 03:12:16,988:INFO:127.0.0.1 - - [22/Aug/2025 03:12:16] "GET /static/css/login.css HTTP/1.1" 200 -
+2025-08-22 03:12:16,989:INFO:127.0.0.1 - - [22/Aug/2025 03:12:16] "[36mGET /static/img/main_visual.png HTTP/1.1[0m" 304 -
+2025-08-22 03:12:16,990:INFO:127.0.0.1 - - [22/Aug/2025 03:12:16] "GET /static/js/account/Passkey.js HTTP/1.1" 200 -
+2025-08-22 03:12:16,993:INFO:127.0.0.1 - - [22/Aug/2025 03:12:16] "GET /static/css/account/Passkey.css HTTP/1.1" 200 -
+2025-08-22 03:12:16,995:INFO:127.0.0.1 - - [22/Aug/2025 03:12:16] "[36mGET /static/css/base.css?v2025-08-22 HTTP/1.1[0m" 304 -
+2025-08-22 03:12:17,059:INFO:127.0.0.1 - - [22/Aug/2025 03:12:17] "[36mGET /static/js/head-init.js?v2025-08-22 HTTP/1.1[0m" 304 -
+2025-08-22 03:12:17,061:INFO:127.0.0.1 - - [22/Aug/2025 03:12:17] "[36mGET /static/js/base.js?v2025-08-22 HTTP/1.1[0m" 304 -
+2025-08-22 03:12:17,197:INFO:127.0.0.1 - - [22/Aug/2025 03:12:17] "GET /manifest.webmanifest?v=2 HTTP/1.1" 200 -
+2025-08-22 03:12:17,223:INFO:127.0.0.1 - - [22/Aug/2025 03:12:17] "[36mGET /static/img/main_visual.png?v=2 HTTP/1.1[0m" 304 -
+2025-08-22 03:12:18,090:INFO:127.0.0.1 - - [22/Aug/2025 03:12:18] "GET /passkey/auth/options HTTP/1.1" 200 -
+2025-08-22 03:12:18,886:INFO:127.0.0.1 - - [22/Aug/2025 03:12:18] "GET /sw.js HTTP/1.1" 200 -
+2025-08-22 03:12:20,426:INFO:127.0.0.1 - - [22/Aug/2025 03:12:20] "GET /passkey/auth/options HTTP/1.1" 200 -
+2025-08-22 03:48:44,676:WARNING:PyNaCl is not installed, voice will NOT be supported
+2025-08-22 03:48:44,676:WARNING:PyNaCl is not installed, voice will NOT be supported
+2025-08-22 03:48:44,678:WARNING:偵測到舊 SQLite 檔案 h:\Github專案\Chat-Cafe-Bot---Python\Userfile\userdata.db，已改用 Mongo；確認遷移後可刪除。
+2025-08-22 03:48:44,678:INFO:正在啟動機器人主程序...
+2025-08-22 03:48:44,680:INFO:正在加載 cogs (Mongo 模式)...
+2025-08-22 03:48:44,683:INFO:[Cogs] 載入成功: bot.cogs.account_cog
+2025-08-22 03:48:45,080:WARNING:[AIChat] 未啟用：Missing CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN。請設定 CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN 後重新載入。
+2025-08-22 03:48:45,080:INFO:[Cogs] 載入成功: bot.cogs.ai_chat_cog
+2025-08-22 03:48:45,082:INFO:[Cogs] 載入成功: bot.cogs.announcement_cog
+2025-08-22 03:48:45,083:INFO:[Cogs] 載入成功: bot.cogs.chat_cog
+2025-08-22 03:48:45,084:INFO:[Cogs] 載入成功: bot.cogs.error_handler_cog
+2025-08-22 03:48:45,085:INFO:Loaded GeneralBasicCog (ping / reloadslash)
+2025-08-22 03:48:45,085:INFO:[Cogs] 載入成功: bot.cogs.general_basic_cog
+2025-08-22 03:48:45,086:INFO:[Cogs] 載入成功: bot.cogs.help_cog
+2025-08-22 03:48:45,086:INFO:[Cogs] 載入成功: bot.cogs.icashpay_cog
+2025-08-22 03:48:45,237:INFO:[Cogs] 載入成功: bot.cogs.metrics_cog
+2025-08-22 03:48:45,238:INFO:[notify_cog] init start base_url=https://dashboard.coffeeshoptw.com
+2025-08-22 03:48:45,238:INFO:[notify_cog] poll loop started
+2025-08-22 03:48:45,239:INFO:[Cogs] 載入成功: bot.cogs.notify_cog
+2025-08-22 03:48:45,241:INFO:[Cogs] 載入成功: bot.cogs.report_cog
+2025-08-22 03:48:45,243:INFO:[Cogs] 載入成功: bot.cogs.reset_password_cog
+2025-08-22 03:48:45,246:INFO:[Cogs] 載入成功: bot.cogs.school_note_cog
+2025-08-22 03:48:45,255:INFO:ServerInsightsCog initialized
+2025-08-22 03:48:45,255:INFO:ServerInsightsCog: export_group 已存在，跳過新增 (id=None)
+2025-08-22 03:48:45,255:INFO:ServerInsightsCog loaded
+2025-08-22 03:48:45,255:INFO:[Cogs] 載入成功: bot.cogs.server_insights_cog
+2025-08-22 03:48:45,293:INFO:[Cogs] 載入成功: bot.cogs.spotify_music_cog
+2025-08-22 03:48:45,295:INFO:[Cogs] 載入成功: bot.cogs.update_handler_cog
+2025-08-22 03:48:45,297:INFO:[Cogs] 載入成功: bot.cogs.user_info_cog
+2025-08-22 03:48:45,299:INFO:VoiceRoomManagement initialized create_channel_id=1317132559305543751 category=1037247176671240212
+2025-08-22 03:48:45,300:INFO:[Cogs] 載入成功: bot.cogs.voice_room_management
+2025-08-22 03:48:45,303:INFO:[Cogs] 載入成功: bot.cogs.voice_slash
+2025-08-22 03:48:45,303:INFO:[Cogs] 目前已註冊斜線指令 63 個: ['add_admin', 'blacklist_member', 'change_password', 'check_account', 'course_create', 'course_join', 'course_leave', 'course_list', 'create_account', 'disable_server_reject', 'enable_server_reject', 'file_upload_note', 'login', 'mute_member', 'note_attach', 'note_create', 'note_edit_category', 'note_list', 'note_search', 'note_view', 'ping', 'reloadslash', 'rename_channel', 'server_insights', 'server_insights_export', 'set_admin', 'set_bitrate', 'set_region', 'set_rtc_region', 'set_user_limit', 'sp_debug_link', 'sp_devices', 'sp_music_uri', 'sp_next', 'sp_now', 'sp_party', 'sp_party_disband', 'sp_party_join', 'sp_party_leave', 'sp_pause', 'sp_playlists', 'sp_premium_info', 'sp_prev', 'sp_profile', 'sp_resume', 'sp_search', 'sp_seek', 'sp_tracks', 'sp_transfer', 'sp_volume', 'unblacklist_member', 'unlink_discord', 'unmute_member', '使用者', '公告', '指令', '搜尋使用者', '查詢用戶', '檔案下載', '檔案列表', '檢舉', '筆記檔案列表', '聊天']
+2025-08-22 03:48:45,303:INFO:[Cogs] Spotify 指令偵測: ['sp_debug_link', 'sp_profile', 'sp_premium_info', 'sp_playlists', 'sp_tracks', 'sp_search', 'sp_now', 'sp_music_uri', 'sp_pause', 'sp_resume', 'sp_next', 'sp_prev', 'sp_seek', 'sp_volume', 'sp_devices', 'sp_transfer', 'sp_party', 'sp_party_join', 'sp_party_leave', 'sp_party_disband']
+2025-08-22 03:48:45,304:INFO:[Cogs] 載入統計: 總數=19 成功=19 失敗=0
+2025-08-22 03:48:45,304:WARNING:偵測到舊 SQLite 檔案 h:\Github專案\Chat-Cafe-Bot---Python\Userfile\userdata.db，已改用 Mongo；確認遷移後可刪除。
+2025-08-22 03:48:45,304:WARNING:[Mongo] users_col() 不可用，跳過健康檢查
+2025-08-22 03:48:45,304:INFO:正在嘗試連接 Discord...
+2025-08-22 03:48:45,304:INFO:logging in using static token
+2025-08-22 03:48:45,304:INFO:logging in using static token
+2025-08-22 03:48:46,146:INFO:Bot setup hook completed, background tasks started
+2025-08-22 03:48:46,692:INFO:Shard ID None has connected to Gateway (Session ID: 0def007129cda07f8a477c83f94d3887).
+2025-08-22 03:48:46,692:INFO:Shard ID None has connected to Gateway (Session ID: 0def007129cda07f8a477c83f94d3887).
+2025-08-22 03:48:46,693:INFO:Bot connected, updated shared_config.bot
+2025-08-22 03:48:48,716:INFO:咖啡廳的服務生！#6266 已經上線！
+2025-08-22 03:48:48,717:INFO:Voice Create Channel ID: 1317132559305543751
+2025-08-22 03:48:48,717:INFO:Voice Category ID: 1037247176671240212
+2025-08-22 03:48:48,718:INFO:[InsightsInit] 已快取 3 個 guild 資訊 (guild_info_cache)
+2025-08-22 03:48:48,720:INFO:[InsightsInit] 已建立初始 guild 快照，目前共 3 筆
+2025-08-22 03:48:48,720:INFO:開始同步斜線命令...
+2025-08-22 03:48:48,724:ERROR:Error in empty_channel_check: Environment variable MONGO_URL not set (also tried: MONGODB_URI, MONGODB_URL, MONGO_URI)
+2025-08-22 03:48:49,491:INFO:[SlashSync] Summary: {'attempts': [{'try': 1, 'global': 63, 'guild': 0, 'status': 'ok'}], 'global_count': 63, 'guild_count': 0, 'final_status': 'success', 'registered_names': ['create_account', 'login', 'change_password', 'unlink_discord', 'set_admin', 'check_account', '公告', '聊天', 'ping', 'reloadslash', '指令', '檢舉', 'course_create', 'course_join', 'course_list', 'course_leave', 'note_create', 'note_edit_category', 'note_list', 'note_search', 'note_view', 'note_attach', 'file_upload_note', '筆記檔案列表', '檔案列表', '檔案下載', 'server_insights', 'server_insights_export', 'sp_debug_link', 'sp_profile', 'sp_premium_info', 'sp_playlists', 'sp_tracks', 'sp_search', 'sp_now', 'sp_music_uri', 'sp_pause', 'sp_resume', 'sp_next', 'sp_prev', 'sp_seek', 'sp_volume', 'sp_devices', 'sp_transfer', 'sp_party', 'sp_party_join', 'sp_party_leave', 'sp_party_disband', '使用者', '查詢用戶', '搜尋使用者', 'rename_channel', 'set_bitrate', 'set_rtc_region', 'set_user_limit', 'set_region', 'add_admin', 'mute_member', 'unmute_member', 'blacklist_member', 'unblacklist_member', 'enable_server_reject', 'disable_server_reject']}
+2025-08-22 03:48:49,492:INFO:斜線指令同步摘要: {'attempts': [{'try': 1, 'global': 63, 'guild': 0, 'status': 'ok'}], 'global_count': 63, 'guild_count': 0, 'final_status': 'success', 'registered_names': ['create_account', 'login', 'change_password', 'unlink_discord', 'set_admin', 'check_account', '公告', '聊天', 'ping', 'reloadslash', '指令', '檢舉', 'course_create', 'course_join', 'course_list', 'course_leave', 'note_create', 'note_edit_category', 'note_list', 'note_search', 'note_view', 'note_attach', 'file_upload_note', '筆記檔案列表', '檔案列表', '檔案下載', 'server_insights', 'server_insights_export', 'sp_debug_link', 'sp_profile', 'sp_premium_info', 'sp_playlists', 'sp_tracks', 'sp_search', 'sp_now', 'sp_music_uri', 'sp_pause', 'sp_resume', 'sp_next', 'sp_prev', 'sp_seek', 'sp_volume', 'sp_devices', 'sp_transfer', 'sp_party', 'sp_party_join', 'sp_party_leave', 'sp_party_disband', '使用者', '查詢用戶', '搜尋使用者', 'rename_channel', 'set_bitrate', 'set_rtc_region', 'set_user_limit', 'set_region', 'add_admin', 'mute_member', 'unmute_member', 'blacklist_member', 'unblacklist_member', 'enable_server_reject', 'disable_server_reject']}
+2025-08-22 03:48:53,724:ERROR:Error in empty_channel_check: Environment variable MONGO_URL not set (also tried: MONGODB_URI, MONGODB_URL, MONGO_URI)
+2025-08-22 03:48:58,719:ERROR:Error in empty_channel_check: Environment variable MONGO_URL not set (also tried: MONGODB_URI, MONGODB_URL, MONGO_URI)
+2025-08-22 03:49:03,725:ERROR:Error in empty_channel_check: Environment variable MONGO_URL not set (also tried: MONGODB_URI, MONGODB_URL, MONGO_URI)
+2025-08-22 03:49:08,732:ERROR:Error in empty_channel_check: Environment variable MONGO_URL not set (also tried: MONGODB_URI, MONGODB_URL, MONGO_URI)
+2025-08-22 03:49:13,725:ERROR:Error in empty_channel_check: Environment variable MONGO_URL not set (also tried: MONGODB_URI, MONGODB_URL, MONGO_URI)
+2025-08-22 03:49:18,726:ERROR:Error in empty_channel_check: Environment variable MONGO_URL not set (also tried: MONGODB_URI, MONGODB_URL, MONGO_URI)

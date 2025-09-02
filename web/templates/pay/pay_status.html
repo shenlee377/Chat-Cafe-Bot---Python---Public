@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}付款狀態{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/pay_status.css') }}">
+<div class="container">
+	{% set gw = (gateway or '').lower() %}
+	{% if stage == 'redirect' %}
+		<h3 style="margin-top:0;">正在前往付款頁面</h3>
+		<p style="color:#bbb;font-size:14px;">訂單：<code>{{ order_no }}</code></p>
+		<p style="color:#ccc;font-size:14px;">模擬模式：將在 <span id="count">2</span> 秒後模擬成功回呼。</p>
+		<div style="margin-top:16px;height:6px;border-radius:4px;background:#222;overflow:hidden;">
+			<div id="bar" style="height:100%;width:0;background:linear-gradient(90deg,#00a8ff,#00d8a5);transition:width 1s;"></div>
+		</div>
+		<script>
+			window.PAY_STATUS_ORDER_NO = "{{ order_no }}";
+			window.PAY_STATUS_CALLBACK_URL = "{{ url_for('icashpay.icashpay_callback') }}";
+		</script>
+	{% else %}
+		<div style="display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start;">
+			<div style="flex:1 1 340px;min-width:300px;">
+				<h3 style="margin:0 0 14px;display:flex;align-items:center;gap:10px;">
+					<span>付款結果</span>
+					{% if gw == 'icashpay' %}<span class="gw-badge gw-icp">iCashPay</span>{% endif %}
+					{% if gw == 'paypal' %}<span class="gw-badge gw-paypal">PayPal</span>{% endif %}
+					{% if 'payuni' in gw %}<span class="gw-badge gw-payuni">PayUNI</span>{% endif %}
+				</h3>
+				<table class="info-table">
+					<tr><th>訂單編號</th><td><code>{{ order_no }}</code></td></tr>
+					<tr><th>金額</th><td>$ {{ amount }}</td></tr>
+					<tr><th>使用者</th><td>{{ user_account }}</td></tr>
+					<tr><th>Discord</th><td>{{ discord_id or '未綁定' }}</td></tr>
+					<tr><th>建立</th><td>{{ created_at }}</td></tr>
+					<tr><th>更新</th><td>{{ updated_at }}</td></tr>
+					<tr><th>管道</th><td>{{ gateway|default('未知') }}</td></tr>
+					<tr><th>狀態</th><td>
+						{% set st = (status or '').lower() %}
+						<span class="status-chip 
+						{% if st in ['paid','success','succeeded'] %} ok {% elif st in ['failed','canceled','cancelled','error','expired'] %} fail {% elif st in ['pending','created','processing'] %} wait {% else %} other {% endif %}">
+							{{ status }}
+						</span>
+					</td></tr>
+				</table>
+				<div style="margin-top:18px;font-size:13px;line-height:1.6;color:#bbb;">
+					{% if gw == 'icashpay' %}
+						<p style="margin:0 0 6px;">iCashPay：若仍顯示等待，請在付款裝置完成操作或重新整理狀態頁。</p>
+					{% elif gw == 'paypal' %}
+						<p style="margin:0 0 6px;">PayPal：若未回到此頁，可在 PayPal 介面確認付款是否完成。</p>
+					{% elif 'payuni' in gw %}
+						<p style="margin:0 0 6px;">PayUNI：若付款完成但狀態未更新，可能是背景通知延遲。</p>
+					{% else %}
+						<p style="margin:0 0 6px;">通用提示：若付款成功卻顯示等待，可稍後再查或聯繫管理員。</p>
+					{% endif %}
+					<p style="margin:4px 0;">狀態說明：
+						<span class="legend-chip ok">paid</span> 成功 |
+						<span class="legend-chip wait">pending</span> 等待 |
+						<span class="legend-chip fail">failed</span> 失敗/取消
+					</p>
+				</div>
+				<div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;">
+					<a href="{{ url_for('icashpay.donate_page') }}" class="btn-nav">回到贊助頁</a>
+					<a href="{{ url_for('icashpay.payment_status', order_no=order_no) }}" class="btn-nav alt">重新整理</a>
+					<a href="{{ url_for('pay_service.payment_history') }}" class="btn-nav alt">付款紀錄</a>
+				</div>
+			</div>
+			<div style="flex:1 1 300px;min-width:260px;">
+				<h4 style="margin:0 0 12px;">下一步建議</h4>
+				<ul class="tips">
+					{% if st in ['paid','success','succeeded'] %}
+						<li>付款成功，可關閉此頁。</li>
+						<li>如有會員權益，可能需數秒同步。</li>
+					{% elif st in ['pending','created','processing'] %}
+						<li>付款仍未完成，確認是否已在支付頁操作。</li>
+						<li>可稍後再次重新整理或重新建立訂單。</li>
+					{% elif st in ['failed','canceled','cancelled'] %}
+						<li>付款失敗或取消，重新建立一筆訂單再試。</li>
+						<li>若已扣款請聯繫客服提供訂單號。</li>
+					{% elif st in ['expired'] %}
+						<li>訂單已逾期，請重新建立。</li>
+					{% else %}
+						<li>未知狀態：{{ status }}，請稍後再查或聯繫客服。</li>
+					{% endif %}
+				</ul>
+			</div>
+		</div>
+	{% endif %}
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/pay_status.js') }}"></script>
+{% endblock %}
+</style>
+{% endblock %}

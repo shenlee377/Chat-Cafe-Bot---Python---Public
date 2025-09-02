@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}伺服器洞察 - 成員族群{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/server_insight/Discord_masses.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0"><i class="fas fa-users me-2 text-info"></i>成員族群分佈</h1>
+    <div class="ms-auto d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_index') }}"><i class="fas fa-chart-line me-1"></i>成長</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_engagement') }}"><i class="fas fa-handshake me-1"></i>互動</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('server_insight.insight_announcements') }}"><i class="fas fa-bullhorn me-1"></i>公告</a>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-5">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">加入時間分佈</h2>
+        <canvas id="audienceJoinChart" height="240"></canvas>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="insight-card">
+        <h2 class="h6 mb-3">概覽</h2>
+        <div id="audience-summary" class="row g-3"></div>
+      </div>
+      <div class="insight-card mt-3">
+        <h2 class="h6 mb-3">成員狀態與組成</h2>
+        <div class="row g-3" id="audience-presence"></div>
+        <div class="row g-3 mt-2" id="audience-composition"></div>
+      </div>
+      <div class="insight-card mt-3">
+        <h2 class="h6 mb-3">熱門角色 Top</h2>
+        <div id="audience-roles" class="row g-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/server_insight/Discord_masses.js') }}"></script>
+{% endblock %}

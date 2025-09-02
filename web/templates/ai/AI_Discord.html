@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+{% block title %}AI 工具結果{% endblock %}
+{% block styles %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='css/ai/AI_Discord.css') }}">
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="robots" content="noindex" />
+	<meta property="og:type" content="article" />
+	<meta property="og:title" content="{{ (tool_run.title or 'AI 工具結果') if tool_run else 'AI 工具結果' }}" />
+	<meta property="og:description" content="{{ (tool_run.description or '由聊天咖啡廳 AI 產生的工具輸出') if tool_run else '由聊天咖啡廳 AI 產生的工具輸出' }}" />
+{% endblock %}
+{% block content %}
+<main id="ai-discord" class="ai-discord">
+	{% if not tool_run %}
+		<div class="card err">
+			<p>找不到這筆結果，連結可能已失效。</p>
+			<p><a class="btn" href="?format=json" rel="nofollow">改以 JSON 檢視</a></p>
+		</div>
+	{% else %}
+	<article class="card">
+		<header class="card-header">
+			<div class="eyebrow">{{ tool_run.kind|upper }}</div>
+			<h1 class="title">{{ tool_run.title or 'AI 工具結果' }}</h1>
+			{% if tool_run.description %}
+			<p class="desc">{{ tool_run.description }}</p>
+			{% endif %}
+			<div class="meta">
+				<span>
+					<i class="far fa-clock"></i>
+					{{ (tool_run.created_at or '') }}
+				</span>
+				{% if tool_run.username %}
+				<span>
+					<i class="far fa-user"></i>
+					由 {{ tool_run.username }} 觸發
+				</span>
+				{% endif %}
+			</div>
+		</header>
+		<section class="card-body">
+			<div class="toolbar">
+				<button class="btn" id="toggle-json" type="button" aria-controls="json human" aria-expanded="false">切換 JSON 檢視</button>
+				<a class="btn" href="?format=json" rel="nofollow">直接開啟 JSON</a>
+				<a class="btn" href="?format=json&download=1" rel="nofollow">下載 JSON</a>
+				<a class="btn" href="?format=markdown" rel="nofollow">Markdown 文字</a>
+				<a class="btn" href="?format=text" rel="nofollow">純文字</a>
+				<button class="btn" id="copy-json" type="button">複製 JSON</button>
+				<button class="btn" id="download-json" type="button">下載 JSON（前端）</button>
+				{% if discord_jump_url %}
+					<a class="btn" href="{{ discord_jump_url }}" target="_blank" rel="noopener">前往 Discord 訊息</a>
+				{% endif %}
+			</div>
+
+			{# --- 人類可讀的工具資訊 --- #}
+			<section id="human" class="human-view">
+				{% set d = tool_run.data or {} %}
+				{# 1) 多來源回答（web_answer_multi / web_multi 或具 answer/citations） #}
+				{% if tool_run.kind in ['web_answer_multi','web_multi'] or (d is mapping and d.get('answer')) %}
+					{% if d.get('question') %}
+						<h3 class="sec-title">問題</h3>
+						<p class="q">{{ d.get('question') }}</p>
+					{% endif %}
+					<h3 class="sec-title">回答</h3>
+					<div class="answer">{{ (d.get('answer') or '')|e|replace('\n','<br>')|safe }}</div>
+					{% if d.get('citations') %}
+						<h3 class="sec-title">參考來源</h3>
+						<ol class="cites">
+							{% for c in d.get('citations') %}
+							<li>
+								{% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{% endif %}
+									[{{ c.index or loop.index }}] {{ c.title or c.url or '來源' }}
+								{% if c.url %}</a>{% endif %}
+							</li>
+							{% endfor %}
+						</ol>
+					{% endif %}
+					{% if d.get('sources') %}
+						<h3 class="sec-title">搜尋結果</h3>
+						<ul class="links">
+							{% for s in d.get('sources') %}
+							<li>
+								<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title or s.url }}</a>
+							</li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+				{# 2) 網頁擷取（web_fetch / site_fetch） #}
+				{% elif d is mapping and (d.get('url') or d.get('text')) %}
+					<h3 class="sec-title">網頁內容</h3>
+					{% if d.get('title') or d.get('url') %}
+						<p class="page-title">
+							{% if d.get('url') %}
+								<a href="{{ d.get('url') }}" target="_blank" rel="noopener noreferrer">{{ d.get('title') or d.get('url') }}</a>
+							{% else %}
+								{{ d.get('title') }}
+							{% endif %}
+						</p>
+					{% endif %}
+					{% if d.get('text') %}
+						<pre class="excerpt">{{ (d.get('text') or '')[:1600] }}</pre>
+					{% endif %}
+					{% if d.get('links') %}
+						<h4 class="sec-sub">頁面連結</h4>
+						<ul class="links">
+							{% for t,u in d.get('links') %}
+							<li><a href="{{ u }}" target="_blank" rel="noopener noreferrer">{{ t }}</a></li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+				{# 3) 網路搜尋（web_search）但 data 是 mapping（例如 citations/sources/results/items） #}
+				{% elif tool_run.kind == 'web_search' and d is mapping %}
+					{% set lst = d.get('results') or d.get('sources') or d.get('citations') or d.get('items') or [] %}
+					{% if (tool_run.question or d.get('question')) %}
+						<h3 class="sec-title">問題</h3>
+						<p class="q">{{ tool_run.question or d.get('question') }}</p>
+					{% endif %}
+					<h3 class="sec-title">搜尋結果</h3>
+					{% if lst %}
+					<ul class="links">
+						{% for item in lst %}
+							{% if item is mapping %}
+								{% set u = (item.get('url') or '').strip() %}
+								{% set t = (item.get('title') or '').strip() %}
+								{% if u %}
+									<li><a href="{{ u }}" target="_blank" rel="noopener noreferrer">{{ t or u }}</a></li>
+								{% elif t %}
+									<li>{{ t }}</li>
+								{% endif %}
+							{% elif item is string %}
+								{% if item.startswith('http://') or item.startswith('https://') %}
+									<li><a href="{{ item }}" target="_blank" rel="noopener noreferrer">{{ item }}</a></li>
+								{% else %}
+									<li>{{ item }}</li>
+								{% endif %}
+							{% endif %}
+						{% endfor %}
+					</ul>
+					{% else %}
+					<p>（此搜尋目前沒有可用連結）</p>
+					{% endif %}
+				{# 3.b) 網路搜尋（web_search）-> 清單（當 data 真的是 list） #}
+				{% elif tool_run.kind == 'web_search' and (tool_run.data is sequence) and not (tool_run.data is string) and not (tool_run.data is mapping) %}
+					{% if tool_run.question %}
+						<h3 class="sec-title">問題</h3>
+						<p class="q">{{ tool_run.question }}</p>
+					{% endif %}
+					<h3 class="sec-title">搜尋結果</h3>
+					<ul class="links">
+						{% for item in tool_run.data %}
+							{% if item is mapping %}
+								{% set u = item.get('url') %}
+								{% set t = item.get('title') %}
+								<li>
+									{% if u %}<a href="{{ u }}" target="_blank" rel="noopener noreferrer">{% endif %}
+										{{ t or u or (item|tojson) }}
+									{% if u %}</a>{% endif %}
+								</li>
+							{% elif item is string %}
+								{% if item.startswith('http://') or item.startswith('https://') %}
+									<li><a href="{{ item }}" target="_blank" rel="noopener noreferrer">{{ item }}</a></li>
+								{% else %}
+									<li>{{ item }}</li>
+								{% endif %}
+							{% else %}
+								<li>{{ item|tojson }}</li>
+							{% endif %}
+						{% endfor %}
+					</ul>
+				{# 4) Spotify 狀態（spotify_status_check） #}
+				{% elif tool_run.kind == 'spotify_status_check' and d is mapping %}
+					<h3 class="sec-title">Spotify 狀態摘要</h3>
+					{% set s = d.get('summary') or {} %}
+					<ul class="kv">
+						<li><span>已連結</span><b>{{ '是' if s.get('linked') else '否' }}</b></li>
+						{% if s.get('display_name') %}<li><span>使用者</span><b>{{ s.get('display_name') }}</b></li>{% endif %}
+						{% if s.get('product') %}<li><span>方案</span><b>{{ s.get('product') }}</b></li>{% endif %}
+						{% if s.get('now_playing') %}<li><span>正在播放</span><b>{{ s.get('now_playing') }}</b></li>{% endif %}
+						{% if s.get('artists') %}<li><span>藝人</span><b>{{ s.get('artists') }}</b></li>{% endif %}
+						{% if s.get('device') %}<li><span>裝置</span><b>{{ s.get('device') }}</b></li>{% endif %}
+					</ul>
+					{% if d.get('panel_url') %}
+						<p><a class="btn" href="{{ d.get('panel_url') }}" target="_blank" rel="noopener">開啟控制面板</a></p>
+					{% endif %}
+				{# 5) 單來源回答（web_answer） #}
+				{% elif tool_run.kind == 'web_answer' and d is mapping %}
+					{% if d.get('question') %}
+						<h3 class="sec-title">問題</h3>
+						<p class="q">{{ d.get('question') }}</p>
+					{% endif %}
+					{% if d.get('summary') %}
+						<h3 class="sec-title">摘要</h3>
+						<div class="answer">{{ (d.get('summary') or '')|e|replace('\n','<br>')|safe }}</div>
+					{% endif %}
+					{% if d.get('page') %}
+						<h3 class="sec-title">頁面</h3>
+						{% set p = d.get('page') %}
+						<p class="page-title">
+							{% if p.get('url') %}
+								<a href="{{ p.get('url') }}" target="_blank" rel="noopener noreferrer">{{ p.get('title') or p.get('url') }}</a>
+							{% else %}
+								{{ p.get('title') or '頁面' }}
+							{% endif %}
+						</p>
+						{% if p.get('text') %}
+							<pre class="excerpt">{{ (p.get('text') or '')[:1600] }}</pre>
+						{% endif %}
+					{% endif %}
+					{% if d.get('search') %}
+						<h3 class="sec-title">搜尋結果</h3>
+						<ul class="links">
+							{% for s in d.get('search') %}
+							<li>
+								<a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.title or s.url }}</a>
+							</li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+
+				{# 6) 伺服器洞察（get_server_insights） #}
+				{% elif tool_run.kind == 'get_server_insights' and d is mapping %}
+					{% set s = d.get('data') or d %}
+					<h3 class="sec-title">伺服器摘要</h3>
+					<ul class="kv">
+						{% if s.get('server') %}
+							<li><span>名稱</span><b>{{ (s.get('server') or {}).get('name') }}</b></li>
+							<li><span>ID</span><b>{{ (s.get('server') or {}).get('id') }}</b></li>
+							<li><span>成員</span><b>{{ (s.get('server') or {}).get('member_count') }}</b></li>
+						{% endif %}
+						{% if s.get('message_summary') %}
+							<li><span>訊息統計</span><b>{{ (s.get('message_summary') or {})|tojson }}</b></li>
+						{% endif %}
+						{% if s.get('online_stats') %}
+							<li><span>上線統計</span><b>{{ (s.get('online_stats') or {})|tojson }}</b></li>
+						{% endif %}
+						{% if s.get('updated_at') %}
+							<li><span>更新時間</span><b>{{ s.get('updated_at') }}</b></li>
+						{% endif %}
+					</ul>
+
+				{# 7) MCP 系列 #}
+				{% elif tool_run.kind and tool_run.kind.startswith('mcp_') %}
+					{% if d is mapping and d.get('path') and d.get('content') %}
+						<h3 class="sec-title">檔案：{{ d.get('path') }}</h3>
+						<pre class="excerpt">{{ (d.get('content') or '')[:4000] }}</pre>
+					{% elif d is sequence and not (d is string) %}
+						<h3 class="sec-title">結果</h3>
+						<ul class="links">
+							{% for item in d[:50] %}
+								<li>{{ item if item is string else (item|tojson) }}</li>
+							{% endfor %}
+						</ul>
+					{% elif d is mapping %}
+						<h3 class="sec-title">結果摘要</h3>
+						<ul class="kv">
+							{% for k, v in d.items() %}
+							<li><span>{{ k }}</span><b>{{ v if v is string else (v|tojson) }}</b></li>
+							{% endfor %}
+						</ul>
+					{% else %}
+						<pre class="excerpt">{{ d|tojson(indent=2) }}</pre>
+					{% endif %}
+
+				{# 8) bot_action 彙整（根據 message/data 呈現） #}
+				{% elif tool_run.kind == 'bot_action' and d is mapping %}
+					<h3 class="sec-title">動作</h3>
+					<p class="page-title">{{ d.get('message') or 'bot_action' }}</p>
+					{% if d.get('data') %}
+						<h4 class="sec-sub">資料</h4>
+						<ul class="kv">
+							{% for k, v in d.get('data').items() %}
+							<li><span>{{ k }}</span><b>{{ v if v is string else (v|tojson) }}</b></li>
+							{% endfor %}
+						</ul>
+					{% endif %}
+
+				{# 9) 純文字結果 #}
+				{% elif tool_run.data is string %}
+					<pre class="excerpt">{{ tool_run.data }}</pre>
+				{# 10) 其他結構：列出重點，並保留 JSON 切換 #}
+				{% elif d is mapping %}
+					<h3 class="sec-title">結果摘要</h3>
+					<ul class="kv">
+						{% for k, v in d.items() %}
+						<li><span>{{ k }}</span><b>{{ v if v is string else (v|tojson if v is mapping else v) }}</b></li>
+						{% endfor %}
+					</ul>
+				{% else %}
+					<p>無法識別的工具輸出格式，可切換到 JSON 檢視查看完整內容。</p>
+				{% endif %}
+			</section>
+
+			{# --- JSON 區塊（預設隱藏，可切換顯示） --- #}
+			<pre id="json" class="json-block" aria-label="工具輸出" hidden><code>{{ pretty_json if pretty_json else (tool_run.data|tojson(indent=2)) }}</code></pre>
+		</section>
+		<footer class="card-footer">
+			<a class="btn" href="/settings" aria-label="前往設定">返回設定</a>
+		</footer>
+	</article>
+	{% endif %}
+</main>
+{% endblock %}
+{% block scripts %}
+	<script src="{{ url_for('static', filename='js/ai/AI_Discord.js') }}" defer></script>
+{% endblock %}

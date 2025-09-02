@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Discord 伺服器洞察授權 - 咖啡廳管理系統{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/account/login_server_insight.css">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+        {% endif %}
+        
+        {% if message %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle"></i> {{ message }}
+        </div>
+        {% endif %}
+        
+        <div class="discord-section d-flex align-items-center mb-4">
+            <img src="{{ url_for('static', filename='img/discord-logo.png') }}" alt="Discord Logo" class="discord-logo">
+            <h2 class="mb-0">Discord 伺服器洞察授權</h2>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <h4>獲取進階的伺服器統計和成員活動資料</h4>
+                <p>透過授權 Discord <strong>Server Insights</strong> 權限，您將可以獲得詳細的伺服器統計資料和成員活動洞察。</p>
+                
+                <div class="info-box">
+                    <h5 class="mb-2">此授權將允許管理系統：</h5>
+                    <ul class="feature-list">
+                        <li>讀取您所管理伺服器的詳細統計資料</li>
+                        <li>獲取完整的成員活動記錄和參與度數據</li>
+                        <li>存取詳細的頻道使用率和成長趨勢</li>
+                        <li>產生進階統計報表和活動視覺化圖表</li>
+                    </ul>
+                    <p class="small text-muted mb-0">注意：這需要您使用具有伺服器管理權限的 Discord 帳號</p>
+                </div>
+                
+                <img src="{{ url_for('static', filename='img/server-insights-demo.png') }}" alt="伺服器洞察示例" class="auth-illustration">
+                
+                <div class="text-center mt-4">
+                    <p class="mb-4">點擊下方按鈕，安全地透過 Discord 授權存取伺服器洞察功能</p>
+                    <a href="{{ discord_insights_oauth_url }}" class="btn btn-discord btn-lg">
+                        <i class="fab fa-discord me-2"></i>
+                        授權 Discord 伺服器洞察
+                    </a>
+                    <p class="small text-muted mt-3">您將被重定向到 Discord 進行安全的 OAuth2 授權流程</p>
+                </div>
+                
+                <div class="mt-4 pt-3 border-top">
+                    <a href="{{ url_for('server_insight.server_insight_home') }}" class="btn btn-link">
+                        <i class="fas fa-arrow-left"></i> 返回伺服器統計
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

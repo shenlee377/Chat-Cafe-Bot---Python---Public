@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}選擇付款方式{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/index.css') }}">
+<div class="pay-index-container">
+  <h2>贊助我們</h2>
+  <p>請先選擇您偏好的付款方式：</p>
+  <div class="pay-index-cards">
+    <div class="pay-card">
+      <h3>iCashPay</h3>
+      <p>使用 iCashPay 進行新台幣贊助</p>
+      <a class="btn" href="{{ url_for('icashpay.donate_page') }}">前往 iCashPay</a>
+    </div>
+    <div class="pay-card {% if not paypal_enabled %}disabled{% endif %}">
+      <h3>PayPal</h3>
+      {% if paypal_enabled %}
+        <p>使用 PayPal (TWD) 進行贊助</p>
+        <a class="btn" href="{{ url_for('paypal.paypal_page') }}">前往 PayPal</a>
+      {% else %}
+        <p style="color:#aaa;">PayPal 尚未啟用（缺少環境設定）</p>
+        <span class="btn disabled">不可用</span>
+      {% endif %}
+    </div>
+    <div class="pay-card {% if not (env.get('PAYUNI_HASH_KEY') and env.get('PAYUNI_HASH_IV') and env.get('PAYUNI_MERCHANT_ID')) %}disabled{% endif %}">
+      <h3>PayUNI</h3>
+      {% if env.get('PAYUNI_HASH_KEY') and env.get('PAYUNI_HASH_IV') and env.get('PAYUNI_MERCHANT_ID') %}
+        <p>信用卡 / 行動支付 / 超商多元管道</p>
+        <a class="btn" href="{{ url_for('payuni.payuni_page') }}">前往 PayUNI</a>
+      {% else %}
+        <p style="color:#aaa;">PayUNI 未啟用（缺少金鑰）</p>
+        <span class="btn disabled">不可用</span>
+      {% endif %}
+    </div>
+  </div>
+  <hr />
+  <p class="desc">完成付款後系統會自動跳轉或回傳結果至狀態頁面。您也可隨時以網址 /pay/status/&lt;訂單號&gt; 查詢，或前往 <a href="{{ url_for('pay_service.payment_history') }}">付款紀錄</a> 查看歷史訂單。</p>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/index.js') }}"></script>
+{% endblock %}
+{% endblock %}

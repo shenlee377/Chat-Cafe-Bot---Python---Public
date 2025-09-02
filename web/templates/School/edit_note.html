@@ -1,0 +1,660 @@
+{% extends 'base.html' %}
+
+{% block title %}編輯筆記 - Discord Bot{% endblock %}
+
+{% block styles %}
+<!-- Enhanced markdown support with syntax highlighting (Markdown 解析) -->
+{% if editor_type == 'markdown' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/simple-markdown.css') }}">
+<script src="{{ url_for('static', filename='js/vendor/simple-markdown.js') }}"></script>
+{% else %}
+<script src="https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
+{% endif %}
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- 編輯器樣式 -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/School/editor.css') }}">
+<style>
+/* TinyMCE 輕量回退樣式 (與 create 共用) */
+.lw-toolbar{background:#222;border-bottom:1px solid #333;display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+.lw-toolbar button{border:1px solid #444;background:#2d2d2d;color:#ddd;padding:4px 8px;font-size:.75rem;border-radius:4px;cursor:pointer}
+.lw-toolbar button:hover{background:#3a3a3a}
+.lw-editor-area{min-height:420px;padding:12px;outline:none;background:#1e1e1e;color:#eee;overflow:auto}
+.lw-editor-area pre{background:#272727;padding:8px;border-radius:4px}
+.lw-editor-area blockquote{border-left:4px solid #555;padding-left:8px;color:#bbb;margin:4px 0}
+.tiny-fallback-msg{font-size:.85rem;color:#ffb3b3;}
+</style>
+{% endblock %}
+
+{# 不再使用 Quill 宏 #}
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">編輯筆記</h3>
+                    <div>
+                        <a href="{{ url_for('school_note.note_detail', note_id=note_id) }}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-1"></i> 返回筆記
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="note-form" action="{{ url_for('school_note.edit_note', note_id=note_id) }}" method="POST" onsubmit="return updateContent();">
+                        <!-- 隱藏的編輯器模式字段 -->
+                        <input type="hidden" name="editor_mode" id="editor-mode" value="{{ 'markdown' if editor_type=='markdown' else 'richtext' }}">
+                        
+                        <div class="mb-3">
+                            <label for="title" class="form-label">標題 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title" value="{{ title }}" required maxlength="100" placeholder="輸入筆記標題">
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="college" class="form-label">學院</label>
+                                <select class="form-select" id="college" name="college">
+                                    <option value="">-- 選擇學院 --</option>
+                                    {% for college_name in colleges %}
+                                    <option value="{{ college_name }}" {% if college == college_name %}selected{% endif %}>{{ college_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="department" class="form-label">系所</label>
+                                <select class="form-select" id="department" name="department" {% if not college %}disabled{% endif %}>
+                                    <option value="">-- {% if college %}選擇系所{% else %}請先選擇學院{% endif %} --</option>
+                                                                        {% if college and colleges[college] %}
+                                                                            {% for dept_name, dept_val in colleges[college].items() %}
+                                                                                <option value="{{ dept_name }}" {% if department == dept_name %}selected{% endif %}>{{ dept_name }}</option>
+                                                                            {% endfor %}
+                                                                        {% endif %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="class_name" class="form-label">班級</label>
+                                <input type="text" class="form-control" id="class_name" name="class_name" value="{{ class_name }}" placeholder="例如：資工二甲">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="course_id" class="form-label">關聯課程</label>
+                            <select class="form-select" id="course_id" name="course_id">
+                                <option value="">-- 不關聯課程 --</option>
+                                {% for c_id, course_name, instructor in courses %}
+                                <option value="{{ c_id }}" {% if course_id == c_id %}selected{% endif %}>{{ course_name }} ({{ instructor }})</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">如未找到想要的課程，請先使用 Discord 機器人的 /課程加入 指令加入課程</div>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="is_public" name="is_public" {% if is_public %}checked{% endif %}>
+                            <label class="form-check-label" for="is_public">公開此筆記（所有人都可以查看）</label>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">筆記內容 <span class="text-danger">*</span></label>
+                            
+                            <!-- 單一編輯器顯示（依原筆記格式鎖定） -->
+                            <div class="card border-dark mb-3">
+                                <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+                                    <div class="text-info" id="editor-mode-text">
+                                        {% if editor_type=='markdown' %}
+                                        目前為 Markdown 筆記，僅可使用 Markdown 編輯。
+                                        {% else %}
+                                        目前為富文本筆記 (TinyMCE)，僅可使用富文本編輯。
+                                        {% endif %}
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#editorHelpModal">
+                                        <i class="fas fa-question-circle me-1"></i> 說明
+                                    </button>
+                                </div>
+                                
+                                <div class="card-body p-0">
+                                    <!-- 單一編輯器容器 -->
+                                    {% if editor_type != 'markdown' %}
+                                    <div class="border-top" id="tinymce-wrapper-edit">
+                                        <div id="tinymce-loading-edit" class="small text-muted px-2 py-1 border-bottom">載入編輯器中...</div>
+                                        <textarea id="tinymce-editor">{{ content|safe }}</textarea>
+                                        <div class="small text-muted px-2 py-1 border-top d-flex flex-wrap gap-2 align-items-center">
+                                            <span id="word-count" class="text-muted">字數: 0 | 詞: 0</span>
+                                            <div class="ms-auto d-flex gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-export-md" title="匯出 Markdown"><i class="fas fa-file-export"></i></button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-preview" title="預覽 (Ctrl+S)"><i class="fas fa-eye"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div class="border-top">
+                                        <div class="bg-dark p-2">
+                                            <div class="btn-group btn-group-sm">
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('heading')"><i class="fas fa-heading"></i></button>
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('bold')"><i class="fas fa-bold"></i></button>
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('italic')"><i class="fas fa-italic"></i></button>
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('list')"><i class="fas fa-list"></i></button>
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('link')"><i class="fas fa-link"></i></button>
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('image')"><i class="fas fa-image"></i></button>
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('code')"><i class="fas fa-code"></i></button>
+                                                <button type="button" class="btn btn-dark" onclick="insertMarkdown('quote')"><i class="fas fa-quote-right"></i></button>
+                                                <button type="button" class="btn btn-outline-info" id="toggle-preview-btn"><i class="fas fa-eye"></i></button>
+                                            </div>
+                                        </div>
+                                        <div class="row g-0">
+                                            <div class="col-md-6" id="markdown-editor-col">
+                                                <textarea id="markdown-editor" class="form-control border-0 rounded-0" style="min-height:400px;resize:none;">{{ markdown_content|default('', true) }}</textarea>
+                                            </div>
+                                            <div class="col-md-6 d-none border-start" id="markdown-preview-col" style="max-height:400px;overflow:auto;">
+                                                <div id="markdown-preview" class="p-3"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- 隱藏的 textarea 用於存儲內容 -->
+                            <textarea id="content" name="content" style="display: none;">{{ content|safe }}</textarea>
+                            <!-- 隱藏的 textarea 用於存儲 Markdown 內容 -->
+                            <textarea id="markdown_content" name="markdown_content" style="display: none;">{{ markdown_content|default('', true) }}</textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('school_note.note_detail', note_id=note_id) }}" class="btn btn-outline-secondary">取消</a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-1"></i> 更新筆記
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 編輯器說明模態視窗 -->
+<div class="modal fade" id="editorHelpModal" tabindex="-1" aria-labelledby="editorHelpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editorHelpModalLabel">編輯器說明</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card bg-dark border-primary mb-3">
+                            <div class="card-header bg-primary bg-opacity-25">
+                                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>富文本編輯器 (TinyMCE)</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>特點：</strong></p>
+                                <ul>
+                                    <li>類似於 Word 的所見即所得編輯體驗</li>
+                                    <li>透過工具列按鈕輕鬆格式化文字</li>
+                                    <li>支援表格、圖片、連結等多種內容</li>
+                                    <li>不需要學習特殊語法</li>
+                                </ul>
+                                <p><strong>適合：</strong></p>
+                                <ul>
+                                    <li>喜歡直觀編輯體驗的用戶</li>
+                                    <li>需要快速編寫格式豐富筆記的場景</li>
+                                    <li>不想記憶特殊標記語法的使用者</li>
+                                </ul>
+                                <p class="mb-0 text-info"><i class="fas fa-lightbulb me-1"></i>此模式提供所見即所得、工具列、快捷鍵與自動儲存。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-dark border-success mb-3">
+                            <div class="card-header bg-success bg-opacity-25">
+                                <h5 class="mb-0"><i class="fas fa-code me-2"></i>Markdown 編輯器</h5>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>特點：</strong></p>
+                                <ul>
+                                    <li>使用簡單的標記語法控制文字格式</li>
+                                    <li>支援實時預覽效果</li>
+                                    <li>更精確的格式控制</li>
+                                    <li>不依賴複雜工具列，編輯更純粹</li>
+                                </ul>
+                                <p><strong>適合：</strong></p>
+                                <ul>
+                                    <li>熟悉或願意學習 Markdown 語法的用戶</li>
+                                    <li>喜歡純文本編輯體驗的技術使用者</li>
+                                    <li>需要精確控制文檔結構的場景</li>
+                                </ul>
+                                <p class="mb-0 text-success"><i class="fas fa-lightbulb me-1"></i>選擇此模式後，可以使用標記語法並即時預覽效果</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <h6 class="text-light">常見 Markdown 語法參考：</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><code class="bg-secondary"># 標題一</code> - 一級標題</li>
+                                <li><code class="bg-secondary">## 標題二</code> - 二級標題</li>
+                                <li><code class="bg-secondary">**粗體文字**</code> - <strong>粗體文字</strong></li>
+                                <li><code class="bg-secondary">*斜體文字*</code> - <em>斜體文字</em></li>
+                                <li><code class="bg-secondary">[連結文字](網址)</code> - 創建超連結</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><code class="bg-secondary">![圖片說明](圖片網址)</code> - 插入圖片</li>
+                                <li><code class="bg-secondary">- 項目</code> - 無序列表項目</li>
+                                <li><code class="bg-secondary">1. 項目</code> - 有序列表項目</li>
+                                <li><code class="bg-secondary">```程式碼```</code> - 程式碼區塊</li>
+                                <li><code class="bg-secondary">> 引用文字</code> - 引用區塊</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 預覽模態視窗 -->
+<div class="modal fade" id="previewNoteModal" tabindex="-1" aria-labelledby="previewNoteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewNoteModalLabel">預覽筆記</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h4 id="preview-title"></h4>
+                <hr class="border-secondary">
+                <div id="preview-content"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">返回編輯</button>
+                <button type="button" class="btn btn-success" onclick="confirmAndSubmit()">確認提交</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let formValidated=false;
+const EDIT_IS_MD='{{ editor_type }}'==='markdown';
+const NOTE_ID='{{ note_id }}';
+/* --------- 共用同步 (TinyMCE / Markdown) ---------- */
+function syncAllContent(){
+    const mode=document.getElementById('editor-mode').value;
+    if(mode==='richtext'){
+        if(window.tinymce && tinymce.activeEditor){ document.getElementById('content').value=tinymce.activeEditor.getContent(); }
+    } else {
+        const md=document.getElementById('markdown-editor').value;
+        document.getElementById('markdown_content').value=md;
+        try{ 
+            if(window.SimpleMarkdownParser){
+                const parser = new SimpleMarkdownParser();
+                const html = parser.parse(md);
+                document.getElementById('content').value=html;
+            } else {
+                document.getElementById('content').value=md;
+            }
+        }catch(e){}
+    }
+}
+
+// Enhanced markdown preview function with syntax highlighting
+function updateMarkdownPreview(){
+    if(!window.marked) return;
+    try {
+        const md = document.getElementById('markdown-editor').value;
+        const previewEl = document.getElementById('markdown-preview');
+        
+        // Configure marked with enhanced rendering for code blocks
+        const renderer = new marked.Renderer();
+        
+        // Override code block rendering to add language classes for Prism
+        renderer.code = function(code, infostring, escaped) {
+            const lang = (infostring || '').match(/\S*/)[0];
+            const langClass = lang ? `language-${lang}` : 'language-none';
+            // Use marked.escape() instead of deprecated this.escape()
+            const safeCode = escaped ? code : (marked.escape ? marked.escape(code) : code);
+            return `<pre class="line-numbers"><code class="${langClass}">${safeCode}</code></pre>`;
+        };
+        
+        // Override inline code rendering
+        renderer.codespan = function(code) {
+            return `<code class="language-none">${code}</code>`;
+        };
+        
+        marked.setOptions({
+            renderer: renderer,
+            breaks:true,
+            gfm:true
+        });
+        
+        const html = marked.parse(md);
+        previewEl.innerHTML = html;
+        
+        // Trigger Prism highlighting for preview
+        if (typeof Prism !== 'undefined') {
+            Prism.highlightAllUnder(previewEl);
+        }
+    } catch(e) {
+        console.error('Markdown preview render error:', e);
+    }
+}
+function initTinyForEdit(){
+    (function ensureZh(){
+        // 新語言代碼 zh-TW；保留舊 zh_TW 回退 (有些 CDN 仍可能提供舊名稱)
+        if(window.tinymce && (window.tinymce.i18n?.data?.['zh-TW'] || window.tinymce.i18n?.data?.zh_TW)) return;
+        const existed=document.querySelector('script[data-tiny-lang="zh-TW"]');
+        if(existed) return;
+        [
+            // 新推薦
+            'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh-TW.min.js',
+            'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh-TW.js',
+            // 舊回退
+            'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh_TW.min.js',
+            'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh_TW.js'
+        ].forEach(u=>{ const s=document.createElement('script'); s.src=u; s.defer=true; s.setAttribute('data-tiny-lang','zh-TW'); document.head.appendChild(s); });
+    })();
+    tinymce.init({
+        selector:'#tinymce-editor',
+        height:520,
+        menubar:true,
+        language:'zh-TW',
+        language_url:'https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/langs/zh-TW.min.js',
+        plugins:'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
+        toolbar:'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table codesample | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
+        setup:(ed)=>{
+            ed.on('init',()=>{ const l=document.getElementById('tinymce-loading-edit'); if(l) l.style.display='none'; syncAllContent(); });
+            ed.on('change input keyup paste undo redo',syncAllContent);
+            ed.on('keydown',e=>{ if(e.ctrlKey && (e.key==='s'||e.key==='S')){ e.preventDefault(); showPreviewModal(); }});
+        }
+    });
+    // 文字統計
+    const wc=document.getElementById('word-count');
+    setInterval(()=>{ if(wc && window.tinymce && tinymce.activeEditor){ const t=tinymce.activeEditor.getContent({format:'text'}).trim(); wc.textContent=`字數: ${t.length} | 詞: ${t? t.split(/\s+/).length:0}`; } },1200);
+    document.getElementById('btn-preview')?.addEventListener('click',showPreviewModal);
+    document.getElementById('btn-export-md')?.addEventListener('click',()=>{ syncAllContent(); const html=document.getElementById('content').value; const md=htmlToMarkdown(html); const blob=new Blob([md],{type:'text/markdown'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='note_{{ note_id }}.md'; a.click(); URL.revokeObjectURL(a.href); });
+}
+/* --------- Markdown 初始化 ---------- */
+function initMarkdownEditor(){
+  if(!EDIT_IS_MD) return;
+  if(window.marked){marked.setOptions({breaks:true,gfm:true});}
+  const ed=document.getElementById('markdown-editor');
+  const pvBtn=document.getElementById('toggle-preview-btn');
+  const pv=document.getElementById('markdown-preview-col');
+  pvBtn.addEventListener('click',()=>{
+    if(pv.classList.contains('d-none')){
+      pv.classList.remove('d-none');
+      pvBtn.innerHTML='<i class="fas fa-edit"></i>';
+      updateMarkdownPreview();
+    }else{
+      pv.classList.add('d-none');
+      pvBtn.innerHTML='<i class="fas fa-eye"></i>';
+    }
+  });
+  ed.addEventListener('input',()=>{
+    document.getElementById('markdown_content').value=ed.value;
+    if(!pv.classList.contains('d-none')) updateMarkdownPreview();
+    syncAllContent();
+  });
+  if(ed.value.trim()) updateMarkdownPreview();
+}
+/* --------- 現有函式 (HTML->MD / insertMarkdown / 預覽等保持) ---------- */
+// HTML 轉 Markdown
+function htmlToMarkdown(html) {
+    if (!html) return '';
+    
+    // 使用簡單的正則表達式轉換基本 HTML 標籤
+    let markdown = html;
+    
+    // 清理掉<p>標籤
+    markdown = markdown.replace(/<p>/g, '');
+    markdown = markdown.replace(/<\/p>/g, '\n\n');
+    
+    // 處理標題
+    markdown = markdown.replace(/<h1[^>]*>(.*?)<\/h1>/g, '# $1\n');
+    markdown = markdown.replace(/<h2[^>]*>(.*?)<\/h2>/g, '## $1\n');
+    markdown = markdown.replace(/<h3[^>]*>(.*?)<\/h3>/g, '### $1\n');
+    
+    // 處理格式化
+    markdown = markdown.replace(/<strong>(.*?)<\/strong>/g, '**$1**');
+    markdown = markdown.replace(/<b>(.*?)<\/b>/g, '**$1**');
+    markdown = markdown.replace(/<em>(.*?)<\/em>/g, '*$1*');
+    markdown = markdown.replace(/<i>(.*?)<\/i>/g, '*$1*');
+    
+    // 處理連結
+    markdown = markdown.replace(/<a href="([^"]*)"[^>]*>(.*?)<\/a>/g, '[$2]($1)');
+    
+    // 處理圖片
+    markdown = markdown.replace(/<img src="([^"]*)" alt="([^"]*)"[^>]*>/g, '![$2]($1)');
+    markdown = markdown.replace(/<img src="([^"]*)"[^>]*>/g, '![]($1)');
+    
+    // 處理列表
+    markdown = markdown.replace(/<ul>([\s\S]*?)<\/ul>/g, function(match, listContent) {
+        return listContent.replace(/<li>([\s\S]*?)<\/li>/g, '- $1\n');
+    });
+    
+    markdown = markdown.replace(/<ol>([\s\S]*?)<\/ol>/g, function(match, listContent) {
+        let number = 1;
+        return listContent.replace(/<li>([\s\S]*?)<\/li>/g, function(match, item) {
+            return (number++) + '. ' + item + '\n';
+        });
+    });
+    
+    // 處理代碼塊
+    markdown = markdown.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, '```\n$1\n```');
+    
+    // 處理引用
+    markdown = markdown.replace(/<blockquote>([\s\S]*?)<\/blockquote>/g, function(match, content) {
+        return content.split('\n').map(line => '> ' + line).join('\n');
+    });
+    
+    // 清理多餘換行和空格
+    markdown = markdown.replace(/\n{3,}/g, '\n\n');
+    
+    // 移除任何剩餘的 HTML 標籤
+    markdown = markdown.replace(/<[^>]*>/g, '');
+    
+    return markdown;
+}
+
+// 插入 Markdown 語法
+function insertMarkdown(type) {
+    const editor = document.getElementById('markdown-editor');
+    const start = editor.selectionStart;
+    const end = editor.selectionEnd;
+    const selectedText = editor.value.substring(start, end);
+    let insertion = '';
+    
+    switch(type) {
+        case 'heading':
+            insertion = selectedText ? `## ${selectedText}` : '## 標題';
+            break;
+        case 'bold':
+            insertion = selectedText ? `**${selectedText}**` : '**粗體文字**';
+            break;
+        case 'italic':
+            insertion = selectedText ? `*${selectedText}*` : '*斜體文字*';
+            break;
+        case 'list':
+            insertion = selectedText ? selectedText.split('\n').map(line => `- ${line}`).join('\n') : '- 列表項目\n- 列表項目';
+            break;
+        case 'link':
+            insertion = selectedText ? `[${selectedText}](https://example.com)` : '[連結文字](https://example.com)';
+            break;
+        case 'image':
+            insertion = '![圖片描述](https://example.com/image.jpg)';
+            break;
+        case 'code':
+            insertion = selectedText ? '```\n' + selectedText + '\n```' : '```\n程式碼\n```';
+            break;
+        case 'quote':
+            insertion = selectedText ? selectedText.split('\n').map(line => `> ${line}`).join('\n') : '> 引用文字';
+            break;
+    }
+    
+    // 插入文字
+    editor.value = editor.value.substring(0, start) + insertion + editor.value.substring(end);
+    
+    // 更新選擇範圍
+    const newCursorPos = start + insertion.length;
+    editor.selectionStart = editor.selectionEnd = newCursorPos;
+    
+    // 更新預覽
+    updateMarkdownPreview();
+    
+    // 更新隱藏欄位
+    document.getElementById('markdown_content').value = editor.value;
+    
+    // 聚焦編輯器
+    editor.focus();
+}
+
+// 表單提交前更新內容並顯示預覽
+function updateContent() {
+    try {
+        // 同步所有編輯器內容
+        syncAllContent();
+        
+        // 獲取內容
+        const content = document.getElementById('content').value.trim();
+        
+        // 檢查內容是否為空的改進方法
+        const contentText = content.replace(/<[^>]*>/g, '').trim();
+        const hasOnlyEmptyTags = content.trim().match(/^(<p>(\s|&nbsp;)*<\/p>)+$/i);
+        
+        if (!contentText || hasOnlyEmptyTags) {
+            alert('筆記內容不能為空！請輸入一些文字。');
+            return false;
+        }
+        
+        // 顯示預覽確認模態框
+        showPreviewModal();
+        
+        // 返回 false 阻止表單提交，等用戶確認後再提交
+        return false;
+    } catch (e) {
+        console.error('更新表單內容失敗:', e);
+        alert('提交表單前更新內容失敗: ' + e.message);
+        return false;
+    }
+}
+
+// 顯示預覽確認模態框
+function showPreviewModal() {
+    // 獲取標題和內容
+    const title = document.getElementById('title').value;
+    const content = document.getElementById('content').value;
+    
+    // 更新預覽模態框內容
+    document.getElementById('preview-title').textContent = title;
+    document.getElementById('preview-content').innerHTML = content;
+    
+    // 顯示模態框
+    const previewModal = new bootstrap.Modal(document.getElementById('previewNoteModal'));
+    previewModal.show();
+}
+
+// 確認並提交表單
+function confirmAndSubmit() {
+    // 再次同步所有編輯器內容，確保最新狀態
+    syncAllContent();
+    
+    // 標記表單已驗證
+    formValidated = true;
+    
+    // 隱藏模態框
+    const previewModal = bootstrap.Modal.getInstance(document.getElementById('previewNoteModal'));
+    if (previewModal) {
+        previewModal.hide();
+    }
+    
+    // 提交表單
+    document.getElementById('note-form').submit();
+}
+document.addEventListener('DOMContentLoaded',function(){
+    // Configure Prism settings for edit mode
+    if (typeof Prism !== 'undefined') {
+        // Set autoloader path for additional language components
+        Prism.plugins.autoloader.languages_path = 'https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/';
+        
+        // Configure toolbar and copy functionality for preview
+        if (Prism.plugins.toolbar) {
+            Prism.plugins.toolbar.registerButton('copy-to-clipboard', function(env) {
+                var element = env.element;
+                var button = document.createElement('button');
+                button.textContent = '複製';
+                button.className = 'copy-btn';
+                button.setAttribute('type', 'button');
+                
+                button.addEventListener('click', function() {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(element.textContent).then(function() {
+                            button.textContent = '已複製!';
+                            setTimeout(function() {
+                                button.textContent = '複製';
+                            }, 2000);
+                        }).catch(function() {
+                            fallbackCopyTextToClipboard(element.textContent, button);
+                        });
+                    } else {
+                        fallbackCopyTextToClipboard(element.textContent, button);
+                    }
+                });
+                
+                return button;
+            });
+        }
+    }
+    
+    if(!EDIT_IS_MD){ if(window.tinymce){ initTinyForEdit(); } }
+    else { initMarkdownEditor(); }
+    // 學院 -> 系所即時載入
+    try { const collegesData=JSON.parse('{{ colleges|tojson }}'); const collegeSel=document.getElementById('college'); const deptSel=document.getElementById('department'); if(collegeSel&&deptSel){ collegeSel.addEventListener('change',e=>{ const v=e.target.value; deptSel.innerHTML='<option value="">-- '+(v?'選擇系所':'請先選擇學院')+' --</option>'; if(v && collegesData[v]){ deptSel.disabled=false; Object.keys(collegesData[v]).forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent=d; deptSel.appendChild(o); }); } else { deptSel.disabled=true; } }); } }catch(err){ console.warn('collegesData parse failed',err); }
+    setInterval(syncAllContent,3000);
+});
+
+// Fallback copy function for browsers that don't support navigator.clipboard
+function fallbackCopyTextToClipboard(text, button) {
+    var textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.top = "-999999px";
+    textArea.style.left = "-999999px";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+        var successful = document.execCommand('copy');
+        if (successful) {
+            button.textContent = '已複製!';
+            setTimeout(function() {
+                button.textContent = '複製';
+            }, 2000);
+        } else {
+            button.textContent = '複製失敗';
+            setTimeout(function() {
+                button.textContent = '複製';
+            }, 2000);
+        }
+    } catch (err) {
+        console.error('複製失敗:', err);
+        button.textContent = '複製失敗';
+        setTimeout(function() {
+            button.textContent = '複製';
+        }, 2000);
+    }
+    
+    document.body.removeChild(textArea);
+}
+</script>
+{% endblock %}

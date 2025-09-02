@@ -1,0 +1,20 @@
+<div class="twofa-panel" data-twofa-root>
+	<p class="text-muted mb-2">設定 TOTP 驗證：可使用 Google Authenticator / Authy / 1Password 等。請在啟用前確認行動裝置時間已自動同步。</p>
+	<noscript><div class="alert alert-danger p-2">需要啟用 JavaScript 以設定 2FA。</div></noscript>
+	<div id="twofa-inline">
+		<button class="btn btn-sm btn-primary" id="inline-init" type="button" aria-describedby="twofa-help">啟用 2FA</button>
+		<small id="twofa-help" class="text-muted ms-2">按下後會生成 QR Code 與密鑰 URI。</small>
+		<div id="inline-setup" hidden class="twofa-setup mt-2">
+			<img id="inline-qr" alt="TOTP QR Code" class="twofa-qr" />
+			<div class="form-text small mb-1">若無法掃描，可使用下方 URI 文字。</div>
+			<code id="inline-otp-uri" class="twofa-otp-uri"></code>
+			<label for="inline-code" class="form-label mt-2 mb-1 small">輸入 App 產生的 6 位動態碼</label>
+			<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="form-control form-control-sm" id="inline-code" placeholder="例：123456" autocomplete="one-time-code">
+			<button class="btn btn-success btn-sm mt-2" id="inline-enable" type="button">確認啟用</button>
+			<button class="btn btn-outline-secondary btn-sm mt-2 ms-2" id="inline-cancel" type="button">取消</button>
+		</div>
+		<div id="inline-msg" class="small mt-2" role="status" aria-live="polite"></div>
+	</div>
+</div>
+<!-- 將原本的內嵌腳本改為外部檔案，方便快取與安全稽核 -->
+<script src="{{ url_for('static', filename='js/settings/Security/2FA_add.js') }}" defer></script>

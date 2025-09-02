@@ -1,0 +1,26 @@
+/* Announcements Page */
+@import url('Server_index.css');
+
+.ann-grid {display:grid; gap:1.2rem; grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
+.ann-card {background:var(--card-bg); border:1px solid var(--card-border); border-radius:var(--radius); padding:1rem; box-shadow:var(--shadow);} 
+.ann-card h3 {margin:0 0 .6rem; font-size:.95rem; color:var(--text-secondary); letter-spacing:.5px; text-transform:uppercase;}
+
+#ann-summary {display:flex; flex-wrap:wrap; gap:.7rem;}
+#ann-summary .metric {flex:1 1 140px; background:#24272b; border:1px solid #2d3034; padding:.6rem .7rem; border-radius:8px;}
+#ann-summary .metric .label {font-size:.6rem; text-transform:uppercase; letter-spacing:.5px; color:var(--text-secondary);} 
+#ann-summary .metric .value {font-size:1.2rem; font-weight:600; margin-top:.15rem; color:var(--text-primary);} 
+
+.ann-meta {font-size:.65rem; color:var(--text-secondary); margin-top:.4rem;}
+
+table.ann-table {width:100%; border-collapse:collapse; font-size:.75rem;}
+table.ann-table th, table.ann-table td {padding:.55rem .6rem; text-align:left; border-bottom:1px solid #2a2d31;}
+table.ann-table th {font-weight:600; color:var(--text-secondary); text-transform:uppercase; font-size:.6rem; letter-spacing:.5px; background:#25272b;} 
+table.ann-table tbody tr:hover {background:#24272b;} 
+
+.range-btns {display:flex; gap:.45rem; margin-bottom:.6rem;}
+.range-btns button {background:#272a2e; color:#d0d0d0; border:1px solid #303337; border-radius:6px; padding:.38rem .7rem; font-size:.65rem; cursor:pointer; transition:.17s;}
+.range-btns button:hover {background:#2f3236;}
+.range-btns button.active {background:var(--accent); color:#fff; border-color:var(--accent);} 
+
+canvas {max-width:100%; height:auto;}
+

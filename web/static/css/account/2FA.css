@@ -1,0 +1,6 @@
+/* 2FA 設定頁面樣式 */
+#twofa-app img { border:1px solid #ddd; padding:4px; background:#fff; }
+#twofa-app h5 { font-weight:600; }
+#twofa-msg, #passkey-msg { min-height:24px; }
+.ok { color:#0a0; }
+.err { color:#c00; }

@@ -1,0 +1,20 @@
+/* settings.html 專用 CSS */
+.settings-container {max-width:1000px;margin:0 auto;}
+.settings-header {margin-bottom:30px;padding:25px;background:linear-gradient(90deg,#36393f,#2f3136);border-left:5px solid #5865f2;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.15)}
+.settings-header h1 {margin:0;font-size:2rem;display:flex;align-items:center;gap:12px;color:#fff}
+.settings-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.settings-card {background:linear-gradient(145deg,#2f3136,#36393f);padding:22px;border-radius:12px;border:1px solid rgba(255,255,255,.06);box-shadow:0 4px 15px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:14px}
+.settings-card h3 {margin:0;font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:8px}
+.settings-card p {margin:0 0 4px 0;font-size:.85rem;color:#b9bbbe;line-height:1.4}
+.settings-actions {margin-top:8px;display:flex;flex-wrap:wrap;gap:10px}
+.set-btn {flex:1;min-width:160px;padding:10px 14px;border:none;border-radius:8px;font-weight:600;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.9rem;transition:.2s}
+.btn-primary {background:linear-gradient(to right,#5865f2,#7289da)}
+.btn-primary:hover {background:linear-gradient(to right,#4752c4,#637ad4);transform:translateY(-2px)}
+.btn-danger {background:linear-gradient(to right,#f04747,#f57a7a)}
+.btn-danger:hover {background:linear-gradient(to right,#d84040,#e56b6b);transform:translateY(-2px)}
+.btn-success {background:linear-gradient(to right,#43b581,#3ca374)}
+.btn-success:hover {background:linear-gradient(to right,#3ca374,#37946a);transform:translateY(-2px)}
+.btn-secondary {background:linear-gradient(to right,#4f545c,#5c6067)}
+.btn-secondary:hover {background:linear-gradient(to right,#434548,#4a4c52);transform:translateY(-2px)}
+@media (max-width:640px){.settings-grid{grid-template-columns:1fr}.set-btn{min-width:100%}}
+.note {font-size:.7rem;color:#888;margin-top:4px}

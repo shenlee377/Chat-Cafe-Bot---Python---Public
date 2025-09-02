@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}iCashPay 贊助{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pay/icashpay.css') }}">
+<div class="icashpay-container">
+  <h2>
+    <img src="{{ url_for('static', filename='img/icashpay.svg') }}"
+         alt="iCashPay Logo"
+         width="48" height="48"
+         loading="lazy" decoding="async">
+    <span>iCashPay 贊助</span>
+  </h2>
+  <p>輸入欲贊助金額後送出，系統會建立訂單並顯示 QR Code。若想直接用目前裝置付款，可在 QR 頁面點擊「直接前往 iCashPay 付款頁」。</p>
+  <p style="font-size:0.9em;margin-top:-4px;">若未能成功建立訂單，或只想手動開啟 App 輸入金額，可 <a href="#" onclick="showFallbackQR();return false;">點我顯示備援 QRCode</a>。</p>
+  <form method="post" action="{{ url_for('icashpay.create_order') }}" onsubmit="return validateAmount();" class="icashpay-form">
+    <div>
+      {% for v in [50,100,200,500,1000] %}
+      <button type="button" class="preset" data-amount="{{ v }}" onclick="setAmount(this.dataset.amount)">$ {{ v }}</button>
+      {% endfor %}
+    </div>
+    <label for="amount">自訂金額 (TWD)</label>
+    <div class="amount-row">
+      <span>$</span>
+      <input id="amount" name="amount" type="number" min="1" step="1" required placeholder="輸入金額">
+    </div>
+    <button type="submit">建立訂單並顯示 QR</button>
+  </form>
+  <p class="desc">
+    建立後頁面會跳至 QR 掃碼頁：<br>
+    1. 用手機掃碼付款。<br>
+    2. 或在同裝置按「直接前往 iCashPay 付款頁」進行付款。<br>
+    3. 完成後系統會自動輪詢並跳轉狀態頁。
+  </p>
+  <div id="fallbackQR" style="display:none;margin-top:12px;padding:10px;border:1px solid #f0b37e;background:#fff7ed;border-radius:6px;">
+    <h3 style="margin-top:0;font-size:1.05em;">備援：手動開啟 iCashPay</h3>
+    <p style="margin:4px 0 8px;">掃描下方靜態 QR 於 App 內自行輸入欲贊助金額。完成後請保留紀錄以便人工對帳。</p>
+    <img src="{{ url_for('static', filename='img/icashpay_fallback_qr.png') }}" alt="Fallback iCashPay QR" style="width:220px;height:220px;display:block;"/>
+    <small style="display:block;margin-top:6px;">此為固定代碼，不會自動通知網站；建立訂單後仍建議改用動態 QR 以自動更新狀態。</small>
+  </div>
+</div>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pay/icashpay.js') }}"></script>
+<script>
+  function showFallbackQR(){
+    var el=document.getElementById('fallbackQR');
+    if(el) el.style.display='block';
+  }
+</script>
+{% endblock %}
+{% endblock %}

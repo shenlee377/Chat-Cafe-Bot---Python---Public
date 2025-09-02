@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TinyMCE Quick Test</title>
+    <!-- 你提供的官方 Quick Start 範例；若要使用正式 key 可替換 no-api-key 為你的 key -->
+    <script src="https://cdn.tiny.cloud/1/jhx2ai9h3cxynvx4n9ym19yyp0xj0mnf7ybl1u9xbxag4r5g/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        tinymce.init({
+          selector: '#mytextarea',
+          height: 400,
+          menubar: true,
+          setup: (ed) => {
+            ed.on('init', () => console.log('TinyMCE init ok'));
+            ed.on('Error', (e) => console.error('TinyMCE error', e));
+          }
+        });
+      });
+    </script>
+    <style>
+      body { font-family: system-ui, Arial, sans-serif; margin: 20px; }
+    </style>
+  </head>
+  <body>
+    <h1>TinyMCE Quick Start Guide</h1>
+    <form method="post">
+      <textarea id="mytextarea">Hello, World!</textarea>
+    </form>
+    <p class="small">若此頁可正常載入，而原本的 create/edit 頁面失敗，表示問題在於原頁面腳本載入順序或動態插入流程。</p>
+  </body>
+</html>

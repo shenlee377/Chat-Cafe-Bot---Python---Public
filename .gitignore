@@ -130,3 +130,20 @@ dmypy.json
 
 *.json
 *.db
+
+# Secrets and keys (prevent accidental commits)
+secrets/
+private/
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.der
+id_rsa
+id_ed25519
+payment/key.txt
+payment/**/key.txt
+payment/**/keys/**
+.env.local
+.env.*.local

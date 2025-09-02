@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Spotify 個人化設定{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/settings/Spotify_settings/Spotify_setting.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container py-4 spotify-settings-root">
+	<div class="d-flex align-items-center mb-4 gap-3">
+		<div>
+			<h1 class="h4 mb-1"><i class="fab fa-spotify text-success me-2"></i>Spotify 個人化設定</h1>
+			<div class="text-muted small">細緻控制網站顯示、Discord 互動、指令權限與一起聽功能。</div>
+		</div>
+		<div class="ms-auto d-flex gap-2">
+			<button id="sp-link-btn" class="btn btn-sm btn-success d-none"><i class="fas fa-link"></i> 連結 Spotify</button>
+			<button id="sp-unlink-btn" class="btn btn-sm btn-outline-danger d-none"><i class="fas fa-unlink"></i> 解除連結</button>
+			<button id="sp-reload" class="btn btn-sm btn-outline-secondary"><i class="fas fa-rotate"></i></button>
+			<button id="sp-save" class="btn btn-sm btn-primary"><i class="fas fa-save"></i> 儲存設定</button>
+		</div>
+	</div>
+
+	<div id="sp-alert" class="alert alert-warning py-2 small d-none"></div>
+	<div id="sp-success" class="alert alert-success py-2 small d-none"></div>
+
+	<form id="spotify-settings-form" class="settings-grid" autocomplete="off">
+		<!-- 基本狀態 -->
+		<section class="card setting-section">
+			<div class="card-header py-2 d-flex justify-content-between align-items-center">
+				<span class="fw-semibold"><i class="fas fa-user-circle me-1 text-success"></i>帳號狀態</span>
+				<span id="sp-account-badge" class="badge bg-secondary">載入中...</span>
+			</div>
+			<div class="card-body small">
+				<div class="mb-2">顯示名稱：<span id="sp-display-name" class="text-muted">-</span></div>
+				<div class="mb-2">Spotify ID：<code id="sp-user-id" class="text-muted">-</code></div>
+				<div class="mb-2">方案：<span id="sp-product" class="badge bg-dark">-</span></div>
+				<div class="mb-2">Scopes：<span id="sp-scopes-count" class="text-muted">-</span> <button type="button" id="btn-show-scopes" class="btn btn-link btn-sm p-0 ms-1">查看</button></div>
+				<div class="text-end">
+					<button type="button" id="btn-force-refresh" class="btn btn-sm btn-outline-secondary"><i class="fas fa-sync-alt"></i> 更新快取</button>
+				</div>
+			</div>
+		</section>
+
+		<!-- 指令開關 -->
+		<section class="card setting-section">
+			<div class="card-header py-2"><i class="fas fa-sliders-h me-1 text-success"></i>Discord 斜線指令開關</div>
+			<div class="card-body small" id="sp-commands-list">
+				<div class="form-text mb-2">停用後您的帳號無法使用該指令（管理員除外）。預設全部啟用。</div>
+				<!-- 動態載入 command checkboxes -->
+				<div class="placeholder-commands text-muted">載入中...</div>
+			</div>
+		</section>
+
+		<!-- 隱私設定 -->
+		<section class="card setting-section">
+			<div class="card-header py-2"><i class="fas fa-user-shield me-1 text-success"></i>隱私與顯示</div>
+			<div class="card-body small">
+				<div class="form-check form-switch mb-2">
+					<input class="form-check-input" type="checkbox" id="pref_show_in_site" />
+					<label class="form-check-label" for="pref_show_in_site">允許網站顯示我的 Spotify 狀態（例如播放中、最近播放）</label>
+				</div>
+				<div class="form-check form-switch mb-2">
+					<input class="form-check-input" type="checkbox" id="pref_allow_sp_now_share" />
+					<label class="form-check-label" for="pref_allow_sp_now_share">允許他人透過 /sp_now 或相關指令看到我目前播放內容</label>
+				</div>
+				<div class="form-check form-switch mb-2">
+					<input class="form-check-input" type="checkbox" id="pref_mask_song_title" />
+					<label class="form-check-label" for="pref_mask_song_title">在公開顯示時遮蔽歌曲標題（顯示為「隱藏」）</label>
+				</div>
+				<div class="form-check form-switch mb-2">
+					<input class="form-check-input" type="checkbox" id="pref_share_recent" />
+					<label class="form-check-label" for="pref_share_recent">允許他人查詢我的最近播放 (需擁有對應指令)</label>
+				</div>
+				<div class="border-top pt-2 mt-2 small text-muted">這些設定僅影響本站與機器人呈現，不會更改 Spotify 官方隱私設定。</div>
+			</div>
+		</section>
+
+			<!-- 一起聽權限 -->
+			<section class="card setting-section">
+				<div class="card-header py-2"><i class="fas fa-users me-1 text-success"></i>「一起聽」權限</div>
+				<div class="card-body small">
+					<div class="form-check form-switch mb-2">
+						<input class="form-check-input" type="checkbox" id="pref_party_allow_join" />
+						<label class="form-check-label" for="pref_party_allow_join">允許好友直接加入我建立的派對</label>
+					</div>
+					<div class="form-check form-switch mb-2">
+						<input class="form-check-input" type="checkbox" id="pref_party_allow_follow_playback" />
+						<label class="form-check-label" for="pref_party_allow_follow_playback">允許同步追蹤我的播放進度</label>
+					</div>
+					<div class="form-check form-switch mb-2">
+						<input class="form-check-input" type="checkbox" id="pref_party_allow_control" />
+						<label class="form-check-label" for="pref_party_allow_control">允許派對成員控制播放（下一首 / 暫停 / 跳轉）</label>
+					</div>
+					<div class="mb-2">
+						<label for="pref_party_max_members" class="form-label">派對最大成員數</label>
+						<input type="number" min="2" max="50" step="1" id="pref_party_max_members" class="form-control form-control-sm" value="10" />
+						<div class="form-text">限制同時加入的使用者數量，避免濫用。</div>
+					</div>
+					<div class="form-check form-switch mb-2">
+						<input class="form-check-input" type="checkbox" id="pref_party_auto_end" />
+						<label class="form-check-label" for="pref_party_auto_end">當我離線或停止播放後自動結束派對</label>
+					</div>
+					<div class="border-top pt-2 mt-2 small text-muted">若授權不足或非 Premium，部分播放控制功能可能無法使用。</div>
+
+					<!-- 黑名單管理 -->
+					<div class="mt-3">
+						<label class="form-label"><i class="fas fa-ban text-danger"></i> 一起聽黑名單</label>
+						<div class="form-text mb-2">指定禁止加入你派對的 Discord 使用者（ID 或名稱）。</div>
+						<div class="input-group mb-2">
+							<input type="text" id="party_blacklist_input" class="form-control form-control-sm" placeholder="輸入 Discord 使用者 ID 或名稱...">
+							<button type="button" class="btn btn-outline-danger btn-sm" id="party_blacklist_add"><i class="fas fa-plus"></i> 新增</button>
+						</div>
+						<ul id="party_blacklist_list" class="list-group mb-2"></ul>
+						<div class="form-text">被加入黑名單者將無法加入你建立的「一起聽」派對。</div>
+					</div>
+				</div>
+			</section>
+
+		<!-- 進階 / 安全 -->
+		<section class="card setting-section">
+			<div class="card-header py-2"><i class="fas fa-shield-alt me-1 text-success"></i>安全與進階</div>
+			<div class="card-body small">
+				<div class="form-check form-switch mb-2">
+					<input class="form-check-input" type="checkbox" id="pref_block_dm_requests" />
+					<label class="form-check-label" for="pref_block_dm_requests">阻擋他人透過 Spotify 派對功能自動發送 DM 邀請</label>
+				</div>
+				<div class="mb-3">
+					<label for="pref_rate_limit" class="form-label">個人播放控制速率限制 (秒, 最小 1)</label>
+					<input type="number" min="1" max="30" id="pref_rate_limit" class="form-control form-control-sm" value="3" />
+					<div class="form-text">限制自己觸發播放控制指令的最小間隔，避免誤觸或 API 429。</div>
+				</div>
+				<div class="mb-3">
+					<label for="pref_custom_status_template" class="form-label">自訂狀態模板</label>
+					<textarea id="pref_custom_status_template" rows="3" class="form-control form-control-sm" placeholder="例如：正在聽 {{title}} - {{artists}}"></textarea>
+					<div class="form-text">可用變數：{{'{{title}}'}}, {{'{{artists}}'}}, {{'{{album}}'}}, {{'{{progress}}'}}, {{'{{duration}}'}}。</div>
+				</div>
+				<div class="text-end">
+					<button type="button" id="btn-reset-advanced" class="btn btn-sm btn-outline-secondary">重設進階選項</button>
+				</div>
+			</div>
+		</section>
+	</form>
+
+	<div class="mt-4 small text-muted">最後更新：<span id="prefs-updated-at">-</span></div>
+</div>
+
+<!-- Scopes Modal -->
+<div class="modal fade" id="scopesModal" tabindex="-1">
+	<div class="modal-dialog modal-dialog-scrollable">
+		<div class="modal-content">
+			<div class="modal-header py-2">
+				<h5 class="modal-title">授權範圍 (Scopes)</h5>
+				<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+			</div>
+			<div class="modal-body small" id="scopes-modal-body">載入中...</div>
+			<div class="modal-footer py-2">
+				<button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">關閉</button>
+				<a href="/spotify/oauth/start" class="btn btn-sm btn-success">重新授權以新增 Scopes</a>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings/Spotify_settings/Spotify_setting.js') }}"></script>
+{% endblock %}
